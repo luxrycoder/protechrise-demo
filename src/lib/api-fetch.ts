@@ -1,0 +1,41 @@
+import { parseEnv } from "@/lib/env";
+
+export type FetchLike = (url: string, init?: RequestInit & { next?: { revalidate: number } }) => Promise<Response>;
+
+const REVALIDATE_SECONDS = 60;
+const TIMEOUT_MS = 4000;
+
+/**
+ * GET a JSON document from this environment's API. Returns null (and logs the cause) on any
+ * failure, so a page can degrade instead of throwing. The caller must still validate the shape.
+ */
+export async function fetchApiJson(
+  apiOrigin: string,
+  path: string,
+  fetchImpl: FetchLike = fetch,
+): Promise<unknown | null> {
+  try {
+    const res = await fetchImpl(`${apiOrigin}${path}`, {
+      next: { revalidate: REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      console.error(`api ${path}: responded ${res.status}`);
+      return null;
+    }
+    return await res.json();
+  } catch (error) {
+    console.error(`api ${path}: request failed`, error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
+/** Server-side convenience: the API origin from this process's environment, or null if it is not configured. */
+export function apiOriginFromEnv(): string | null {
+  try {
+    return parseEnv(process.env).apiOrigin;
+  } catch (error) {
+    console.error("api: environment not ready", error instanceof Error ? error.message : error);
+    return null;
+  }
+}

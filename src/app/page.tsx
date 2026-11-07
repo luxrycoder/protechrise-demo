@@ -1,44 +1,76 @@
 import Link from "next/link";
-import styles from "./page.module.css";
+import { FaqList } from "@/components/faq-list";
+import { CtaBand } from "@/components/home/cta-band";
+import { Hero } from "@/components/home/hero";
+import { ProcessSteps } from "@/components/home/process-steps";
+import { SectionHeader } from "@/components/home/section-header";
+import { StatsStrip } from "@/components/home/stats-strip";
+import { Testimonials } from "@/components/home/testimonials";
+import { TrackCatalogue } from "@/components/home/track-catalogue";
+import { HOME } from "@/content/home";
+import { HOME_FAQ } from "@/content/home-faq";
+import { loadPublicFee } from "@/lib/fee";
+import { loadTracks } from "@/lib/tracks";
+import styles from "@/components/home/home.module.css";
 
-// Phase 1 placeholder home. Section order follows the current site (hero, tracks, outcomes,
-// community, scholars, FAQ, closing CTA) so Phase 2 can fill each section with real content.
-const SECTIONS = [
-  { id: "tracks", title: "Explore Our Career-Focused Tracks" },
-  { id: "outcomes", title: "Built for Learners, Driven by Outcomes" },
-  { id: "community", title: "Join Africa's Rising Tech Generation" },
-  { id: "scholars", title: "What Our Scholars Say" },
-] as const;
+// Tracks, whether applications are open, and the fee are live server data, so this renders per request
+// (each API call is cached for 60 seconds). If the API is down the page degrades instead of failing.
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [tracksData, fee] = await Promise.all([loadTracks(), loadPublicFee()]);
+  const tracks = tracksData?.tracks ?? [];
+  const trackCount = tracks.length > 0 ? tracks.length : null;
+  const isOpen = tracksData?.isOpen ?? false;
+
   return (
     <>
-      <section className={`sec ${styles.hero}`}>
+      <Hero isOpen={isOpen} trackCount={trackCount} />
+      <StatsStrip trackCount={trackCount} fee={fee} />
+
+      <section id="tracks" className="sec" aria-labelledby="tracks-title">
         <div className="container">
-          <p className={styles.eyebrow}>Dev build</p>
-          <h1 className={styles.title}>Build skills that open doors.</h1>
-          <p className={styles.lede}>
-            Scholarship-first tech training for Africa. This is the new front-end under construction.
-          </p>
-          <div className={styles.actions}>
-            <Link href="/apply" className="btn btn-primary">
-              Apply now
-            </Link>
-            <Link href="/#tracks" className="btn btn-ghost">
-              See the tracks
-            </Link>
-          </div>
+          <SectionHeader id="tracks-title" {...HOME.tracks} />
+          {tracks.length > 0 ? (
+            <TrackCatalogue tracks={tracks} />
+          ) : (
+            <p className={styles.unavailable}>{HOME.tracks.unavailable}</p>
+          )}
+          <p className={styles.note}>{HOME.tracks.note}</p>
         </div>
       </section>
 
-      {SECTIONS.map((section) => (
-        <section key={section.id} id={section.id} className="sec">
-          <div className="container">
-            <h2 className="sec-title">{section.title}</h2>
-            <p className={styles.placeholder}>Content arrives in Phase 2.</p>
-          </div>
-        </section>
-      ))}
+      <section id="how-it-works" className={`sec ${styles.washed}`} aria-labelledby="process-title">
+        <div className="container">
+          <SectionHeader id="process-title" {...HOME.process} />
+          <ProcessSteps />
+        </div>
+      </section>
+
+      <section className="sec" aria-labelledby="community-title">
+        <div className="container">
+          <SectionHeader id="community-title" {...HOME.community} />
+        </div>
+      </section>
+
+      <section id="scholars" className={`sec ${styles.cool}`} aria-labelledby="scholars-title">
+        <div className="container">
+          <SectionHeader id="scholars-title" {...HOME.testimonials} />
+          <Testimonials />
+        </div>
+      </section>
+
+      <section className="sec" aria-labelledby="faq-title">
+        <div className="container" style={{ maxWidth: 820 }}>
+          <SectionHeader id="faq-title" label={HOME.faq.label} title={HOME.faq.title} sub={HOME.faq.sub} />
+          <FaqList items={HOME_FAQ} fee={fee} />
+          <Link href="/faq" className={styles.moreLink}>
+            {HOME.faq.more} →
+          </Link>
+        </div>
+      </section>
+
+      <CtaBand isOpen={isOpen} />
     </>
   );
 }

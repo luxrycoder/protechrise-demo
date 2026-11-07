@@ -10,6 +10,13 @@ export type PolicyBlock =
 
 export type FaqItem = { readonly question: string; readonly answer: readonly InlineHtml[] };
 
+export type Testimonial = {
+  readonly quote: string;
+  readonly name: string;
+  readonly role: string;
+  readonly tags: readonly string[];
+};
+
 export type FaqContent = {
   readonly eyebrow: string;
   readonly heading: string;

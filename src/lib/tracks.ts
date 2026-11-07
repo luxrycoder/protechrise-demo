@@ -1,0 +1,46 @@
+import { z } from "zod";
+import { apiOriginFromEnv, fetchApiJson, type FetchLike } from "@/lib/api-fetch";
+import type { Track } from "@/lib/track-filters";
+
+// Browser-safe helpers live in track-filters.ts; re-exported here so server code has one import.
+export { categoriesOf, filterTracks, initialsOf, trackAccent, type Track } from "@/lib/track-filters";
+
+const HEX_COLOR = /^[0-9A-Fa-f]{6}$/;
+
+const TrackSchema = z.object({
+  name: z.string().min(1),
+  slug: z.string().min(1),
+  category: z.string().nullish().transform((v) => v ?? null),
+  blurb: z.string().nullish().transform((v) => v ?? null),
+  // The API sends bare hex ("2563EB"). Anything else is dropped, never passed into CSS.
+  color: z
+    .string()
+    .nullish()
+    .transform((v) => (v && HEX_COLOR.test(v) ? v.toUpperCase() : null)),
+  sortOrder: z.number(),
+});
+
+const TracksResponseSchema = z.object({
+  ok: z.literal(true),
+  cohort: z.string().nullable(),
+  tracks: z.array(TrackSchema),
+});
+
+export type TracksData = { readonly isOpen: boolean; readonly tracks: readonly Track[] };
+
+/** A cohort in the response means it is taking applications; null means none is. */
+export function parseTracksResponse(raw: unknown): TracksData | null {
+  const parsed = TracksResponseSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const tracks: Track[] = [...parsed.data.tracks].sort((a, b) => a.sortOrder - b.sortOrder);
+  return { isOpen: parsed.data.cohort !== null, tracks };
+}
+
+export async function getTracks(apiOrigin: string, fetchImpl?: FetchLike): Promise<TracksData | null> {
+  return parseTracksResponse(await fetchApiJson(apiOrigin, "/api/tracks", fetchImpl));
+}
+
+export async function loadTracks(): Promise<TracksData | null> {
+  const origin = apiOriginFromEnv();
+  return origin ? getTracks(origin) : null;
+}

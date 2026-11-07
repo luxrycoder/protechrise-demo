@@ -1,11 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { FAQ } from "@/content/faq";
 import { PRIVACY_BLOCKS } from "@/content/privacy";
+import { HOME, PROCESS_STEPS } from "@/content/home";
+import { HOME_FAQ } from "@/content/home-faq";
+import { TESTIMONIALS } from "@/content/testimonials";
 import { findUnsafeInlineHtml } from "@/lib/inline-html";
 
 function allInlineHtml(): string[] {
   const out: string[] = [FAQ.intro, FAQ.footer.text];
   for (const item of FAQ.items) out.push(...item.answer);
+  for (const item of HOME_FAQ) out.push(...item.answer);
+  for (const step of PROCESS_STEPS) out.push(step.html);
   for (const block of PRIVACY_BLOCKS) {
     if ("html" in block) out.push(block.html);
     else if (block.type === "ul") out.push(...block.items);
@@ -26,6 +31,23 @@ describe("legacy content carried over", () => {
 
   test("points the apply links at the new /apply route, not the legacy /application", () => {
     expect(allInlineHtml().join("\n")).not.toContain('href="/application"');
+  });
+});
+
+describe("home page content", () => {
+  test("carries over the 7 home FAQ items, 8 unique testimonials and 4 process steps", () => {
+    expect(HOME_FAQ).toHaveLength(7);
+    expect(TESTIMONIALS).toHaveLength(8);
+    expect(new Set(TESTIMONIALS.map((t) => t.quote)).size).toBe(8);
+    expect(PROCESS_STEPS).toHaveLength(4);
+  });
+
+  test("keeps the time-sensitive campaign claims in one place so they are easy to update", () => {
+    expect(HOME.campaign).toEqual({ spots: "2500", cohortLabel: "October 2026" });
+  });
+
+  test("home FAQ still carries the fee token so the live fee is filled in", () => {
+    expect(HOME_FAQ.flatMap((i) => i.answer).some((a) => a.includes("{{ONBOARDING_FEE}}"))).toBe(true);
   });
 });
 
