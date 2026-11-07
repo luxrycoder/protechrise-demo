@@ -3,7 +3,15 @@ import { apiOriginFromEnv, fetchApiJson, type FetchLike } from "@/lib/api-fetch"
 import type { Track } from "@/lib/track-filters";
 
 // Browser-safe helpers live in track-filters.ts; re-exported here so server code has one import.
-export { categoriesOf, filterTracks, initialsOf, trackAccent, type Track } from "@/lib/track-filters";
+export {
+  categoriesOf,
+  filterTracks,
+  findTrack,
+  initialsOf,
+  relatedTracks,
+  trackAccent,
+  type Track,
+} from "@/lib/track-filters";
 
 const HEX_COLOR = /^[0-9A-Fa-f]{6}$/;
 

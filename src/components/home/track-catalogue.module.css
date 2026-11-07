@@ -92,6 +92,11 @@
   font-weight: 700;
 }
 
+.titleLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .blurb {
   margin: 0;
   color: var(--color-ink-soft);

@@ -20,6 +20,17 @@ export function filterTracks(tracks: readonly Track[], category: string | null):
   return category === null ? tracks : tracks.filter((t) => t.category === category);
 }
 
+export function findTrack(tracks: readonly Track[], slug: string): Track | null {
+  return tracks.find((t) => t.slug === slug) ?? null;
+}
+
+/** Other tracks in the same category, in catalogue order (empty when the track has no category or peers). */
+export function relatedTracks(tracks: readonly Track[], slug: string, limit: number): readonly Track[] {
+  const current = findTrack(tracks, slug);
+  if (!current?.category) return [];
+  return tracks.filter((t) => t.slug !== slug && t.category === current.category).slice(0, limit);
+}
+
 export function trackAccent(color: string | null): string {
   return color ? `#${color}` : "var(--color-primary)";
 }

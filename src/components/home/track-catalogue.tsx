@@ -46,7 +46,11 @@ export function TrackCatalogue({ tracks }: { readonly tracks: readonly Track[] }
                 {String(position.get(track.slug) ?? 0).padStart(2, "0")}
               </span>
             </div>
-            <h3 className={styles.title}>{track.name}</h3>
+            <h3 className={styles.title}>
+              <Link href={`/tracks/${encodeURIComponent(track.slug)}`} className={styles.titleLink}>
+                {track.name}
+              </Link>
+            </h3>
             {track.blurb ? <p className={styles.blurb}>{track.blurb}</p> : null}
             <ul className={styles.meta} aria-label="Format">
               <li>3 months</li>

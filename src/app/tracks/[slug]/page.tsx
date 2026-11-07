@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
+import { CtaBand } from "@/components/home/cta-band";
+import { ProcessSteps } from "@/components/home/process-steps";
+import { SectionHeader } from "@/components/home/section-header";
+import { HOME } from "@/content/home";
+import { loadPublicFee } from "@/lib/fee";
+import { courseJsonLd, serializeJsonLd } from "@/lib/json-ld";
+import { findTrack, loadTracks, relatedTracks, trackAccent } from "@/lib/tracks";
+import styles from "./track-page.module.css";
+
+// Tracks, the fee and whether applications are open are live server data, so this renders per request.
+export const dynamic = "force-dynamic";
+
+const RELATED_LIMIT = 3;
+const PROVIDER_NAME = "ProTech Rise Academy";
+
+type Params = { readonly params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const track = findTrack((await loadTracks())?.tracks ?? [], slug);
+  if (!track) return { title: "Track" };
+  return {
+    title: track.name,
+    description: track.blurb ?? `${track.name}: a 3-month, live online track at ${PROVIDER_NAME}.`,
+  };
+}
+
+export default async function TrackPage({ params }: Params) {
+  const { slug } = await params;
+  const [data, fee] = await Promise.all([loadTracks(), loadPublicFee()]);
+
+  // API unreachable: say so honestly instead of pretending the track does not exist.
+  if (data === null) {
+    return (
+      <section className="sec">
+        <div className="container">
+          <h1 className="sec-title">This track is temporarily unavailable</h1>
+          <p className={styles.lede}>We could not load the track details just now. Please try again in a moment.</p>
+          <Link href="/#tracks" className="btn btn-ghost">
+            Back to all tracks
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  const track = findTrack(data.tracks, slug);
+  if (!track) notFound();
+
+  const related = relatedTracks(data.tracks, slug, RELATED_LIMIT);
+  const facts: { label: string; value: string }[] = [
+    { label: "Format", value: "3 months, live evenings" },
+    { label: "Delivery", value: "100% online" },
+    { label: "Tuition", value: "100% funded by the scholarship" },
+    ...(fee ? [{ label: "Onboarding/certification fee", value: fee }] : []),
+  ];
+
+  return (
+    <>
+      <section
+        className={styles.hero}
+        style={{ "--accent": trackAccent(track.color) } as CSSProperties}
+        aria-labelledby="track-title"
+      >
+        <div className="container">
+          <p className={styles.category}>{track.category ?? "Career track"}</p>
+          <h1 id="track-title" className={styles.title}>
+            {track.name}
+          </h1>
+          {track.blurb ? <p className={styles.lede}>{track.blurb}</p> : null}
+          <div className={styles.actions}>
+            <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
+              Apply for this track →
+            </Link>
+            <Link href="/#tracks" className="btn btn-ghost">
+              All tracks
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" aria-label="Track details">
+        <div className="container">
+          <dl className={styles.facts}>
+            {facts.map((fact) => (
+              <div key={fact.label} className={styles.fact}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={styles.note}>{HOME.tracks.note}</p>
+        </div>
+      </section>
+
+      <section className="sec" aria-labelledby="process-title" style={{ background: "var(--color-bg-wash)" }}>
+        <div className="container">
+          <SectionHeader id="process-title" {...HOME.process} />
+          <ProcessSteps />
+        </div>
+      </section>
+
+      {related.length > 0 ? (
+        <section className="sec" aria-labelledby="related-title">
+          <div className="container">
+            <h2 id="related-title" className="sec-title">
+              More in {track.category}
+            </h2>
+            <ul className={styles.related}>
+              {related.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/tracks/${encodeURIComponent(t.slug)}`}>
+                    <strong>{t.name}</strong>
+                    {t.blurb ? <span>{t.blurb}</span> : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      <CtaBand isOpen={data.isOpen} />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(courseJsonLd(track, PROVIDER_NAME)) }}
+      />
+    </>
+  );
+}
