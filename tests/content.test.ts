@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { FAQ } from "@/content/faq";
 import { PRIVACY_BLOCKS } from "@/content/privacy";
+import { REFUND_BLOCKS } from "@/content/refund-policy";
 import { HOME, PROCESS_STEPS } from "@/content/home";
 import { HOME_FAQ } from "@/content/home-faq";
 import { TESTIMONIALS } from "@/content/testimonials";
@@ -11,7 +12,7 @@ function allInlineHtml(): string[] {
   for (const item of FAQ.items) out.push(...item.answer);
   for (const item of HOME_FAQ) out.push(...item.answer);
   for (const step of PROCESS_STEPS) out.push(step.html);
-  for (const block of PRIVACY_BLOCKS) {
+  for (const block of [...PRIVACY_BLOCKS, ...REFUND_BLOCKS]) {
     if ("html" in block) out.push(block.html);
     else if (block.type === "ul") out.push(...block.items);
     else for (const row of block.rows) out.push(...row.cells);
@@ -31,6 +32,14 @@ describe("legacy content carried over", () => {
 
   test("points the apply links at the new /apply route, not the legacy /application", () => {
     expect(allInlineHtml().join("\n")).not.toContain('href="/application"');
+  });
+});
+
+describe("refund policy content", () => {
+  test("keeps all 5 sections and the policy version line that consent records refer to", () => {
+    expect(REFUND_BLOCKS.filter((b) => b.type === "h2")).toHaveLength(5);
+    const updated = REFUND_BLOCKS.find((b) => b.type === "updated");
+    expect(updated && "html" in updated ? updated.html : "").toContain("Version 2026-10-v2");
   });
 });
 

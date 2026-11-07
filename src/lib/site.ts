@@ -10,4 +10,5 @@ export const NAV_LINKS: readonly NavLink[] = [
 export const FOOTER_LINKS: readonly NavLink[] = [
   { label: "FAQ", href: "/faq" },
   { label: "Privacy", href: "/privacy" },
+  { label: "Refund policy", href: "/refund-policy" },
 ];
