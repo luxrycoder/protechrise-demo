@@ -1,0 +1,39 @@
+.hero {
+  background: var(--color-bg-wash);
+}
+
+.eyebrow {
+  margin: 0 0 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary-deep);
+}
+
+.title {
+  max-width: 14ch;
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 700;
+  line-height: 0.93;
+  letter-spacing: -0.04em;
+}
+
+.lede {
+  max-width: 52ch;
+  margin: 24px 0 0;
+  font-size: 1.125rem;
+  color: var(--color-ink-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.placeholder {
+  margin: 16px 0 0;
+  color: var(--color-muted);
+}

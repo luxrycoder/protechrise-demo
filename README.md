@@ -1,0 +1,40 @@
+# protechrise-web
+
+Next.js 15 front-end for ProTech Rise Academy, built for `dev.protechrise.com`. It is a separate repo and a
+separate deployment from the live `tech-rise-academy` / `waitlist-api` environments (prod and staging), which
+it does not touch.
+
+The app talks to a waitlist-api over same-origin `/api/*` rewrites. For this environment that must be the
+**dev** waitlist-api (own database, Paystack test keys, email allowlist), never staging or prod.
+
+## Run
+
+```bash
+cp .env.example .env.local      # set API_ORIGIN
+npm install
+npm run dev                     # http://localhost:3100
+npm test                        # vitest
+npm run typecheck
+npm run build
+```
+
+## Environment
+
+| Var | Purpose |
+|---|---|
+| `API_ORIGIN` | Required. Origin of this environment's waitlist-api; `/api/*` is proxied there. |
+| `DEV_NOINDEX` | Defaults to on (`X-Robots-Tag: noindex`). Set `false` only when promoting to production. |
+| `DEV_BASIC_AUTH_USER` / `DEV_BASIC_AUTH_PASS` | Set both to require HTTP basic auth everywhere except `/api/health`. |
+
+Validation lives in `src/lib/env.ts` and fails fast at boot.
+
+## Deploy (Coolify)
+
+Build from the repo root with the included `Dockerfile` (port 3100, health check at `/api/health`).
+Pass `API_ORIGIN` as a build arg and as a runtime variable.
+
+## Layout
+
+- `src/app/`: routes (App Router), `src/components/`: shared header/footer, `src/lib/`: env, dev gate, site config.
+- `tests/`: Vitest unit tests (80% coverage threshold on `src/lib`).
+- `reference/`: gitignored local mirror of third-party sites for study only. Never committed or built.
