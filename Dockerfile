@@ -8,9 +8,7 @@ FROM node:22-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# API_ORIGIN is read at build time (rewrites) and at runtime (middleware).
-ARG API_ORIGIN
-ENV API_ORIGIN=$API_ORIGIN
+# No runtime settings are needed to build: API_ORIGIN is read at runtime by the middleware.
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 

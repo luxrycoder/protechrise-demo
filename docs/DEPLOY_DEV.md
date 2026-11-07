@@ -20,8 +20,8 @@ Create a new application from `tech-rise-academy`, base directory `/waitlist-api
 ## 2. protechrise-web
 1. New application, GitHub repo `OctoberCoder/protechrise-web`, branch `feat/scaffold` (until a `main` exists).
 2. Build pack: Dockerfile, base directory `/`, port `3100`, health check path `/api/health`.
-3. Build argument **and** runtime variable `API_ORIGIN=https://dev-api.protechrise.com` (read at build for rewrites
-   and at runtime by the middleware).
+3. Runtime variable `API_ORIGIN=https://dev-api.protechrise.com`. It is read at runtime by the middleware, so no
+   build argument is needed and the image builds without it.
 4. Runtime variables: `DEV_NOINDEX=true`, `DEV_BASIC_AUTH_USER`, `DEV_BASIC_AUTH_PASS` (choose a strong password).
 5. Stop (do not delete) the old demo service that owns `dev.protechrise.com`, then set this service's domain to
    `https://dev.protechrise.com` and deploy.
