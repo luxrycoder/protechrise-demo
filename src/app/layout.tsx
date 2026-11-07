@@ -11,7 +11,9 @@ const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap
 export const metadata: Metadata = {
   title: { default: "ProTech Rise Academy (dev)", template: "%s | ProTech Rise Academy (dev)" },
   description: "Scholarship-first tech training for Africa. Development build.",
-  robots: { index: false, follow: false },
+  // No `robots` meta here on purpose: a meta tag in a prerendered page is fixed at build time, so it
+  // would survive promotion to production. Indexing is controlled at runtime by the X-Robots-Tag
+  // header in src/middleware.ts (DEV_NOINDEX), which is the signal crawlers honour either way.
 };
 
 export const viewport: Viewport = { themeColor: "#047857" };
