@@ -1,18 +1,18 @@
 import type { FaqItem } from "@/content/types";
-import { fillFeeToken } from "@/lib/fee";
+import { fillTokens, type PublicTerms } from "@/lib/fee";
 import { stripInlineHtml } from "@/lib/inline-html";
 import type { Track } from "@/lib/track-filters";
 
-export function faqJsonLd(items: readonly FaqItem[], fee: string | null) {
+export function faqJsonLd(items: readonly FaqItem[], terms: PublicTerms) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: items.map((item) => ({
       "@type": "Question",
-      name: item.question,
+      name: fillTokens(item.question, terms),
       acceptedAnswer: {
         "@type": "Answer",
-        text: stripInlineHtml(fillFeeToken(item.answer.join(" "), fee)),
+        text: stripInlineHtml(fillTokens(item.answer.join(" "), terms)),
       },
     })),
   };

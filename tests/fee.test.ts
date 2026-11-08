@@ -1,5 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { FEE_FALLBACK_WORD, fillFeeToken, getPublicFee, loadPublicFee, parseFeeResponse } from "@/lib/fee";
+import {
+  FEE_FALLBACK_WORD,
+  NO_TERMS,
+  fillFeeToken,
+  fillTokens,
+  getPublicFee,
+  getPublicTerms,
+  loadPublicFee,
+  loadPublicTerms,
+  parseFeeResponse,
+  parseTermsResponse,
+} from "@/lib/fee";
 
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -71,5 +82,66 @@ describe("fillFeeToken", () => {
 
   test("leaves text without the token untouched", () => {
     expect(fillFeeToken("No fee here.", "₦19,500")).toBe("No fee here.");
+  });
+});
+
+describe("public terms (fee, tuition, scholarship percent)", () => {
+  const ALL = { ok: true, fee: "₦9,500", tuition: "₦280,000", scholarshipPercent: 96 };
+
+  test("parseTermsResponse reads all three values", () => {
+    expect(parseTermsResponse(ALL)).toEqual({ fee: "₦9,500", tuition: "₦280,000", scholarshipPercent: 96 });
+  });
+
+  test("an API that only knows the fee (not yet upgraded) still yields the fee", () => {
+    expect(parseTermsResponse({ ok: true, fee: "₦19,500" })).toEqual({ fee: "₦19,500", tuition: null, scholarshipPercent: null });
+  });
+
+  test("each value is checked on its own, so one odd value never poisons the others or reaches the page", () => {
+    expect(parseTermsResponse({ ...ALL, tuition: "<b>x</b>" })).toEqual({ fee: "₦9,500", tuition: null, scholarshipPercent: 96 });
+    expect(parseTermsResponse({ ...ALL, scholarshipPercent: 140 }).scholarshipPercent).toBeNull();
+    expect(parseTermsResponse({ ...ALL, scholarshipPercent: "96" }).scholarshipPercent).toBeNull();
+    expect(parseTermsResponse({ ...ALL, scholarshipPercent: 96.5 }).scholarshipPercent).toBeNull();
+    expect(parseTermsResponse({ ...ALL, fee: "free" }).fee).toBeNull();
+  });
+
+  test("anything that is not a successful response gives no terms", () => {
+    expect(parseTermsResponse({ ...ALL, ok: false })).toEqual(NO_TERMS);
+    expect(parseTermsResponse(null)).toEqual(NO_TERMS);
+    expect(parseTermsResponse("x")).toEqual(NO_TERMS);
+  });
+
+  test("getPublicTerms returns the terms, and no terms when the API fails", async () => {
+    expect(await getPublicTerms("https://api.test", async () => jsonResponse(ALL))).toEqual({ fee: "₦9,500", tuition: "₦280,000", scholarshipPercent: 96 });
+    expect(await getPublicTerms("https://api.test", async () => jsonResponse({}, 500))).toEqual(NO_TERMS);
+  });
+
+  test("loadPublicTerms gives no terms instead of throwing when API_ORIGIN is not configured", async () => {
+    const saved = process.env.API_ORIGIN;
+    delete process.env.API_ORIGIN;
+    try {
+      expect(await loadPublicTerms()).toEqual(NO_TERMS);
+    } finally {
+      if (saved !== undefined) process.env.API_ORIGIN = saved;
+    }
+  });
+});
+
+describe("fillTokens", () => {
+  const sentence = "Tuition is {{TUITION_FEE}}. With our {{SCHOLARSHIP_PERCENT}}% scholarship you pay {{ONBOARDING_FEE}}.";
+
+  test("fills all three tokens, and the percent sign goes with the number", () => {
+    expect(fillTokens(sentence, { fee: "₦9,500", tuition: "₦280,000", scholarshipPercent: 96 })).toBe(
+      "Tuition is ₦280,000. With our 96% scholarship you pay ₦9,500.",
+    );
+  });
+
+  test("degrades to number-free words when the terms are unavailable, never a stale amount or a bare token", () => {
+    const out = fillTokens(sentence, NO_TERMS);
+    expect(out).not.toMatch(/₦|\d|\{\{|%/);
+    expect(out).toContain(FEE_FALLBACK_WORD);
+  });
+
+  test("fillFeeToken still fills only the fee", () => {
+    expect(fillFeeToken("Pay {{ONBOARDING_FEE}}.", "₦9,500")).toBe("Pay ₦9,500.");
   });
 });

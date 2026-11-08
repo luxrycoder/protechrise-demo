@@ -1,4 +1,4 @@
-// Generated from the legacy privacy.html by a one-off extractor; text is carried over verbatim.
+// Generated from the legacy privacy.html by scripts/sync-policy-content.ts; text is carried over verbatim.
 import type { PolicyBlock } from "./types";
 
 export const PRIVACY_BLOCKS: readonly PolicyBlock[] = [
@@ -16,7 +16,7 @@ export const PRIVACY_BLOCKS: readonly PolicyBlock[] = [
   },
   {
     "type": "p",
-    "html": "This page describes, in plain terms, what personal data ProTech Rise Academy (\"we\", \"us\") collects through this website, why, and what you can do about it. It covers the waitlist form, the scholarship application, and general site visits."
+    "html": "This page describes, in plain terms, what personal data ProTech Rise Academy (\"we\", \"us\") collects through this website, why, and what you can do about it. It covers the waitlist form, the application and payment, and general site visits."
   },
   {
     "type": "h2",
@@ -28,7 +28,7 @@ export const PRIVACY_BLOCKS: readonly PolicyBlock[] = [
   },
   {
     "type": "p",
-    "html": "If you submit a scholarship application, we collect what the form asks for: your name, email, phone number, city and country, preferred track, current employment/student status, experience level, weekly time availability, your motivation essay and career goal, your commitment plan, whether you can self-fund, and how you heard about us."
+    "html": "If you apply for a cohort, we collect what the form asks for. For Cohort 2 that is your name, email, phone number, country, preferred track and experience level, plus a record of when you accepted the terms and the refund policy (and which version). Payment is taken by Paystack; we receive confirmation and a reference, not your card details. Applications to earlier cohorts also asked for city, employment or student status, weekly time availability, short written answers, whether you could self-fund, and how you heard about us."
   },
   {
     "type": "p",
@@ -82,7 +82,7 @@ export const PRIVACY_BLOCKS: readonly PolicyBlock[] = [
   {
     "type": "ul",
     "items": [
-      "To review and process your scholarship application.",
+      "To process your application and payment and confirm your place.",
       "To email you — a confirmation when you apply, and updates about your application status. We use Mailgun to send these emails; they process the email address and message content solely to deliver mail on our behalf.",
       "To understand aggregate site usage, if you've consented to analytics.",
       "To find and fix errors on this site. We use Sentry for error monitoring: when something breaks, it receives technical details (the page address without any link codes, your browser type, and what went wrong) — never your application answers, name, email or phone. If you've accepted analytics cookies, it may also keep a short recording of the page at the moment of the error, with all text and form fields hidden. Sentry sets no cookies.",

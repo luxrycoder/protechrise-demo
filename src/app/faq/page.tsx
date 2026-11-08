@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FaqList } from "@/components/faq-list";
 import { InlineHtml } from "@/components/inline-html";
 import { FAQ } from "@/content/faq";
-import { loadPublicFee } from "@/lib/fee";
+import { loadPublicTerms } from "@/lib/fee";
 import { JsonLd } from "@/components/json-ld";
 import { faqJsonLd } from "@/lib/json-ld";
 import styles from "@/components/prose.module.css";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function FaqPage() {
-  const fee = await loadPublicFee();
+  const terms = await loadPublicTerms();
 
   return (
     <section className={styles.page}>
@@ -24,7 +24,7 @@ export default async function FaqPage() {
         <span className={styles.eyebrow}>{FAQ.eyebrow}</span>
         <h1 className={styles.title}>{FAQ.heading}</h1>
         <InlineHtml as="p" html={FAQ.intro} className={styles.lede} />
-        <FaqList items={FAQ.items} fee={fee} />
+        <FaqList items={FAQ.items} terms={terms} />
         <div className={styles.prose} style={{ marginTop: 40 }}>
           <InlineHtml as="p" html={FAQ.footer.text} />
           <a className="btn btn-primary" style={{ color: "#fff", textDecoration: "none" }} href={FAQ.footer.ctaHref}>
@@ -32,7 +32,7 @@ export default async function FaqPage() {
           </a>
         </div>
       </div>
-      <JsonLd data={faqJsonLd(FAQ.items, fee)} />
+      <JsonLd data={faqJsonLd(FAQ.items, terms)} />
     </section>
   );
 }

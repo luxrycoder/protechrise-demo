@@ -84,13 +84,11 @@ page needs a visible credit line, add it in the footer or under the form.
   (`src/lib/policy-version.ts`, `src/content/policy-versions.ts`), so it cannot drift from the page text.
 - `tests/policy-version.test.ts` compares that version with `tests/fixtures/policy-contract.json`, the version the API
   records. **Update the page, the fixture and the API together.** The privacy policy has only a date, no version.
-- Known gap: waitlist-api `main` moved to `2026-11` on 2026-11-08 (#197, Cohort 2). The fixture stays at `2026-10-v2`
-  until the dev API is redeployed from that code and the page content is re-synced.
-
-## Thank-you page (#38)
-
-- `/thank-you` is `noindex` and renders per request. Copy, next steps and share links are the legacy text.
-- It shows no personal data from the URL: the name is not sent, and `track` is displayed only if it exactly matches a
-  live track name (a crafted link cannot put its own words on the page).
-- Not yet ported: the GA / Meta / TikTok conversion events the legacy page fired (they need the consent banner and
-  analytics, #21). The `eid` / `meid` parameters are already carried for that.
+- Policy pages are generated, not hand-edited: `node scripts/sync-policy-content.ts <legacy public dir>` rebuilds
+  `src/content/{refund-policy,privacy,faq}.ts` from the legacy pages and pins them in `tests/fixtures/legacy-html`.
+  `tests/legacy-policy-content.test.ts` fails if the content stops matching the pinned pages. The parser
+  (`src/lib/legacy-policy-html.ts`) was validated by regenerating the previous content byte for byte from the older pages.
+- Price tokens (`{{ONBOARDING_FEE}}`, `{{TUITION_FEE}}`, `{{SCHOLARSHIP_PERCENT}}`) are filled per request from
+  `/api/public-fee` (`src/lib/fee.ts`). If a value is unavailable the page uses a number-free word, never a stale amount.
+- Synced on 2026-11-08 from waitlist-api `main` (`2026-11`, Cohort 2 apply-and-pay wording). Home and track page copy is
+  not part of this sync yet.
