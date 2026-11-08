@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/home/section-header";
 import { Testimonials } from "@/components/home/testimonials";
 import { TrackCatalogue } from "@/components/home/track-catalogue";
 import { WhoItsFor } from "@/components/home/who-its-for";
+import { JourneyScene } from "@/components/home/journey-scene";
 import { HOME } from "@/content/home";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { HOME_FAQ } from "@/content/home-faq";
@@ -39,6 +40,8 @@ export default async function HomePage() {
       <JsonLd data={organizationJsonLd(siteUrl, siteName)} />
       <JsonLd data={websiteJsonLd(siteUrl, siteName)} />
       <Hero isOpen={isOpen} trackCount={trackCount} />
+
+      <JourneyScene />
 
       <section id="tracks" className="sec" aria-labelledby="tracks-title">
         <div className="container">
