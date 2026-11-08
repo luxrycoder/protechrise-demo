@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { CtaBand } from "@/components/home/cta-band";
 import { ProcessSteps } from "@/components/home/process-steps";
 import { SectionHeader } from "@/components/home/section-header";
+import { StickyApplyBar } from "@/components/track/sticky-apply-bar";
 import { HOME } from "@/content/home";
 import { loadPublicFee } from "@/lib/fee";
 import { JsonLd } from "@/components/json-ld";
@@ -64,6 +65,7 @@ export default async function TrackPage({ params }: Params) {
 
   return (
     <>
+      <StickyApplyBar trackSlug={track.slug} trackName={track.name} />
       <section
         className={styles.hero}
         style={{ "--accent": trackAccent(track.color) } as CSSProperties}
