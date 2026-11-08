@@ -7,7 +7,9 @@ import { ProcessSteps } from "@/components/home/process-steps";
 import { SectionHeader } from "@/components/home/section-header";
 import { HOME } from "@/content/home";
 import { loadPublicFee } from "@/lib/fee";
-import { courseJsonLd, serializeJsonLd } from "@/lib/json-ld";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbJsonLd, courseJsonLd } from "@/lib/json-ld";
+import { absoluteUrl, loadSiteConfig } from "@/lib/site-config";
 import { findTrack, loadTracks, relatedTracks, trackAccent } from "@/lib/tracks";
 import styles from "./track-page.module.css";
 
@@ -51,6 +53,7 @@ export default async function TrackPage({ params }: Params) {
   const track = findTrack(data.tracks, slug);
   if (!track) notFound();
 
+  const { siteUrl } = loadSiteConfig();
   const related = relatedTracks(data.tracks, slug, RELATED_LIMIT);
   const facts: { label: string; value: string }[] = [
     { label: "Format", value: "3 months, live evenings" },
@@ -126,9 +129,13 @@ export default async function TrackPage({ params }: Params) {
 
       <CtaBand isOpen={data.isOpen} />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(courseJsonLd(track, PROVIDER_NAME)) }}
+      <JsonLd data={courseJsonLd(track, PROVIDER_NAME)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", url: absoluteUrl(siteUrl, "/") },
+          { name: "Tracks", url: absoluteUrl(siteUrl, "/#tracks") },
+          { name: track.name, url: absoluteUrl(siteUrl, `/tracks/${encodeURIComponent(track.slug)}`) },
+        ])}
       />
     </>
   );

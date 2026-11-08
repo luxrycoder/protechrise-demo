@@ -2,29 +2,45 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { loadSiteConfig } from "@/lib/site-config";
 import "./globals.css";
 
 // Provisional fonts until the rebrand is decided; swapping is a one-line change here.
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
-export const metadata: Metadata = {
-  title: { default: "ProTech Rise Academy (dev)", template: "%s | ProTech Rise Academy (dev)" },
-  description: "Scholarship-first tech training for Africa. Development build.",
-  // No `robots` meta here on purpose: a meta tag in a prerendered page is fixed at build time, so it
-  // would survive promotion to production. Indexing is controlled at runtime by the X-Robots-Tag
-  // header set in src/proxy.ts (DEV_NOINDEX), which is the signal crawlers honour either way.
-};
+// Metadata and the dev labels depend on runtime settings (SITE_URL, DEV_NOINDEX), so every page
+// renders per request. A prerendered page would bake in the build-time values and keep dev
+// labels and the wrong canonical host after promotion.
+export const dynamic = "force-dynamic";
+
+export function generateMetadata(): Metadata {
+  const { siteUrl, siteName, isDevBuild } = loadSiteConfig();
+  const label = isDevBuild ? `${siteName} (dev)` : siteName;
+  const description = "Scholarship-first, career-focused online tech training for learners across Africa.";
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: label, template: `%s | ${label}` },
+    description,
+    // "./" resolves to each page's own path against metadataBase, giving every page its own canonical URL.
+    alternates: { canonical: "./" },
+    openGraph: { type: "website", siteName, locale: "en_NG", title: label, description, url: "./" },
+    twitter: { card: "summary_large_image", title: label, description },
+    // No `robots` meta on purpose: indexing is controlled by the X-Robots-Tag header in src/proxy.ts
+    // (DEV_NOINDEX) and by robots.txt, both read at runtime.
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#047857" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const { isDevBuild, siteName } = loadSiteConfig();
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <SiteHeader />
         <main>{children}</main>
-        <SiteFooter />
+        <SiteFooter siteName={siteName} isDevBuild={isDevBuild} />
       </body>
     </html>
   );

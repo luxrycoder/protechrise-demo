@@ -12,3 +12,9 @@ export const FOOTER_LINKS: readonly NavLink[] = [
   { label: "Privacy", href: "/privacy" },
   { label: "Refund policy", href: "/refund-policy" },
 ];
+
+/**
+ * Static pages advertised in the sitemap. /apply is left out until the real application flow
+ * replaces the placeholder, so a thin page is not offered to search engines.
+ */
+export const SITEMAP_STATIC_PATHS: readonly string[] = ["/", "/faq", "/privacy", "/refund-policy"];
