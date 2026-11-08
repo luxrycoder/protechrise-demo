@@ -1,3 +1,5 @@
+import { parseEnv } from "@/lib/env";
+
 export const SITE_NAME = "ProTech Rise Academy";
 
 const DEFAULT_SITE_URL = "http://localhost:3100";
@@ -29,11 +31,13 @@ function toOrigin(raw: string): string {
  * Site-wide settings from the environment. Pure (takes the raw record), and independent of
  * API_ORIGIN so it never breaks a build that has no runtime settings.
  *
- * Production (DEV_NOINDEX=false) must set an https SITE_URL: a missing one would otherwise
+ * `noindex` is taken as input rather than re-derived from `DEV_NOINDEX` here, so there is a
+ * single source of truth for the flag: `parseEnv` in `src/lib/env.ts` (also used by the proxy).
+ *
+ * Production (noindex is false) must set an https SITE_URL: a missing one would otherwise
  * ship canonical and sitemap URLs that point at localhost, so it fails fast instead.
  */
-export function parseSiteConfig(raw: Record<string, string | undefined>): SiteConfig {
-  const noindex = raw.DEV_NOINDEX !== "false";
+export function parseSiteConfig(raw: Record<string, string | undefined>, noindex: boolean): SiteConfig {
   const configured = raw.SITE_URL?.trim();
 
   if (!noindex && !configured) {
@@ -48,7 +52,7 @@ export function parseSiteConfig(raw: Record<string, string | undefined>): SiteCo
 
 /** Read the site config from this process's environment (server-side, at request time). */
 export function loadSiteConfig(): SiteConfig {
-  return parseSiteConfig(process.env);
+  return parseSiteConfig(process.env, parseEnv(process.env).noindex);
 }
 
 export function absoluteUrl(siteUrl: string, path: string): string {
