@@ -20,7 +20,10 @@ export async function fetchApiJson(
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) {
-      console.error(`api ${path}: responded ${res.status}`);
+      // A 4xx means the endpoint is absent or refused us, which pages already handle by degrading,
+      // so it is a warning; only a server fault (5xx) is an error. console.error opens the Next dev overlay.
+      const log = res.status >= 500 ? console.error : console.warn;
+      log(`api ${path}: responded ${res.status}`);
       return null;
     }
     return await res.json();
