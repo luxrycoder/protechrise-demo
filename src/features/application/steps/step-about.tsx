@@ -11,8 +11,8 @@ const COUNTRY_OPTIONS: readonly ComboOption[] = COUNTRY_NAMES.map((name) => ({ k
 
 const OTHER_CITY = "Other";
 
-/** Step 1: contact details, country, phone and city. */
-export function StepAbout({ values, errors, onChange, onBlur }: StepProps) {
+/** Step 1: contact details, country, phone and (unless `withCity` is off, as on the apply-and-pay form) city. */
+export function StepAbout({ values, errors, onChange, onBlur, withCity = true }: StepProps & { readonly withCity?: boolean }) {
   const codes = useMemo(() => phoneCodeOptions().map((o) => ({ key: o.key, label: o.label, flag: o.flag, value: o.value })), []);
   // Several countries share a calling code (+1), so prefer the selected country's own option.
   const selectedCode = codes.find((o) => o.value === values.phoneCode && o.key === values.country) ?? codes.find((o) => o.value === values.phoneCode);
@@ -87,19 +87,23 @@ export function StepAbout({ values, errors, onChange, onBlur }: StepProps) {
           </div>
         </FieldShell>
 
-        <SelectField
-          id="city"
-          label="City"
-          value={values.city}
-          placeholder={values.country ? "Select city" : "Select a country first"}
-          disabled={!values.country}
-          options={values.country ? [...cities, { value: OTHER_CITY, label: "Other (not listed)" }] : []}
-          error={errors.city}
-          onChange={(v) => onChange("city", v)}
-          onBlur={() => onBlur("city")}
-        />
-        {values.city === OTHER_CITY ? (
-          <TextField id="cityOther" label="Enter your city" value={values.cityOther} maxLength={100} full error={errors.cityOther} onChange={(v) => onChange("cityOther", v)} onBlur={() => onBlur("cityOther")} />
+        {withCity ? (
+          <>
+          <SelectField
+            id="city"
+            label="City"
+            value={values.city}
+            placeholder={values.country ? "Select city" : "Select a country first"}
+            disabled={!values.country}
+            options={values.country ? [...cities, { value: OTHER_CITY, label: "Other (not listed)" }] : []}
+            error={errors.city}
+            onChange={(v) => onChange("city", v)}
+            onBlur={() => onBlur("city")}
+          />
+          {values.city === OTHER_CITY ? (
+            <TextField id="cityOther" label="Enter your city" value={values.cityOther} maxLength={100} full error={errors.cityOther} onChange={(v) => onChange("cityOther", v)} onBlur={() => onBlur("cityOther")} />
+          ) : null}
+          </>
         ) : null}
       </div>
     </>

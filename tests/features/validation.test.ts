@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { ApplicationInputSchema } from "@/lib/api/schemas/applications";
-import { emptyValues, STEP_FIELDS, type FormValues } from "@/features/application/fields";
-import { buildApplicationInput, validateField, validateStep } from "@/features/application/validation";
+import { emptyValues, STEP_FIELDS, stepFieldsFor, stepsFor, type FormValues } from "@/features/application/fields";
+import { buildApplicationInput, buildShortApplicationInput, validateField, validateStep } from "@/features/application/validation";
 
 const valid: FormValues = {
   ...emptyValues(),
@@ -154,5 +154,49 @@ describe("buildApplicationInput", () => {
       buildApplicationInput(v({ city: "Other", cityOther: "Ibadan", referralSource: "Other", referralSourceOther: "A podcast" })),
     );
     expect(parsed.success).toBe(true);
+  });
+});
+
+describe("the apply-and-pay flow", () => {
+  const SHORT = ["firstName", "lastName", "email", "country", "phone", "preferredTrack", "experienceLevel", "consent", "refundPolicy"];
+
+  test("has one step holding exactly the short form's fields, in the legacy order", () => {
+    expect(stepsFor("payAtApply")).toEqual([1]);
+    expect(stepFieldsFor("payAtApply", 1)).toEqual(SHORT);
+  });
+
+  test("the award flow is unchanged: three steps", () => {
+    expect(stepsFor("award")).toEqual([1, 2, 3]);
+    expect(stepFieldsFor("award", 2)).toEqual(STEP_FIELDS[2]);
+  });
+
+  test("validates only the short fields, so an applicant who never saw city or essays is not blocked by them", () => {
+    const shortOnly = { ...emptyValues(), firstName: "Ada", lastName: "Obi", email: "ada@example.com", country: "Nigeria", phoneCode: "+234", phone: "801 234 5678", preferredTrack: "Frontend Development", experienceLevel: "Complete beginner", consent: true, refundPolicy: true };
+    expect(validateStep(1, shortOnly, "payAtApply").firstField).toBeNull();
+    expect(validateStep(1, shortOnly, "award").firstField).toBe("city");
+  });
+
+  test("reports the first missing field in order and requires both acceptances", () => {
+    const result = validateStep(1, emptyValues(), "payAtApply");
+    expect(result.firstField).toBe("firstName");
+    expect(Object.keys(result.errors)).toEqual(SHORT);
+  });
+
+  test("buildShortApplicationInput sends the short payload as the legacy form did", () => {
+    const values = { ...emptyValues(), firstName: " Ada ", lastName: "Obi", email: "ada@example.com", country: "Nigeria", phoneCode: "+234", phone: "801 234 5678", preferredTrack: "Frontend Development", experienceLevel: "Complete beginner", consent: true, refundPolicy: true, city: "Lagos", motivationEssay: "ignored" };
+    const input = buildShortApplicationInput(values, { timezone: "Africa/Lagos" });
+    expect(input).toEqual({
+      website: "",
+      firstName: "Ada",
+      lastName: "Obi",
+      email: "ada@example.com",
+      phone: "+234801 234 5678",
+      country: "Nigeria",
+      preferredTrack: "Frontend Development",
+      experienceLevel: "Complete beginner",
+      consent: true,
+      refundPolicyAccepted: true,
+      timezone: "Africa/Lagos",
+    });
   });
 });

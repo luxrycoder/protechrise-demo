@@ -41,6 +41,23 @@ export const STEP_FIELDS: Readonly<Record<StepNumber, readonly FieldId[]>> = {
 
 export const STEPS: readonly StepNumber[] = [1, 2, 3];
 
+/**
+ * Which application the open cohort takes. `award` is the three-step scholarship application; `payAtApply` is the
+ * one-screen short form that goes straight to payment (waitlist-api `cohorts.pay_at_apply`).
+ */
+export type FlowId = "award" | "payAtApply";
+
+/** The short form's fields, in the legacy order. It is a single step. */
+const PAY_AT_APPLY_FIELDS: readonly FieldId[] = ["firstName", "lastName", "email", "country", "phone", "preferredTrack", "experienceLevel", "consent", "refundPolicy"];
+
+export function stepsFor(flow: FlowId): readonly StepNumber[] {
+  return flow === "payAtApply" ? [1] : STEPS;
+}
+
+export function stepFieldsFor(flow: FlowId, step: StepNumber): readonly FieldId[] {
+  return flow === "payAtApply" ? (step === 1 ? PAY_AT_APPLY_FIELDS : []) : STEP_FIELDS[step];
+}
+
 export function emptyValues(): FormValues {
   return {
     website: "",

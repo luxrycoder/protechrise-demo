@@ -31,8 +31,15 @@ describe("parseTracksResponse", () => {
     expect(parsed?.tracks.map((t) => t.slug)).toEqual(["frontend", "backend", "data", "loose"]);
   });
 
+  test("reports which application flow the open cohort uses; an API that does not say yet means the award flow", () => {
+    expect(parseTracksResponse({ ...payload, payAtApply: true })?.payAtApply).toBe(true);
+    expect(parseTracksResponse({ ...payload, payAtApply: false })?.payAtApply).toBe(false);
+    expect(parseTracksResponse(payload)?.payAtApply).toBe(false);
+    expect(parseTracksResponse({ ...payload, payAtApply: "yes" })?.payAtApply).toBe(false);
+  });
+
   test("a null cohort means no cohort is taking applications", () => {
-    expect(parseTracksResponse({ ok: true, cohort: null, tracks: [] })).toEqual({ isOpen: false, tracks: [] });
+    expect(parseTracksResponse({ ok: true, cohort: null, tracks: [] })).toEqual({ isOpen: false, payAtApply: false, tracks: [] });
   });
 
   test("keeps tracks with missing category or blurb, and drops an invalid colour instead of trusting it", () => {

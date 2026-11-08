@@ -325,3 +325,53 @@ describe("submitting", () => {
     expect(formReducer(state, { type: "submitAttempt" })).toEqual(state);
   });
 });
+
+describe("the apply-and-pay flow (one step)", () => {
+  const shortOnly: FormValues = {
+    ...emptyValues(),
+    firstName: "Ada",
+    lastName: "Obi",
+    email: "ada@example.com",
+    country: "Nigeria",
+    phoneCode: "+234",
+    phone: "801 234 5678",
+    preferredTrack: "Frontend Development",
+    experienceLevel: "Complete beginner",
+    consent: true,
+    refundPolicy: true,
+  };
+  const pay = (values: FormValues = shortOnly): FormState => initialState(values, "payAtApply");
+
+  test("starts as a single step", () => {
+    expect(pay().flow).toBe("payAtApply");
+    expect(initialState().flow).toBe("award");
+  });
+
+  test("can be submitted from step 1 without the long form's fields", () => {
+    expect(firstBlockedStep(pay())).toBeNull();
+    expect(firstBlockedStep(initialState(shortOnly, "award"))).toBe(1);
+  });
+
+  test("a failed submit shows every short-form error and focuses the first", () => {
+    const next = formReducer(pay(emptyValues()), { type: "submitAttempt" });
+    expect(next.step).toBe(1);
+    expect(next.focusField).toBe("firstName");
+    expect(Object.keys(next.errors)).toEqual(["firstName", "lastName", "email", "country", "phone", "preferredTrack", "experienceLevel", "consent", "refundPolicy"]);
+  });
+
+  test("not accepting the policies blocks the submit, with the legacy message", () => {
+    const next = formReducer(pay({ ...shortOnly, refundPolicy: false }), { type: "submitAttempt" });
+    expect(next.errors.refundPolicy).toBe("You must accept the policies.");
+    expect(next.focusField).toBe("refundPolicy");
+  });
+
+  test("there is no next step to move to", () => {
+    const state = pay();
+    expect(formReducer(state, { type: "next" })).toBe(state);
+  });
+
+  test("the email check still gates the submit", () => {
+    const flagged = { ...pay(), emailCheck: { email: "ada@example.com", status: "flagged" as const, error: "You've already submitted an application for this cohort with this email." } };
+    expect(firstBlockedStep(flagged)).toBe(1);
+  });
+});

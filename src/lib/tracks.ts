@@ -31,17 +31,19 @@ const TrackSchema = z.object({
 const TracksResponseSchema = z.object({
   ok: z.literal(true),
   cohort: z.string().nullable(),
+  /** Which application flow the open cohort uses. Absent (or odd) from an API that does not report it yet: the award flow. */
+  payAtApply: z.boolean().default(false).catch(false),
   tracks: z.array(TrackSchema),
 });
 
-export type TracksData = { readonly isOpen: boolean; readonly tracks: readonly Track[] };
+export type TracksData = { readonly isOpen: boolean; readonly payAtApply: boolean; readonly tracks: readonly Track[] };
 
 /** A cohort in the response means it is taking applications; null means none is. */
 export function parseTracksResponse(raw: unknown): TracksData | null {
   const parsed = TracksResponseSchema.safeParse(raw);
   if (!parsed.success) return null;
   const tracks: Track[] = [...parsed.data.tracks].sort((a, b) => a.sortOrder - b.sortOrder);
-  return { isOpen: parsed.data.cohort !== null, tracks };
+  return { isOpen: parsed.data.cohort !== null, payAtApply: parsed.data.payAtApply, tracks };
 }
 
 export async function getTracks(apiOrigin: string, fetchImpl?: FetchLike): Promise<TracksData | null> {
