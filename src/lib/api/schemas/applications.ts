@@ -54,23 +54,58 @@ const text = (message: string) => z.string({ error: message }).trim();
 const choice = <T extends readonly [string, ...string[]]>(options: T, message: string) => z.enum(options, { error: message });
 const tracking = () => z.string().max(TRACKING_MAX).optional();
 
+/** Fields both application forms collect, with identical rules and messages. */
+const sharedFields = {
+  firstName: text("Enter a valid first name.").min(1, "Enter a valid first name.").max(FIELD_LIMITS.firstName, "Enter a valid first name."),
+  lastName: text("Enter a valid last name.").min(1, "Enter a valid last name.").max(FIELD_LIMITS.lastName, "Enter a valid last name."),
+  email: z
+    .string({ error: "Enter a valid email address." })
+    .trim()
+    .toLowerCase()
+    .max(FIELD_LIMITS.email, "Enter a valid email address.")
+    .regex(EMAIL_RE, "Enter a valid email address."),
+  phone: text("Enter a valid phone number.").max(FIELD_LIMITS.phone, "Enter a valid phone number.").regex(PHONE_RE, "Enter a valid phone number."),
+  country: text("Select a valid country.").min(1, "Select a valid country."),
+  preferredTrack: text("Select a valid preferred track.")
+    .min(1, "Select a valid preferred track.")
+    .max(FIELD_LIMITS.preferredTrack, "Select a valid preferred track."),
+  experienceLevel: choice(EXPERIENCE_LEVEL_OPTIONS, "Select a valid experience level."),
+  // Must be exactly true: the server records which policy version was accepted and when.
+  consent: z.literal(true, { error: "You must agree to the application terms." }),
+  refundPolicyAccepted: z.literal(true, { error: "You must accept the policies." }),
+};
+
+/** Optional, never required: the browser's time zone, marketing attribution and the honeypot. Shared by both forms. */
+const attributionFields = {
+  timezone: z.string().max(64).optional(),
+  analyticsConsent: z.boolean().optional(),
+  utm_source: tracking(),
+  utm_medium: tracking(),
+  utm_campaign: tracking(),
+  fbp: tracking(),
+  fbc: tracking(),
+  fbclid: tracking(),
+  ttp: tracking(),
+  ttp1: tracking(),
+  ttp2: tracking(),
+  ttclid: tracking(),
+  documentReferrer: tracking(),
+  /** The referral code when the applicant came through a referral link. The server also reads the attribution cookie. */
+  referrerCode: z.string().max(64).optional(),
+  /** Honeypot: real people never fill it. The server silently accepts and discards a filled one. */
+  website: z.string().optional(),
+};
+
+/** The apply-and-pay short form (cohorts with `payAtApply`): contact details, track and experience, plus the two acceptances. */
+export const ShortApplicationInputSchema = z.object({ ...sharedFields, ...attributionFields });
+export type ShortApplicationInput = z.input<typeof ShortApplicationInputSchema>;
+
+/** The award flow's long form. */
 export const ApplicationInputSchema = z
   .object({
-    firstName: text("Enter a valid first name.").min(1, "Enter a valid first name.").max(FIELD_LIMITS.firstName, "Enter a valid first name."),
-    lastName: text("Enter a valid last name.").min(1, "Enter a valid last name.").max(FIELD_LIMITS.lastName, "Enter a valid last name."),
-    email: z
-      .string({ error: "Enter a valid email address." })
-      .trim()
-      .toLowerCase()
-      .max(FIELD_LIMITS.email, "Enter a valid email address.")
-      .regex(EMAIL_RE, "Enter a valid email address."),
-    phone: text("Enter a valid phone number.").max(FIELD_LIMITS.phone, "Enter a valid phone number.").regex(PHONE_RE, "Enter a valid phone number."),
-    country: text("Select a valid country.").min(1, "Select a valid country."),
+    ...sharedFields,
     city: text("Select a valid city for your country.").min(1, "Select a valid city for your country."),
     cityOther: z.string().trim().optional(),
-    preferredTrack: text("Select a valid preferred track.")
-      .min(1, "Select a valid preferred track.")
-      .max(FIELD_LIMITS.preferredTrack, "Select a valid preferred track."),
     motivationEssay: text("Your motivation response must be between 120 and 3000 characters.")
       .min(MIN_LENGTHS.motivationEssay, "Your motivation response must be between 120 and 3000 characters.")
       .max(FIELD_LIMITS.motivationEssay, "Your motivation response must be between 120 and 3000 characters."),
@@ -78,7 +113,6 @@ export const ApplicationInputSchema = z
       .min(MIN_LENGTHS.commitmentPlan, "Your commitment plan must be between 60 and 1000 characters.")
       .max(FIELD_LIMITS.commitmentPlan, "Your commitment plan must be between 60 and 1000 characters."),
     currentStatus: choice(CURRENT_STATUS_OPTIONS, "Select a valid current status."),
-    experienceLevel: choice(EXPERIENCE_LEVEL_OPTIONS, "Select a valid experience level."),
     weeklyHours: choice(WEEKLY_HOURS_OPTIONS, "Select a valid weekly time commitment."),
     careerGoal: text("Your 6-month goal must be between 20 and 400 characters.")
       .min(MIN_LENGTHS.careerGoal, "Your 6-month goal must be between 20 and 400 characters.")
@@ -89,28 +123,7 @@ export const ApplicationInputSchema = z
     canSelfFund: choice(CAN_SELF_FUND_OPTIONS, "Select whether you can self-fund."),
     referralSource: choice(REFERRAL_SOURCE_OPTIONS, "Select how you heard about us."),
     referralSourceOther: z.string().trim().optional(),
-    // Must be exactly true: the server records which policy version was accepted and when.
-    consent: z.literal(true, { error: "You must agree to the application terms." }),
-    refundPolicyAccepted: z.literal(true, { error: "You must accept the policies." }),
-
-    // Optional, never required. The browser's time zone and marketing attribution.
-    timezone: z.string().max(64).optional(),
-    analyticsConsent: z.boolean().optional(),
-    utm_source: tracking(),
-    utm_medium: tracking(),
-    utm_campaign: tracking(),
-    fbp: tracking(),
-    fbc: tracking(),
-    fbclid: tracking(),
-    ttp: tracking(),
-    ttp1: tracking(),
-    ttp2: tracking(),
-    ttclid: tracking(),
-    documentReferrer: tracking(),
-    /** The referral code when the applicant came through a referral link. The server also reads the attribution cookie. */
-    referrerCode: z.string().max(64).optional(),
-    /** Honeypot: real people never fill it. The server silently accepts and discards a filled one. */
-    website: z.string().optional(),
+    ...attributionFields,
   })
   .superRefine((value, ctx) => {
     if (value.city === "Other" && (!value.cityOther || value.cityOther.length > FIELD_LIMITS.cityOther)) {
@@ -145,7 +158,18 @@ export const WaitlistInputSchema = z.object({
   website: z.string().optional(),
 });
 
-export const SubmitResponseSchema = z.object({ ok: z.literal(true), message: z.string() });
+/**
+ * `payUrl` is returned for an apply-and-pay cohort: the applicant is sent straight to payment. It must be a claim link
+ * on our own site; anything else is dropped (the application is saved either way), so a bad value can never send the
+ * browser to another site.
+ */
+const PAY_URL = /^\/claim\?token=[A-Za-z0-9_%.~-]+$/;
+export const SubmitResponseSchema = z.object({
+  ok: z.literal(true),
+  message: z.string(),
+  payUrl: z.string().regex(PAY_URL).optional().catch(undefined),
+});
+export type SubmitResponse = z.output<typeof SubmitResponseSchema>;
 export const CheckEmailResponseSchema = z.object({
   ok: z.literal(true),
   /** False when the address cannot receive mail (disposable domain or no MX record). */

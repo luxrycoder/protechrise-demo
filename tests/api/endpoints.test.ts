@@ -31,6 +31,18 @@ const validApplication = {
   refundPolicyAccepted: true,
 } as const;
 
+const validShortApplication = {
+  firstName: "Ada",
+  lastName: "Obi",
+  email: " Ada@Example.com ",
+  phone: "+234 801 234 5678",
+  country: "Nigeria",
+  preferredTrack: "Frontend Development",
+  experienceLevel: "Complete beginner",
+  consent: true,
+  refundPolicyAccepted: true,
+} as const;
+
 const make = (responses: Parameters<typeof recordingFetch>[0]) => {
   const rec = recordingFetch(responses);
   return { ...rec, api: createApi({ fetchImpl: rec.fetchImpl, sleep: noSleep }) };
@@ -53,6 +65,43 @@ describe("applications", () => {
     const sent = JSON.parse(String(calls[0]?.init?.body)) as Record<string, unknown>;
     expect(sent.email).toBe("ada@example.com");
     expect(sent.consent).toBe(true);
+  });
+
+  test("submitShort posts the short apply-and-pay form and returns the pay link", async () => {
+    const payOk = { status: 201, body: { ok: true, message: "application-submitted", payUrl: "/claim?token=abc-123_x" } };
+    const { api, calls } = make([respond(payOk)]);
+    const res = await api.applications.submitShort(validShortApplication);
+    expect(res).toEqual({ ok: true, data: payOk.body });
+    expect(calls[0]?.url).toBe("/api/applications");
+    const sent = JSON.parse(String(calls[0]?.init?.body)) as Record<string, unknown>;
+    expect(sent.email).toBe("ada@example.com");
+    expect(sent).not.toHaveProperty("city");
+    expect(sent).not.toHaveProperty("motivationEssay");
+  });
+
+  test("submitShort drops a pay link that is not on our claim route but still reports success", async () => {
+    const { api } = make([respond({ status: 201, body: { ok: true, message: "application-submitted", payUrl: "https://evil.example/pay" } })]);
+    const res = await api.applications.submitShort(validShortApplication);
+    expect(res.ok && res.data.payUrl).toBeUndefined();
+    expect(res.ok).toBe(true);
+  });
+
+  test("submitShort never calls the API with an invalid application", async () => {
+    const { api, calls } = make([respond(fromCode("application-submit-ok"))]);
+    const res = await api.applications.submitShort({ ...validShortApplication, refundPolicyAccepted: false } as never);
+    expect(calls).toHaveLength(0);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect((res.error.body as { fields: Record<string, string> }).fields).toMatchObject({ refundPolicyAccepted: "You must accept the policies." });
+  });
+
+  test("submitShort keeps trying while the database is busy, like the long form", async () => {
+    const busy = () => respond(fromCode("application-submit-busy"));
+    const { api, calls } = make([busy, respond({ status: 201, body: { ok: true, message: "application-submitted", payUrl: "/claim?token=zzz" } })]);
+    const res = await api.applications.submitShort(validShortApplication, { onWait: () => undefined });
+    expect(res.ok).toBe(true);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.init?.body).toBe(calls[0]?.init?.body);
   });
 
   test("submit never calls the API with an invalid application; it returns per-field errors instead", async () => {

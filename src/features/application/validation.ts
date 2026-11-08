@@ -1,5 +1,5 @@
-import type { ApplicationInput } from "@/lib/api/schemas/applications";
-import { STEP_FIELDS, type FieldId, type FormValues, type StepNumber } from "@/features/application/fields";
+import type { ApplicationInput, ShortApplicationInput } from "@/lib/api/schemas/applications";
+import { stepFieldsFor, type FieldId, type FlowId, type FormValues, type StepNumber } from "@/features/application/fields";
 
 /**
  * Field validation for the form, with the legacy client's wording and rules ("Enter your first name."), which is
@@ -74,10 +74,10 @@ export type StepValidation = {
   readonly firstField: FieldId | null;
 };
 
-export function validateStep(step: StepNumber, values: FormValues): StepValidation {
+export function validateStep(step: StepNumber, values: FormValues, flow: FlowId = "award"): StepValidation {
   const errors: Partial<Record<FieldId, string>> = {};
   let firstField: FieldId | null = null;
-  for (const field of STEP_FIELDS[step]) {
+  for (const field of stepFieldsFor(flow, step)) {
     const message = validateField(field, values);
     if (!message) continue;
     errors[field] = message;
@@ -118,4 +118,25 @@ export function buildApplicationInput(values: FormValues, extras: Partial<Applic
     refundPolicyAccepted: values.refundPolicy,
     ...extras,
   } as ApplicationInput;
+}
+
+/**
+ * The apply-and-pay short form's payload, as the legacy form sent it: the same trimming and phone rule as the long
+ * form, and none of its other fields.
+ */
+export function buildShortApplicationInput(values: FormValues, extras: Partial<ShortApplicationInput> = {}): ShortApplicationInput {
+  const t = (s: string) => s.trim();
+  return {
+    website: t(values.website),
+    firstName: t(values.firstName),
+    lastName: t(values.lastName),
+    email: t(values.email),
+    phone: `${t(values.phoneCode)}${t(values.phone)}`.trim(),
+    country: t(values.country),
+    preferredTrack: t(values.preferredTrack),
+    experienceLevel: t(values.experienceLevel),
+    consent: values.consent,
+    refundPolicyAccepted: values.refundPolicy,
+    ...extras,
+  } as ShortApplicationInput;
 }

@@ -1,11 +1,11 @@
 import { EMAIL_CHECKING_MESSAGE, flaggedMessage, type EmailCheckOutcome } from "@/features/application/email-check";
 import {
-  STEPS,
-  STEP_FIELDS,
-  TOTAL_STEPS,
   emptyValues,
+  stepFieldsFor,
+  stepsFor,
   type CheckboxFieldId,
   type FieldId,
+  type FlowId,
   type FormValues,
   type StepNumber,
   type TextFieldId,
@@ -29,6 +29,8 @@ export type EmailCheck = {
 const NO_EMAIL_CHECK: EmailCheck = { email: "", status: "idle", error: "" };
 
 export type FormState = {
+  /** Which application this is: the three-step award form, or the one-screen apply-and-pay form. */
+  readonly flow: FlowId;
   readonly values: FormValues;
   readonly errors: Errors;
   readonly step: StepNumber;
@@ -54,16 +56,16 @@ export type FormAction =
   | { readonly type: "goto"; readonly step: StepNumber }
   | { readonly type: "submitAttempt" };
 
-export function initialState(values: FormValues = emptyValues()): FormState {
-  return { values, errors: {}, step: 1, maxStep: 1, summary: "", summaryField: null, focusField: null, emailCheck: NO_EMAIL_CHECK };
+export function initialState(values: FormValues = emptyValues(), flow: FlowId = "award"): FormState {
+  return { flow, values, errors: {}, step: 1, maxStep: 1, summary: "", summaryField: null, focusField: null, emailCheck: NO_EMAIL_CHECK };
 }
 
 const omit = (errors: Errors, fields: readonly FieldId[]): Errors =>
   Object.fromEntries(Object.entries(errors).filter(([key]) => !fields.includes(key as FieldId))) as Errors;
 
 /** The earliest step whose fields fail validation, or null when the whole form is valid. Ignores the email check. */
-export function firstInvalidStep(values: FormValues): StepNumber | null {
-  return STEPS.find((step) => Object.keys(validateStep(step, values).errors).length > 0) ?? null;
+export function firstInvalidStep(values: FormValues, flow: FlowId = "award"): StepNumber | null {
+  return stepsFor(flow).find((step) => Object.keys(validateStep(step, values, flow).errors).length > 0) ?? null;
 }
 
 const NO_SUMMARY = { summary: "", summaryField: null } as const;
@@ -85,10 +87,10 @@ type Block = Pick<FormState, "errors" | "summary" | "summaryField" | "focusField
 
 /** What stops the applicant leaving this step (field errors first, then the email check), or null when nothing does. */
 function blockFor(state: FormState, step: StepNumber): Block | null {
-  const result = validateStep(step, state.values);
+  const result = validateStep(step, state.values, state.flow);
   if (result.firstField) {
     return {
-      errors: { ...omit(state.errors, STEP_FIELDS[step]), ...result.errors },
+      errors: { ...omit(state.errors, stepFieldsFor(state.flow, step)), ...result.errors },
       summary: result.firstError,
       summaryField: result.firstField,
       focusField: result.firstField,
@@ -107,7 +109,7 @@ function blockFor(state: FormState, step: StepNumber): Block | null {
 
 /** The earliest step that blocks submission, counting the email check, or null when the form can be submitted. */
 export function firstBlockedStep(state: FormState): StepNumber | null {
-  return STEPS.find((step) => blockFor(state, step) !== null) ?? null;
+  return stepsFor(state.flow).find((step) => blockFor(state, step) !== null) ?? null;
 }
 
 /** Apply a text edit, including the fields that depend on it (a new country resets the city and sets the dial code). */
@@ -190,7 +192,7 @@ export function formReducer(state: FormState, action: FormAction): FormState {
       return resolveEmailCheck(state, action.email, action.outcome);
 
     case "next": {
-      if (state.step >= TOTAL_STEPS) return state;
+      if (state.step >= stepsFor(state.flow).length) return state;
       const block = blockFor(state, state.step);
       if (block) return { ...state, ...block };
       const step = (state.step + 1) as StepNumber;
@@ -198,7 +200,7 @@ export function formReducer(state: FormState, action: FormAction): FormState {
         ...state,
         step,
         maxStep: Math.max(state.maxStep, step) as StepNumber,
-        errors: omit(state.errors, STEP_FIELDS[state.step]),
+        errors: omit(state.errors, stepFieldsFor(state.flow, state.step)),
         ...NO_SUMMARY,
         focusField: null,
       };

@@ -379,3 +379,71 @@
   font-size: 12px;
   color: var(--color-muted);
 }
+
+/* Apply-and-pay: what the applicant pays, and the pay button. */
+.priceBlock {
+  margin: 0 0 24px;
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-wash);
+}
+
+.priceBlock p {
+  margin: 0 0 10px;
+  color: var(--color-ink-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.priceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.priceWas {
+  color: var(--color-muted);
+  font-size: 18px;
+  text-decoration: line-through;
+}
+
+.priceNow {
+  color: var(--color-ink);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.priceBadge {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-tint);
+  color: var(--color-primary-deep);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.priceBlock .priceNote {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+
+.payButton {
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px 22px;
+  font-size: 16px;
+}
+
+.payButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.afterGrid {
+  margin-top: 18px;
+}

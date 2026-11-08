@@ -1,24 +1,31 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState, type FormEvent } from "react";
-import { STEP_NAMES, STEPS, TOTAL_STEPS, type CheckboxFieldId, type FieldId, type TextFieldId } from "@/features/application/fields";
+import { stepsFor, type CheckboxFieldId, type FieldId, type FlowId, type TextFieldId } from "@/features/application/fields";
+import { destinationAfterSubmit } from "@/features/application/after-submit";
+import { APPLY_PAY } from "@/content/apply-pay";
+import { PriceBlock } from "@/features/application/price-block";
 import { emailCheckOutcome } from "@/features/application/email-check";
 import { firstBlockedStep, formReducer, initialState } from "@/features/application/form-state";
+import { StepProgress } from "@/features/application/step-progress";
 import { StepAbout } from "@/features/application/steps/step-about";
+import { StepPay } from "@/features/application/steps/step-pay";
 import { StepBackground } from "@/features/application/steps/step-background";
 import { StepScholarship } from "@/features/application/steps/step-scholarship";
 import type { StepProps } from "@/features/application/steps/step-types";
 import { describeSubmitError } from "@/features/application/submit-errors";
-import { checkEmailAddress, submitApplication, type EmailChecker, type SubmitHandler } from "@/features/application/submit";
-import { thankYouUrl } from "@/features/application/thank-you-url";
-import { buildApplicationInput, validateField } from "@/features/application/validation";
+import { checkEmailAddress, submitApplication, type EmailChecker, type SubmitHandler, type SubmitRequest } from "@/features/application/submit";
+import { buildApplicationInput, buildShortApplicationInput, validateField } from "@/features/application/validation";
+import { NO_TERMS, type PublicTerms } from "@/lib/fee";
 import type { Track } from "@/lib/track-filters";
 import styles from "./application.module.css";
 
 type Props = {
   readonly tracks: readonly Track[];
-  /** The live onboarding fee like "₦19,500", or null when unavailable. */
-  readonly fee: string | null;
+  /** The live fee, tuition and scholarship percent; each is null when unavailable. */
+  readonly terms?: PublicTerms;
+  /** Which application the open cohort takes. Defaults to the three-step award application. */
+  readonly flow?: FlowId;
   /** Overridable for tests; defaults to the typed API client. */
   readonly submit?: SubmitHandler;
   readonly checkEmail?: EmailChecker;
@@ -42,12 +49,20 @@ function browserTimezone(): string | undefined {
 
 const BUTTON_TEXT = { idle: "Submit Application", submitting: "Submitting...", waiting: "Still saving, please keep this page open...", done: "Submit Application", error: "Submit Application" } as const;
 
+function payButtonText(kind: Status["kind"], fee: string | null): string {
+  if (kind === "submitting") return "Saving, then taking you to payment...";
+  if (kind === "waiting") return "Still saving, please keep this page open...";
+  return fee ? `Pay ${fee} now` : "Pay now";
+}
+
 /**
  * The three-step scholarship application. All state lives in a pure reducer (form-state.ts); this component
  * wires it to the page: step navigation, focus management for keyboard and screen-reader users, and submission.
  */
-export function ApplicationForm({ tracks, fee, submit = submitApplication, checkEmail = checkEmailAddress, navigate = goTo }: Props) {
-  const [state, dispatch] = useReducer(formReducer, undefined, () => initialState());
+export function ApplicationForm({ tracks, terms = NO_TERMS, flow = "award", submit = submitApplication, checkEmail = checkEmailAddress, navigate = goTo }: Props) {
+  const [state, dispatch] = useReducer(formReducer, undefined, () => initialState(undefined, flow));
+  const totalSteps = stepsFor(flow).length;
+  const isPay = flow === "payAtApply";
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const headings = useRef<Record<number, HTMLHeadingElement | null>>({});
   const mounted = useRef(false);
@@ -95,7 +110,7 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication, check
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     // Enter inside an earlier step means "Next", never a submission.
-    if (state.step < TOTAL_STEPS) {
+    if (state.step < totalSteps) {
       dispatch({ type: "next" });
       return;
     }
@@ -107,8 +122,11 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication, check
     inFlight.current = true;
     setStatus({ kind: "submitting" });
     let eventIds = { tiktok: null as string | null, meta: null as string | null };
-    const input = buildApplicationInput(state.values, { timezone: browserTimezone() });
-    const result = await submit(input, {
+    const timezone = browserTimezone();
+    const request: SubmitRequest = isPay
+      ? { flow: "payAtApply", input: buildShortApplicationInput(state.values, { timezone }) }
+      : { flow: "award", input: buildApplicationInput(state.values, { timezone }) };
+    const result = await submit(request, {
       onWait: () => setStatus({ kind: "waiting" }),
       onResponse: (response) => {
         eventIds = { tiktok: response.headers.get("X-TikTok-Event-Id"), meta: response.headers.get("X-Meta-Event-Id") };
@@ -121,69 +139,65 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication, check
     }
     // Stay "done" (and locked) while the browser navigates, so the form cannot be submitted twice.
     setStatus({ kind: "done" });
-    navigate(thankYouUrl({ track: input.preferredTrack, tiktokEventId: eventIds.tiktok, metaEventId: eventIds.meta }));
+    navigate(destinationAfterSubmit(result.data, { track: request.input.preferredTrack, tiktokEventId: eventIds.tiktok, metaEventId: eventIds.meta }));
   }
 
   if (status.kind === "done") {
     return (
       <div className={`${styles.shell} ${styles.success}`} role="status">
         <h2 className={styles.stepHeading}>Application received</h2>
-        <p>Thank you. We have your application and will email you about the next steps.</p>
+        <p>{isPay ? "Thank you. Taking you to payment..." : "Thank you. We have your application and will email you about the next steps."}</p>
       </div>
     );
   }
 
   const submitError = status.kind === "error" ? status : null;
 
+  const honeypot = (
+    // Real applicants never see or fill this. The server accepts a filled one silently.
+    <div className={styles.honeypot} aria-hidden="true">
+      <label htmlFor="website">Website</label>
+      <input id="website" type="text" tabIndex={-1} autoComplete="off" value={state.values.website} onChange={(event) => dispatch({ type: "change", field: "website", value: event.target.value })} />
+    </div>
+  );
+
+  const banner = state.summary ? (
+    <div className={styles.summary} role="alert">
+      {state.summary}
+    </div>
+  ) : submitError ? (
+    <div className={styles.summary} role="alert">
+      {submitError.message}
+      {submitError.contactEmail ? (
+        <>
+          {" "}
+          <a href={`mailto:${submitError.contactEmail}`}>{submitError.contactEmail}</a>.
+        </>
+      ) : null}
+    </div>
+  ) : null;
+
+  if (isPay) {
+    return (
+      <form className={styles.shell} onSubmit={handleSubmit} noValidate aria-label="Application and payment">
+        <PriceBlock terms={terms} note={APPLY_PAY.priceTopNote} />
+        {honeypot}
+        {banner}
+        <StepPay {...stepProps} tracks={tracks} terms={terms} />
+        <PriceBlock terms={terms} note={APPLY_PAY.priceBottomNote}>
+          <button type="submit" className={`btn btn-primary ${styles.payButton}`} disabled={busy || tracks.length === 0}>
+            {payButtonText(status.kind, terms.fee)}
+          </button>
+        </PriceBlock>
+      </form>
+    );
+  }
+
   return (
     <form className={styles.shell} onSubmit={handleSubmit} noValidate aria-label="Scholarship application">
-      <div className={styles.progress}>
-        <div className={styles.track} aria-hidden="true">
-          <div className={styles.fill} style={{ transform: `scaleX(${(state.step - 1) / (TOTAL_STEPS - 1)})` }} />
-        </div>
-        <ol className={styles.steps}>
-          {STEPS.map((step) => (
-            <li key={step}>
-              <button
-                type="button"
-                className={[styles.stepButton, step === state.step ? styles.stepActive : "", step < state.step ? styles.stepDone : ""].join(" ")}
-                disabled={step > state.maxStep}
-                aria-current={step === state.step ? "step" : undefined}
-                onClick={() => dispatch({ type: "goto", step })}
-              >
-                <span className={styles.stepNumber}>{step}</span>
-                <span className={styles.stepLabelText}>{STEP_NAMES[step - 1]}</span>
-                <span className="sr-only">{`Go to step ${step}: ${STEP_NAMES[step - 1]}`}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <p className={styles.stepCaption} aria-live="polite">
-          Step {state.step} of {TOTAL_STEPS} · {STEP_NAMES[state.step - 1]}
-        </p>
-      </div>
-
-      {/* Honeypot: real applicants never see or fill this. The server accepts a filled one silently. */}
-      <div className={styles.honeypot} aria-hidden="true">
-        <label htmlFor="website">Website</label>
-        <input id="website" type="text" tabIndex={-1} autoComplete="off" value={state.values.website} onChange={(event) => dispatch({ type: "change", field: "website", value: event.target.value })} />
-      </div>
-
-      {state.summary ? (
-        <div className={styles.summary} role="alert">
-          {state.summary}
-        </div>
-      ) : submitError ? (
-        <div className={styles.summary} role="alert">
-          {submitError.message}
-          {submitError.contactEmail ? (
-            <>
-              {" "}
-              <a href={`mailto:${submitError.contactEmail}`}>{submitError.contactEmail}</a>.
-            </>
-          ) : null}
-        </div>
-      ) : null}
+      <StepProgress step={state.step} maxStep={state.maxStep} onGoto={(step) => dispatch({ type: "goto", step })} />
+      {honeypot}
+      {banner}
 
       <h2 className={styles.stepHeading} tabIndex={-1} ref={(node) => void (headings.current[state.step] = node)}>
         {state.step === 1 ? "About you" : state.step === 2 ? "Background, Commitment & Goals" : "Scholarship Context & Consent"}
@@ -191,7 +205,7 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication, check
 
       {state.step === 1 ? <StepAbout {...stepProps} /> : null}
       {state.step === 2 ? <StepBackground {...stepProps} tracks={tracks} /> : null}
-      {state.step === 3 ? <StepScholarship {...stepProps} fee={fee} /> : null}
+      {state.step === 3 ? <StepScholarship {...stepProps} fee={terms.fee} /> : null}
 
       <div className={styles.actions}>
         {state.step > 1 ? (
@@ -203,7 +217,7 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication, check
         )}
         {/* The keys matter: without them React reuses one <button> node and flips its type from "button" to
             "submit" while the Next click is still being handled, so the browser then submits the form. */}
-        {state.step < TOTAL_STEPS ? (
+        {state.step < totalSteps ? (
           <button key="next" type="button" className="btn btn-primary" onClick={() => dispatch({ type: "next" })}>
             Next →
           </button>

@@ -1,10 +1,12 @@
 import {
   ApplicationInputSchema,
   CheckEmailResponseSchema,
+  ShortApplicationInputSchema,
   SubmitResponseSchema,
   WaitlistInputSchema,
   WaitlistResponseSchema,
   type ApplicationInput,
+  type ShortApplicationInput,
 } from "@/lib/api/schemas/applications";
 import { failure } from "@/lib/api/result";
 import type { CallOptions, Requester } from "@/lib/api/types";
@@ -30,6 +32,16 @@ export function applicationEndpoints(request: Requester) {
      */
     submit: async (input: ApplicationInput, options: CallOptions = {}) => {
       const valid = validateInput(ApplicationInputSchema, input);
+      if (!valid.ok) return failure(valid.error);
+      return request({ method: "POST", path: "/api/applications", body: valid.data, schema: SubmitResponseSchema, ...options });
+    },
+
+    /**
+     * Submit the apply-and-pay short form (a cohort with `payAtApply`). Same endpoint, busy retry and error handling as
+     * `submit`; the response carries `payUrl`, the checkout link, when the cohort takes payment at apply.
+     */
+    submitShort: async (input: ShortApplicationInput, options: CallOptions = {}) => {
+      const valid = validateInput(ShortApplicationInputSchema, input);
       if (!valid.ok) return failure(valid.error);
       return request({ method: "POST", path: "/api/applications", body: valid.data, schema: SubmitResponseSchema, ...options });
     },
