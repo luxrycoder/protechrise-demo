@@ -1,10 +1,12 @@
 import { flagFor } from "@/features/application/geo";
-import type { ApplicantCountriesData } from "@/lib/applicant-countries";
+import { tickerCopies, type ApplicantCountriesData } from "@/lib/applicant-countries";
 import { HOME } from "@/content/home";
 import { SectionHeader } from "./section-header";
 import styles from "./home.module.css";
 
 const MAX_DISPLAYED = 30;
+/** Items per ticker set, at least: ~16 items is several thousand px, wider than any screen. */
+const MIN_ITEMS_PER_SET = 16;
 
 /**
  * Same curve geometry and per-path stagger as usedivest.com's "Receive money from 100+
@@ -31,13 +33,25 @@ export function GlobalReach({ data }: Props) {
 
   const shown = data.countries.slice(0, MAX_DISPLAYED);
 
-  const tickerItems = (keyPrefix: string) =>
-    shown.map((country) => (
-      <span key={`${keyPrefix}-${country.name}`} className={styles.reachTickerItem}>
-        <span aria-hidden="true">{flagFor(country.name)}</span>
-        {country.name}
-      </span>
-    ));
+  // With only a few countries one pass of the list is narrower than the screen, so the loop would
+  // start at the left edge and leave the right side empty. Repeating the list until a set is wider
+  // than any screen keeps the row full and always sliding in from the right.
+  const copies = tickerCopies(shown.length, MIN_ITEMS_PER_SET);
+
+  const tickerItems = (keyPrefix: string, hiddenFromReaders: boolean) =>
+    Array.from({ length: copies }, (_, copy) =>
+      shown.map((country) => (
+        <span
+          key={`${keyPrefix}-${copy}-${country.name}`}
+          className={styles.reachTickerItem}
+          // Only the first pass is read out; the repeats exist to fill the row.
+          aria-hidden={hiddenFromReaders || copy > 0 ? true : undefined}
+        >
+          <span aria-hidden="true">{flagFor(country.name)}</span>
+          {country.name}
+        </span>
+      )),
+    );
 
   return (
     <section className={`sec ${styles.reachSection}`} aria-labelledby="global-reach-title">
@@ -48,10 +62,10 @@ export function GlobalReach({ data }: Props) {
       <div className={styles.reachTicker} aria-label="Countries applicants have applied from">
         {/* Divest's ticker moves one item width roughly every 4.5s; scaling by item count keeps
             that same graceful per-item pace regardless of how many countries are shown. */}
-        <div className={styles.reachTickerTrack} style={{ animationDuration: `${shown.length * 4.5}s` }}>
-          <div className={styles.reachTickerSet}>{tickerItems("a")}</div>
+        <div className={styles.reachTickerTrack} style={{ animationDuration: `${shown.length * copies * 4.5}s` }}>
+          <div className={styles.reachTickerSet}>{tickerItems("a", false)}</div>
           <div className={styles.reachTickerSet} aria-hidden="true">
-            {tickerItems("b")}
+            {tickerItems("b", true)}
           </div>
         </div>
       </div>

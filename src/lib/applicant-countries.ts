@@ -39,3 +39,11 @@ export async function loadApplicantCountries(): Promise<ApplicantCountriesData |
   const origin = apiOriginFromEnv();
   return origin ? getApplicantCountries(origin) : null;
 }
+
+/**
+ * How many times to repeat a ticker's list so one set is at least `minItems` long. A short list would
+ * otherwise be narrower than the screen, leaving the ticker empty on the right.
+ */
+export function tickerCopies(itemCount: number, minItems: number): number {
+  return itemCount <= 0 ? 1 : Math.max(1, Math.ceil(minItems / itemCount));
+}

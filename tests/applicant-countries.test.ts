@@ -3,6 +3,7 @@ import {
   getApplicantCountries,
   loadApplicantCountries,
   parseApplicantCountriesResponse,
+  tickerCopies,
 } from "@/lib/applicant-countries";
 
 const jsonResponse = (body: unknown, status = 200) =>
@@ -82,5 +83,22 @@ describe("loadApplicantCountries", () => {
     } finally {
       if (saved !== undefined) process.env.API_ORIGIN = saved;
     }
+  });
+});
+
+describe("tickerCopies", () => {
+  test("repeats a short list until one set reaches the minimum, so the ticker never leaves the right side empty", () => {
+    expect(tickerCopies(1, 16)).toBe(16);
+    expect(tickerCopies(3, 16)).toBe(6);
+    expect(tickerCopies(5, 16) * 5).toBeGreaterThanOrEqual(16);
+  });
+
+  test("leaves a list that is already long enough alone", () => {
+    expect(tickerCopies(16, 16)).toBe(1);
+    expect(tickerCopies(30, 16)).toBe(1);
+  });
+
+  test("never returns less than one copy", () => {
+    expect(tickerCopies(0, 16)).toBe(1);
   });
 });

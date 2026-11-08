@@ -9,6 +9,7 @@ import { StatsStrip } from "@/components/home/stats-strip";
 import { Testimonials } from "@/components/home/testimonials";
 import { TrackCatalogue } from "@/components/home/track-catalogue";
 import { HOME } from "@/content/home";
+import { TESTIMONIALS } from "@/content/testimonials";
 import { HOME_FAQ } from "@/content/home-faq";
 import { JsonLd } from "@/components/json-ld";
 import { loadApplicantCountries } from "@/lib/applicant-countries";
@@ -70,7 +71,7 @@ export default async function HomePage() {
       <section id="scholars" className={`sec ${styles.cool}`} aria-labelledby="scholars-title">
         <div className="container">
           <SectionHeader id="scholars-title" {...HOME.testimonials} />
-          <Testimonials />
+          <Testimonials items={TESTIMONIALS} />
         </div>
       </section>
 
