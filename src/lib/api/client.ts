@@ -22,6 +22,12 @@ export type RequestOptions<T> = {
   readonly retryBusy?: boolean;
   /** Called before each wait so the UI can say "still trying". */
   readonly onWait?: (attempt: number, delayMs: number) => void;
+  /**
+   * Called with the successful response (after its body has been validated) so a caller can read headers, for
+   * example the event ids the application submit response carries. Not called for failures. The body is already
+   * consumed; do not read it again.
+   */
+  readonly onResponse?: (response: Response) => void;
   readonly signal?: AbortSignal;
 };
 
@@ -120,9 +126,11 @@ export async function apiRequest<T>(config: ClientConfig, options: RequestOption
 
     if (response.ok) {
       const parsed = options.schema.safeParse(json);
-      return parsed.success
-        ? success(parsed.data)
-        : failure(buildError("invalid_response", response.status, undefined, summariseIssues(parsed.error)));
+      if (!parsed.success) {
+        return failure(buildError("invalid_response", response.status, undefined, summariseIssues(parsed.error)));
+      }
+      options.onResponse?.(response);
+      return success(parsed.data);
     }
 
     const retryableFlag = json !== null && typeof json === "object" && (json as { retryable?: unknown }).retryable === true;

@@ -9,6 +9,8 @@ export type CallOptions = {
   readonly onWait?: (attempt: number, delayMs: number) => void;
   /** Override whether a busy database is waited out. Only application submission waits by default. */
   readonly retryBusy?: boolean;
+  /** Receives the successful response, to read headers. See `RequestOptions.onResponse`. */
+  readonly onResponse?: (response: Response) => void;
 };
 
 /** The one function every endpoint group is built on. */
