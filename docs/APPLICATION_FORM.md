@@ -126,3 +126,14 @@ This page only reads state. `paid` is set by the Paystack webhook alone, so noth
 | Paid (`paymentConfirmed`, set by the webhook) | the confirmation note, the community button when the hand-off is `/community`, and the pod state and link |
 
 Links the API sends are only followed when they match the known shapes (`/claim?token=`, `/community`, `/community/pod`), and `?next=` is followed only for a path on this site. Track change, switching cohort and the LMS hand-off are #40.
+
+## Claim start page (#42)
+
+`/claim/start?token=` is where the API sends an applicant who was carried to a later cohort and has not yet accepted the policies (`/claim?token=` redirects here, then on to Paystack). It is a page the new app owns; `/claim` itself stays proxied.
+
+- Loads `GET /api/claim/start-info`: the fee (`feeText`) and cohort name come from the API, never computed in the browser. The current course is preselected; if it is not offered in this cohort the applicant must choose one.
+- "Continue to payment" stays disabled until the policies are accepted and a course is chosen, then calls `POST /api/claim/accept`.
+- The applicant is sent only to the `/claim?token=` path the API returns (matched against `CLAIM_PATH`); anything else is refused. The server turns that into the Paystack redirect, and the webhook alone grants access.
+- A 400, 404, 409 or 410 answer to start-info shows "This link is not valid any more"; a network fault, rate limit (429) or server error shows a retry message instead, because shared networks hit 429 and the link is still good.
+- The API sends course names as plain strings; the schema also accepts `{name}` objects and reduces them to names.
+- Not yet verified end to end on dev: it needs a carried applicant's token and a test payment.

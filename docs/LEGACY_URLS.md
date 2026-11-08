@@ -30,7 +30,7 @@ Referral codes are `[A-Za-z0-9-]`, at most 64 characters. Anything else is not f
 |---|---|---|
 | `/status` (and `/status?expired=1`) | after `/status/verify` | #39 (built) |
 | `/referrer` (and `/referrer?expired=1`) | after `/referrer/verify` | #44 |
-| `/claim/start?token=` | `/claim` when policy acceptance is needed | #42 |
+| `/claim/start?token=` | `/claim` when policy acceptance is needed | #42 (built) |
 | `/claim/confirmed?ref=` | Paystack return URL | #43 (built) |
 
 Until those pages exist these paths return 404 on the new front-end.
