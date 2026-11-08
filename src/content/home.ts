@@ -23,7 +23,7 @@ export const HOME = {
   },
   process: {
     label: "The Process",
-    title: "Built for Learners, Driven by Outcomes",
+    title: "Built for Learners, Driven by Outcomes.",
     sub: "Four structured phases designed around a single goal: your first paid role in tech.",
   },
   community: {

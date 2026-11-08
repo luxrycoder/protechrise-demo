@@ -155,6 +155,39 @@
 .tonePurple { background: #ede9fe; }
 .toneOrange { background: #f97316; }
 
+@media (max-width: 767px) {
+  .hero {
+    min-height: 100dvh;
+    isolation: isolate;
+  }
+
+  .hero > :global(.container) {
+    display: flex;
+    align-items: center;
+    min-height: 100dvh;
+  }
+
+  .heroGrid {
+    width: 100%;
+  }
+
+  /* The pill grid becomes a faint backdrop: out of flow, so it never pushes the hero text down. */
+  .pillVisual {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    max-width: none;
+    margin: 0;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  .pillWrap {
+    min-height: 0;
+    height: 100%;
+  }
+}
+
 @media (max-width: 860px) {
   .heroGrid {
     grid-template-columns: 1fr;

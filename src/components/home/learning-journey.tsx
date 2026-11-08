@@ -173,34 +173,92 @@ function Browser({ active, inView }: { active?: boolean; inView?: boolean }) {
   );
 }
 
-function Server({ active, inView }: { active?: boolean; inView?: boolean }) {
-  const cy = CY + 30;
+function Form({ active, inView }: { active?: boolean; inView?: boolean }) {
+  const cy = CY;
+  const face = leftFace(-110, 2, cy - 14);
   return (
     <Obj active={active} inView={inView}>
-      <Base cy={cy} w={120} d={90} />
-      {[14, 52, 90].map((z, k) => (
-        <g key={z}>
-          <BoxM x={-90} y={-60} w={180} d={120} h={34} cx={CX} cy={cy} z={z} />
-          <Part i={1 + k}>
-            <g transform={leftFace(-90, 60, cy - z)}>
-              <rect className={styles.jBay} x={8} y={6} width={100} height={22} rx={3} />
-              {[0, 1, 2, 3, 4].map((i) => <rect key={i} className={styles.jVent} x={14 + i * 18} y={11} width={12} height={2} />)}
-              {[0, 1, 2, 3, 4].map((i) => <rect key={i} className={styles.jVent} x={14 + i * 18} y={17} width={12} height={2} />)}
-              <circle className={styles.jLed} cx={128} cy={17} r={3} style={{ animationDelay: `${k * 0.4}s` }} />
-              <circle className={styles.jLedDim} cx={142} cy={17} r={3} />
-              <rect className={styles.jBar} x={154} y={10} width={12} height={14} rx={2} />
-            </g>
-          </Part>
+      <Base cy={cy} />
+      <BoxM x={-110} y={-10} w={220} d={12} h={190} cx={CX} cy={cy} z={14} />
+      <motion.polygon variants={outline} className={styles.jScreen} points={poly(mapL(-110, 2, cy - 14), 6, 8, 208, 176)} />
+      <Part i={1}>
+        <g transform={face}>
+          <rect className={styles.jBar} x={6} y={156} width={208} height={28} rx={4} />
+          <circle className={styles.jDot} data-i={0} cx={24} cy={170} r={8} />
+          <rect className={styles.jCode_tag} x={42} y={174} width={80} height={5} rx={2.5} />
+          <rect className={styles.jCode_text} x={42} y={163} width={54} height={4} rx={2} />
         </g>
+      </Part>
+      {[0, 1, 2].map((i) => (
+        <Part key={i} i={2 + i}>
+          <g transform={face}>
+            <rect className={styles.jCode_text} x={18} y={138 - i * 36} width={46} height={4} rx={2} />
+            <rect className={styles.jWire} x={18} y={118 - i * 36} width={184} height={16} rx={3} />
+            <rect className={styles.jCode_attr} x={26} y={124 - i * 36} width={[96, 120, 70][i]} height={4} rx={2} />
+          </g>
+        </Part>
       ))}
-      <Part i={6}>
-        <g transform={`translate(${CX} ${cy - 230})`}>
+      <Part i={5}>
+        <g transform={face}>
+          <rect className={styles.jWire} x={18} y={28} width={12} height={12} rx={2} />
+          <path className={styles.jCheckSmall} d="M21 34 L24 37 L29 30" />
+          <rect className={styles.jCode_text} x={38} y={32} width={90} height={4} rx={2} />
+          <rect className={styles.jBtn} x={140} y={22} width={62} height={20} rx={10} />
+          <rect className={styles.jScreen} x={152} y={30} width={38} height={4} rx={2} style={{ fill: "var(--j-top)", stroke: "none" }} />
+        </g>
+      </Part>
+      <Part i={7}>
+        <g transform={`translate(${CX + 118} ${cy - 215})`}>
           <g className={styles.jSeal}>
-            <path className={styles.jRibbon} d="M-16 30 L-26 74 L-8 62 L0 78 L4 34 Z" />
-            <path className={styles.jRibbon} d="M16 30 L26 74 L8 62 L0 78 L-4 34 Z" />
-            <circle className={styles.jSealOuter} r={46} />
-            <circle className={styles.jSealRing} r={37} />
-            <path className={styles.jCheck} d="M-17 2 L-5 15 L19 -13" />
+            <circle className={styles.jSealOuter} r={38} />
+            <circle className={styles.jSealRing} r={30} />
+            <path className={styles.jCheck} d="M-14 2 L-4 12 L16 -10" />
+          </g>
+        </g>
+      </Part>
+    </Obj>
+  );
+}
+
+function Briefcase({ active, inView }: { active?: boolean; inView?: boolean }) {
+  const cy = CY + 20;
+  const face = leftFace(-100, 60, cy - 14);
+  const handle = [P(-30, 0, 94), P(-30, 0, 118), P(30, 0, 118), P(30, 0, 94)];
+  return (
+    <Obj active={active} inView={inView}>
+      <Base cy={cy} w={130} d={100} />
+      <BoxM x={-100} y={-60} w={200} d={120} h={80} cx={CX} cy={cy} z={14} />
+      <motion.path
+        variants={outline}
+        className={styles.jHandle}
+        d={`M${F(CX + handle[0]![0])} ${F(cy + handle[0]![1])} L${F(CX + handle[1]![0])} ${F(cy + handle[1]![1])} L${F(CX + handle[2]![0])} ${F(cy + handle[2]![1])} L${F(CX + handle[3]![0])} ${F(cy + handle[3]![1])}`}
+      />
+      <Part i={1}>
+        <g transform={face}>
+          <rect className={styles.jBar} x={0} y={34} width={200} height={10} />
+          <rect className={styles.jGroove} x={8} y={8} width={184} height={64} rx={6} />
+        </g>
+      </Part>
+      <Part i={2}>
+        <g transform={face}>
+          <rect className={styles.jBtn} x={88} y={26} width={24} height={26} rx={4} />
+          <circle className={styles.jScrew} cx={100} cy={39} r={3} style={{ fill: "var(--j-top)" }} />
+        </g>
+      </Part>
+      <Part i={3}>
+        <g transform={face}>
+          {[[10, 62], [190, 62], [10, 16], [190, 16]].map(([x, y], i) => <circle key={i} className={styles.jScrew} cx={x} cy={y} r={2.6} />)}
+        </g>
+      </Part>
+      <Part i={5}>
+        <g transform={`translate(${CX} ${cy - 205})`}>
+          <g className={styles.jSeal}>
+            <rect className={styles.jSealOuter} x={-46} y={-30} width={92} height={60} rx={8} />
+            <rect className={styles.jCode_tag} x={-34} y={-18} width={44} height={5} rx={2.5} />
+            <rect className={styles.jCode_text} x={-34} y={-6} width={60} height={4} rx={2} />
+            <rect className={styles.jCode_text} x={-34} y={4} width={36} height={4} rx={2} />
+            <circle className={styles.jDot} data-i={0} cx={28} cy={14} r={8} />
+            <path className={styles.jCheckSmall} d="M24 14 L27 17 L32 10" style={{ stroke: "var(--j-top)" }} />
           </g>
         </g>
       </Part>
@@ -210,22 +268,23 @@ function Server({ active, inView }: { active?: boolean; inView?: boolean }) {
 
 export function LearningJourneyVisual({ step }: { step: number }) {
   return (
-    <svg viewBox="80 200 640 688" className={styles.svg} role="img" aria-label={`Learning journey illustration. Step ${step + 1} of 3.`}>
-      <Editor active={step === 0} />
-      <Browser active={step === 1} />
-      <Server active={step === 2} />
+    <svg viewBox="80 200 640 688" className={styles.svg} role="img" aria-label={`Learning journey illustration. Step ${step + 1} of 4.`}>
+      <Form active={step === 0} />
+      <Editor active={step === 1} />
+      <Browser active={step === 2} />
+      <Briefcase active={step === 3} />
     </svg>
   );
 }
 
-const STEP_OBJECTS = [Editor, Browser, Server] as const;
+const STEP_OBJECTS = [Form, Editor, Browser, Briefcase] as const;
 
 /** One step's illustration for the stacked mobile layout. */
 export function StepIllustration({ index }: { index: number }) {
   const Piece = STEP_OBJECTS[index];
   if (!Piece) return null;
   return (
-    <svg viewBox="80 200 640 688" className={styles.mSvg} role="img" aria-label={`Illustration for step ${index + 1} of 3.`}>
+    <svg viewBox="80 200 640 688" className={styles.mSvg} role="img" aria-label={`Illustration for step ${index + 1} of 4.`}>
       <Piece inView />
     </svg>
   );

@@ -10,14 +10,15 @@
   --j-top: #161a26; --j-left: #10131c; --j-right: #0b0d14; --j-screen: #0a0c12; --j-bar: #1c2233; --j-key: #0e111a;
   --j-grid: rgb(255 255 255 / 0.08); --j-glow: color-mix(in srgb, #10b981 50%, transparent); --j-accent-2: #34d399;
 }
-.track { position: relative; min-height: 340vh; }
-.sentinels { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(3, 1fr); pointer-events: none; }
+.track { position: relative; min-height: 420vh; }
+.sentinels { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(4, 1fr); pointer-events: none; }
 .stage {
   height: 100%; max-width: 1440px; margin: 0 auto; padding: 88px clamp(16px, 4vw, 40px) 16px;
   display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: clamp(16px, 4vw, 56px);
 }
-.heading { margin: 0 0 12px; font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1; letter-spacing: -0.03em; color: var(--j-fg); }
-.sub { margin: 0 0 28px; color: var(--j-muted); font-size: 1.05rem; }
+.eyebrow { margin: 0 0 14px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--j-accent-2); }
+.heading { margin: 0 0 12px; font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1; letter-spacing: -0.03em; color: var(--j-fg); }
+.sub { margin: 0 0 24px; max-width: 44ch; color: var(--j-muted); font-size: 1.05rem; }
 .right { min-width: 0; }
 .svg { display: block; width: 100%; max-height: min(calc(100vh - 120px), 730px); }
 
@@ -58,6 +59,8 @@
 .jSealOuter { fill: var(--j-top); stroke: var(--j-accent); stroke-width: 2.5; }
 .jSealRing { fill: color-mix(in srgb, var(--j-accent) 16%, var(--j-top)); stroke: var(--j-accent); stroke-width: 1.2; stroke-dasharray: 3 3; }
 .jRibbon { fill: var(--j-accent-2); stroke: var(--j-accent); stroke-width: 1; }
+.jHandle { fill: none; stroke: var(--j-accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.jCheckSmall { fill: none; stroke: var(--j-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .jCheck { fill: none; stroke: var(--j-accent); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes jBlink { 50% { opacity: 0.2; } }
 @keyframes jFloat { 50% { transform: translateY(-8px); } }
@@ -68,17 +71,17 @@
 
 /* ── Learning Journey: scroll-driven accordion ── */
 .acc { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.accItem { padding: 10px 0; }
-.accHead { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; color: var(--j-dim); transition: color 0.3s ease-in-out; }
+.accItem { padding: 8px 0; }
+.accHead { display: grid; grid-template-columns: 40px 1fr; align-items: baseline; font-size: clamp(1.1rem, 1.7vw, 1.4rem); letter-spacing: -0.01em; font-weight: 600; color: var(--j-dim); transition: color 0.3s ease-in-out; }
 .accOn .accHead { color: var(--j-fg); font-weight: 800; }
 .accBody {
   display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
   transition: grid-template-rows 0.3s ease-in-out, opacity 0.3s ease-in-out, visibility 0s linear 0.3s;
 }
 .accOn .accBody { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
-.accInner { min-height: 0; overflow: hidden; padding-left: 34px; }
+.accInner { min-height: 0; overflow: hidden; padding-left: 40px; }
 .accInner h3 { margin: 12px 0 10px; font-size: clamp(1.3rem, 2.4vw, 1.8rem); letter-spacing: -0.02em; color: var(--j-accent); }
-.accInner p { margin: 0 0 6px; max-width: 42ch; color: var(--j-muted); line-height: 1.65; }
+.accInner p { margin: 10px 0 6px; max-width: 42ch; color: var(--j-muted); line-height: 1.65; }
 @media (max-width: 860px) { .accInner { padding-left: 0; } .accInner p { font-size: 0.9rem; } .accHead { font-size: 0.7rem; } }
 @media (prefers-reduced-motion: reduce) { .accBody, .accHead { transition: none; } }
 
@@ -97,7 +100,7 @@
   .desktop { display: none; }
   .mobile { display: block; padding: 72px clamp(20px, 6vw, 32px) 24px; }
   .mHead { margin-bottom: 56px; }
-  .mHeading { margin: 0 0 14px; font-size: clamp(2.6rem, 13vw, 3.5rem); line-height: 0.98; letter-spacing: -0.035em; color: var(--j-fg); }
+  .mHeading { margin: 0 0 14px; font-size: clamp(2.1rem, 9.5vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; color: var(--j-fg); }
   .mSub { margin: 0; color: var(--j-muted); font-size: 1.05rem; line-height: 1.6; }
   .mStep { margin-bottom: 72px; }
   .mEyebrow { margin: 0 0 18px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--j-accent-2); }

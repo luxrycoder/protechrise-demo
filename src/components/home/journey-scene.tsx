@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GridCanvas } from "./grid-canvas";
+import { InlineHtml } from "@/components/inline-html";
+import { HOME } from "@/content/home";
 import { LearningJourneyVisual, StepIllustration } from "./learning-journey";
 import { JOURNEY_STEPS as steps } from "./journey-steps";
 import styles from "./journey.module.css";
@@ -41,19 +43,19 @@ export function JourneyScene({ theme = "light" }: Props) {
         <GridCanvas>
           <div className={styles.stage}>
             <div className={styles.left}>
-              <h2 id="journey-title" className={styles.heading}>How It Works</h2>
-              <p className={styles.sub}>From your first class to your first role.</p>
+              <p className={styles.eyebrow}>{HOME.process.label}</p>
+              <h2 id="journey-title" className={styles.heading}>{HOME.process.title}</h2>
+              <p className={styles.sub}>{HOME.process.sub}</p>
               <ol className={styles.acc}>
                 {steps.map((s, i) => (
                   <li key={s.id} className={`${styles.accItem} ${i === step ? styles.accOn : ""}`}>
                     <div className={styles.accHead}>
                       <span className={styles.accNum}>{s.n}</span>
-                      <span className={styles.accLabel}>{s.label}</span>
+                      <span className={styles.accLabel}>{s.title}</span>
                     </div>
                     <div className={styles.accBody} aria-hidden={i !== step}>
                       <div className={styles.accInner}>
-                        <h3>{s.title}</h3>
-                        <p>{s.body}</p>
+                        <InlineHtml as="p" html={s.html} />
                       </div>
                     </div>
                   </li>
@@ -71,16 +73,15 @@ export function JourneyScene({ theme = "light" }: Props) {
 
       <div className={styles.mobile}>
         <div className={styles.mHead}>
-          <h2 className={styles.mHeading}>How It Works</h2>
-          <p className={styles.mSub}>From your first class to your first role.</p>
+          <p className={styles.mEyebrow}>{HOME.process.label}</p>
+          <h2 className={styles.mHeading}>{HOME.process.title}</h2>
+          <p className={styles.mSub}>{HOME.process.sub}</p>
         </div>
         {steps.map((s, i) => (
           <article key={s.id} className={styles.mStep}>
-            <p className={styles.mEyebrow}>
-              {s.n} {s.label}
-            </p>
+            <p className={styles.mEyebrow}>Step {s.n.replace(".", "")}</p>
             <h3 className={styles.mTitle}>{s.title}</h3>
-            <p className={styles.mBody}>{s.body}</p>
+            <InlineHtml as="p" html={s.html} className={styles.mBody} />
             <div className={styles.mVisual}>
               <StepIllustration index={i} />
             </div>
