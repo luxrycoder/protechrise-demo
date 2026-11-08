@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { FaqList } from "@/components/faq-list";
 import { CtaBand } from "@/components/home/cta-band";
 import { GlobalReach } from "@/components/home/global-reach";
@@ -47,7 +48,9 @@ export default async function HomePage() {
         <div className="container">
           <SectionHeader id="tracks-title" {...HOME.tracks} />
           {tracks.length > 0 ? (
-            <TrackCatalogue tracks={tracks} />
+            <Suspense fallback={null}>
+              <TrackCatalogue tracks={tracks} />
+            </Suspense>
           ) : (
             <p className={styles.unavailable}>{HOME.tracks.unavailable}</p>
           )}

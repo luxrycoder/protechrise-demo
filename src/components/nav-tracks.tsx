@@ -7,7 +7,7 @@ import styles from "./site-header.module.css";
 
 const CURRICULUM = "/#tracks";
 
-/** "Tracks" nav item with a dropdown. Every entry jumps to the curriculum section. */
+/** "Tracks" nav item with a dropdown. Each entry jumps to the curriculum section; categories also pre-select that filter. */
 export function NavTracks({ label, tracks }: { readonly label: string; readonly tracks: readonly Track[] }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -46,7 +46,7 @@ export function NavTracks({ label, tracks }: { readonly label: string; readonly 
           </li>
           {categories.map((category) => (
             <li key={category}>
-              <Link href={CURRICULUM} onClick={() => setOpen(false)}>
+              <Link href={`/?category=${encodeURIComponent(category)}#tracks`} onClick={() => setOpen(false)}>
                 {category}
               </Link>
             </li>

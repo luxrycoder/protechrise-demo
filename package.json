@@ -17,6 +17,7 @@
     "fixtures:record": "node scripts/record-api-fixtures.mjs"
   },
   "dependencies": {
+    "framer-motion": "^14.10.1",
     "next": "16.4.5",
     "react": "19.1.0",
     "react-dom": "19.1.0",
