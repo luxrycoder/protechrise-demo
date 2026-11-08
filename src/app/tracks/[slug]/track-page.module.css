@@ -46,11 +46,33 @@
   margin-top: 32px;
 }
 
+/*
+ * There are 3 facts, or 4 once the live fee loads. An auto-fit grid would leave the 4th card alone on a second
+ * row at some widths, so the columns are chosen by the count: 4 go 1 -> 2x2 -> 4 across, 3 go 1 -> 3 across.
+ */
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
   margin: 0;
+}
+
+@media (min-width: 520px) {
+  .facts:not([data-count="3"]) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 640px) {
+  .facts[data-count="3"] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .facts[data-count="4"] {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .fact {
