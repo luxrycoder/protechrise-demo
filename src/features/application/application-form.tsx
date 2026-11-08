@@ -121,7 +121,7 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication, check
     }
     // Stay "done" (and locked) while the browser navigates, so the form cannot be submitted twice.
     setStatus({ kind: "done" });
-    navigate(thankYouUrl({ name: input.firstName, track: input.preferredTrack, tiktokEventId: eventIds.tiktok, metaEventId: eventIds.meta }));
+    navigate(thankYouUrl({ track: input.preferredTrack, tiktokEventId: eventIds.tiktok, metaEventId: eventIds.meta }));
   }
 
   if (status.kind === "done") {

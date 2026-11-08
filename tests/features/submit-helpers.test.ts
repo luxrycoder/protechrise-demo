@@ -76,26 +76,26 @@ describe("emailCheckOutcome", () => {
 });
 
 describe("thankYouUrl", () => {
-  test("always carries the four parameters the legacy thank-you page reads", () => {
-    const url = thankYouUrl({ name: "Ada", track: "Frontend Development", tiktokEventId: "tt-1", metaEventId: "meta-1" });
+  test("carries the track and both event ids, and never the applicant's name", () => {
+    const url = thankYouUrl({ track: "Frontend Development", tiktokEventId: "tt-1", metaEventId: "meta-1" });
     const params = new URL(url, "https://x.test").searchParams;
     expect(url.startsWith("/thank-you?")).toBe(true);
-    expect(Object.fromEntries(params)).toEqual({ name: "Ada", track: "Frontend Development", eid: "tt-1", meid: "meta-1" });
+    expect(Object.fromEntries(params)).toEqual({ track: "Frontend Development", eid: "tt-1", meid: "meta-1" });
   });
 
-  test("keeps the keys even when there are no event ids (the legacy page then skips pixel de-duplication)", () => {
-    const params = new URL(thankYouUrl({ name: "Ada", track: "Data Analytics", tiktokEventId: null, metaEventId: null }), "https://x.test").searchParams;
+  test("keeps the event-id keys even when there are none (analytics then skips de-duplication)", () => {
+    const params = new URL(thankYouUrl({ track: "Data Analytics", tiktokEventId: null, metaEventId: null }), "https://x.test").searchParams;
     expect(params.get("eid")).toBe("");
     expect(params.get("meid")).toBe("");
   });
 
   test("encodes awkward characters safely", () => {
-    const url = thankYouUrl({ name: "Ngozi & <b>", track: "AI/Automation", tiktokEventId: null, metaEventId: null });
+    const url = thankYouUrl({ track: "AI/Automation <b>", tiktokEventId: null, metaEventId: null });
     expect(url).not.toContain("<");
-    expect(new URL(url, "https://x.test").searchParams.get("name")).toBe("Ngozi & <b>");
+    expect(new URL(url, "https://x.test").searchParams.get("track")).toBe("AI/Automation <b>");
   });
 
-  test("trims names and tracks", () => {
-    expect(new URL(thankYouUrl({ name: "  Ada ", track: " Cloud ", tiktokEventId: null, metaEventId: null }), "https://x.test").searchParams.get("name")).toBe("Ada");
+  test("trims the track", () => {
+    expect(new URL(thankYouUrl({ track: " Cloud ", tiktokEventId: null, metaEventId: null }), "https://x.test").searchParams.get("track")).toBe("Cloud");
   });
 });
