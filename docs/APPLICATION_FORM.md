@@ -111,3 +111,18 @@ Paystack returns the applicant to `/claim/confirmed` with `reference` and `trxre
 | Not confirmed | unknown reference, or the API stayed unreachable |
 
 This page only reads state. `paid` is set by the Paystack webhook alone, so nothing here grants access.
+
+## Status page and sign-in (#39)
+
+`/status` is the applicant's page. Sign-in is a passwordless email link: the page posts the address to `POST /api/status/request-link` (the answer is the same whether or not the email is known), the emailed link goes to `/status/verify` (proxied to the API, which sets a same-origin session cookie and redirects back to `/status`), and the page then reads `GET /api/status/me`. No token is ever in this page's URL.
+
+`describeStatus` (`src/features/status/status-view.ts`) turns the `/api/status/me` result into everything the page shows, with no DOM, so the whole status matrix is unit tested:
+
+| Situation | Shows |
+| --- | --- |
+| Application too new to review | "Thanks for applying" and the time the status becomes available |
+| Any funnel status | a pill with the status name (`expired_full_price` reads "Discount Expired") and the dated history in the applicant's own time zone |
+| Unpaid, with an open offer | "Claim your scholarship" (or "Continue Enrollment" after the discount window) and the deadline |
+| Paid (`paymentConfirmed`, set by the webhook) | the confirmation note, the community button when the hand-off is `/community`, and the pod state and link |
+
+Links the API sends are only followed when they match the known shapes (`/claim?token=`, `/community`, `/community/pod`), and `?next=` is followed only for a path on this site. Track change, switching cohort and the LMS hand-off are #40.
