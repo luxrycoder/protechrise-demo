@@ -88,7 +88,7 @@ export default async function TrackPage({ params }: Params) {
 
       <section className="sec" aria-label="Track details">
         <div className="container">
-          <dl className={styles.facts}>
+          <dl className={styles.facts} data-count={facts.length}>
             {facts.map((fact) => (
               <div key={fact.label} className={styles.fact}>
                 <dt>{fact.label}</dt>
