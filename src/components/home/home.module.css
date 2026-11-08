@@ -709,3 +709,14 @@ a.testimonialSource:hover {
     opacity: 0.4;
   }
 }
+
+.finderLink {
+  margin: 12px 0 0;
+  font-weight: 600;
+}
+
+.finderLink a {
+  color: var(--color-primary-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
