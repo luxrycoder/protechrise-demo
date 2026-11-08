@@ -3,7 +3,8 @@ import { FaqList } from "@/components/faq-list";
 import { InlineHtml } from "@/components/inline-html";
 import { FAQ } from "@/content/faq";
 import { loadPublicFee } from "@/lib/fee";
-import { faqJsonLd, serializeJsonLd } from "@/lib/json-ld";
+import { JsonLd } from "@/components/json-ld";
+import { faqJsonLd } from "@/lib/json-ld";
 import styles from "@/components/prose.module.css";
 
 // The fee is a live server setting, so this page renders per request (the API call itself is cached 60s).
@@ -31,10 +32,7 @@ export default async function FaqPage() {
           </a>
         </div>
       </div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd(FAQ.items, fee)) }}
-      />
+      <JsonLd data={faqJsonLd(FAQ.items, fee)} />
     </section>
   );
 }

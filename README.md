@@ -23,7 +23,8 @@ npm run build
 | Var | Purpose |
 |---|---|
 | `API_ORIGIN` | Required. Origin of this environment's waitlist-api; `/api/*` is proxied there. |
-| `DEV_NOINDEX` | Defaults to on (`X-Robots-Tag: noindex`). Set `false` only when promoting to production. |
+| `SITE_URL` | Public origin of this site (canonical, Open Graph, sitemap, robots). Optional outside production; **required and https** when `DEV_NOINDEX=false`. |
+| `DEV_NOINDEX` | Defaults to on: `X-Robots-Tag: noindex`, `robots.txt` blocks everything, and titles/footer say "(dev)". Set `false` only when promoting to production. |
 | `DEV_BASIC_AUTH_USER` / `DEV_BASIC_AUTH_PASS` | Set both to require HTTP basic auth everywhere except `/api/health`. |
 
 Validation lives in `src/lib/env.ts` and fails fast at boot.

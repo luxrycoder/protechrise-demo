@@ -9,7 +9,10 @@ import { Testimonials } from "@/components/home/testimonials";
 import { TrackCatalogue } from "@/components/home/track-catalogue";
 import { HOME } from "@/content/home";
 import { HOME_FAQ } from "@/content/home-faq";
+import { JsonLd } from "@/components/json-ld";
 import { loadPublicFee } from "@/lib/fee";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/json-ld";
+import { loadSiteConfig } from "@/lib/site-config";
 import { loadTracks } from "@/lib/tracks";
 import styles from "@/components/home/home.module.css";
 
@@ -22,9 +25,12 @@ export default async function HomePage() {
   const tracks = tracksData?.tracks ?? [];
   const trackCount = tracks.length > 0 ? tracks.length : null;
   const isOpen = tracksData?.isOpen ?? false;
+  const { siteUrl, siteName } = loadSiteConfig();
 
   return (
     <>
+      <JsonLd data={organizationJsonLd(siteUrl, siteName)} />
+      <JsonLd data={websiteJsonLd(siteUrl, siteName)} />
       <Hero isOpen={isOpen} trackCount={trackCount} />
       <StatsStrip trackCount={trackCount} fee={fee} />
 

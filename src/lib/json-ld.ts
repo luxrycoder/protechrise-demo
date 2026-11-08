@@ -18,6 +18,35 @@ export function faqJsonLd(items: readonly FaqItem[], fee: string | null) {
   };
 }
 
+export function organizationJsonLd(siteUrl: string, name: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name,
+    url: siteUrl,
+    description: "Scholarship-first, career-focused online tech training for learners across Africa.",
+  };
+}
+
+export function websiteJsonLd(siteUrl: string, name: string) {
+  return { "@context": "https://schema.org", "@type": "WebSite", name, url: siteUrl };
+}
+
+export type Breadcrumb = { readonly name: string; readonly url: string };
+
+export function breadcrumbJsonLd(crumbs: readonly Breadcrumb[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem" as const,
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  };
+}
+
 /** schema.org Course for a track. Facts come from the programme copy: online, three months. */
 export function courseJsonLd(track: Track, providerName: string) {
   return {
