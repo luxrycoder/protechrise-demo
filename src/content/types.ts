@@ -15,6 +15,8 @@ export type Testimonial = {
   readonly name: string;
   readonly role: string;
   readonly tags: readonly string[];
+  /** A real, verifiable post this quote is taken from — never invented. */
+  readonly source?: { readonly platform: "x" | "linkedin" | "tiktok"; readonly url: string };
 };
 
 export type FaqContent = {

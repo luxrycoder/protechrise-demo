@@ -1,5 +1,6 @@
 import { TESTIMONIALS } from "@/content/testimonials";
 import { initialsOf } from "@/lib/track-filters";
+import { PlatformIcon, platformLabel } from "./platform-icon";
 import styles from "./home.module.css";
 
 export function Testimonials() {
@@ -25,6 +26,16 @@ export function Testimonials() {
                 <li key={tag}>{tag}</li>
               ))}
             </ul>
+            {t.source ? (
+              <a
+                href={t.source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.testimonialSource}
+              >
+                <PlatformIcon platform={t.source.platform} /> View on {platformLabel(t.source.platform)}
+              </a>
+            ) : null}
           </figure>
         </li>
       ))}
