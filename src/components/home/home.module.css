@@ -5,7 +5,7 @@
   --pad-t: clamp(48px, 6vw, 80px);
   --pad-b: clamp(32px, 5vw, 56px);
   overflow: hidden;
-  padding-block: var(--pad-t) var(--pad-b);
+  padding-block: 0;
   background: linear-gradient(180deg, var(--color-bg-wash) 0, var(--color-bg) 100%);
 }
 
@@ -13,11 +13,13 @@
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   gap: clamp(24px, 4vw, 48px);
-  align-items: center;
+  align-items: stretch;
 }
 
 .heroCopy {
   max-width: 100%;
+  align-self: center;
+  padding-block: var(--pad-t) var(--pad-b);
 }
 
 .badge {
@@ -236,8 +238,8 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  height: calc(min(620px, 70vh) + var(--pad-t) + var(--pad-b));
-  margin-block: calc(-1 * var(--pad-t)) calc(-1 * var(--pad-b));
+  height: 100%;
+  min-height: calc(min(620px, 70vh) + var(--pad-t) + var(--pad-b));
 }
 
 .pillGrid {
