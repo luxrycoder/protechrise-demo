@@ -25,7 +25,7 @@ export function StepPay({ terms, tracks, ...props }: Props) {
   return (
     <>
       <StepAbout {...props} withCity={false} />
-      <div className={styles.grid}>
+      <div className={`${styles.grid} ${styles.afterGrid}`}>
         <TrackField {...props} tracks={tracks} />
         <ExperienceField {...props} />
       </div>
