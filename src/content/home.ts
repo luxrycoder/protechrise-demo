@@ -36,6 +36,11 @@ export const HOME = {
     title: "Join Africa's Rising Tech Generation",
     sub: "Students across Nigeria and beyond building real careers, one cohort at a time.",
   },
+  globalReach: {
+    label: "Global Reach",
+    title: "Applications From Across the Map",
+    sub: "Learners apply from many countries, not just one — this updates as new applications come in.",
+  },
   testimonials: {
     label: "Learner Stories",
     title: "What Our Scholars Say",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FaqList } from "@/components/faq-list";
 import { CtaBand } from "@/components/home/cta-band";
+import { GlobalReach } from "@/components/home/global-reach";
 import { Hero } from "@/components/home/hero";
 import { ProcessSteps } from "@/components/home/process-steps";
 import { SectionHeader } from "@/components/home/section-header";
@@ -10,6 +11,7 @@ import { TrackCatalogue } from "@/components/home/track-catalogue";
 import { HOME } from "@/content/home";
 import { HOME_FAQ } from "@/content/home-faq";
 import { JsonLd } from "@/components/json-ld";
+import { loadApplicantCountries } from "@/lib/applicant-countries";
 import { loadPublicTerms } from "@/lib/fee";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/json-ld";
 import { loadSiteConfig } from "@/lib/site-config";
@@ -21,7 +23,11 @@ import styles from "@/components/home/home.module.css";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [tracksData, terms] = await Promise.all([loadTracks(), loadPublicTerms()]);
+  const [tracksData, terms, applicantCountries] = await Promise.all([
+    loadTracks(),
+    loadPublicTerms(),
+    loadApplicantCountries(),
+  ]);
   const tracks = tracksData?.tracks ?? [];
   const trackCount = tracks.length > 0 ? tracks.length : null;
   const isOpen = tracksData?.isOpen ?? false;
@@ -45,6 +51,8 @@ export default async function HomePage() {
           <p className={styles.note}>{HOME.tracks.note}</p>
         </div>
       </section>
+
+      <GlobalReach data={applicantCountries} />
 
       <section id="how-it-works" className={`sec ${styles.washed}`} aria-labelledby="process-title">
         <div className="container">
