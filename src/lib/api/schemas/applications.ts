@@ -163,11 +163,12 @@ export const WaitlistInputSchema = z.object({
  * on our own site; anything else is dropped (the application is saved either way), so a bad value can never send the
  * browser to another site.
  */
-const PAY_URL = /^\/claim\?token=[A-Za-z0-9_%.~-]+$/;
+/** The only shape of pay link the site follows: a `/claim?token=` path on this origin, never another host. */
+export const CLAIM_PATH = /^\/claim\?token=[A-Za-z0-9_%.~-]+$/;
 export const SubmitResponseSchema = z.object({
   ok: z.literal(true),
   message: z.string(),
-  payUrl: z.string().regex(PAY_URL).optional().catch(undefined),
+  payUrl: z.string().regex(CLAIM_PATH).optional().catch(undefined),
 });
 export type SubmitResponse = z.output<typeof SubmitResponseSchema>;
 export const CheckEmailResponseSchema = z.object({
