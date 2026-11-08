@@ -69,11 +69,11 @@ page needs a visible credit line, add it in the footer or under the form.
   undeliverable address flags the field and blocks Next and Submit; a check still in flight asks the applicant to
   wait. A failed check never blocks (the server checks again on submit). Editing the address resets the check.
 - **Submit.** Guarded by a ref against double clicks. On success the form stays locked and navigates to the thank-you
-  URL with the TikTok/Meta event ids from the response headers (`X-TikTok-Event-Id`, `X-Meta-Event-Id`).
+  URL (`/thank-you?track&eid&meid`, never the applicant's name) with the TikTok/Meta event ids from the response headers (`X-TikTok-Event-Id`, `X-Meta-Event-Id`).
 - **Errors.** Wording follows the legacy form; a conflict shows a mailto link. A closed cohort is not described as
   "busy". Answers are kept on every error.
 - Verified in a real browser against the dev API: the already-registered address flags on blur. The redirect lands
-  on `/thank-you`, which 404s until #38.
+  on `/thank-you` (#38).
 
 ## Consent and policy versions (#36)
 
@@ -86,3 +86,11 @@ page needs a visible credit line, add it in the footer or under the form.
   records. **Update the page, the fixture and the API together.** The privacy policy has only a date, no version.
 - Known gap: waitlist-api `main` moved to `2026-11` on 2026-11-08 (#197, Cohort 2). The fixture stays at `2026-10-v2`
   until the dev API is redeployed from that code and the page content is re-synced.
+
+## Thank-you page (#38)
+
+- `/thank-you` is `noindex` and renders per request. Copy, next steps and share links are the legacy text.
+- It shows no personal data from the URL: the name is not sent, and `track` is displayed only if it exactly matches a
+  live track name (a crafted link cannot put its own words on the page).
+- Not yet ported: the GA / Meta / TikTok conversion events the legacy page fired (they need the consent banner and
+  analytics, #21). The `eid` / `meid` parameters are already carried for that.
