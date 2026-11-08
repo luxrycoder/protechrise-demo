@@ -1,0 +1,61 @@
+# Application form
+
+The three-step scholarship application at `/apply`, in `src/features/application/`. Issue #34 built the UI, fields and
+validation; submission details are #35, consent versions #36, drafts and `?track=` #37.
+
+## How it is organised
+
+All behaviour is **pure, tested logic**; the components are thin wiring on top.
+
+| File | What it is |
+|---|---|
+| `fields.ts` | field ids, which fields belong to which step, `FormValues`, `emptyValues()` |
+| `validation.ts` | `validateField` / `validateStep` with the legacy client wording; `buildApplicationInput` maps the form to the API payload |
+| `form-state.ts` | the reducer: editing, dependent fields, Next/Back/goto, failed-submit handling |
+| `geo.ts` | countries, dial codes, cities, flags (from `src/data/`) |
+| `combobox-logic.ts` | search (case and accent insensitive) and arrow-key movement for the pickers |
+| `combobox.tsx` | accessible searchable select (ARIA combobox pattern) for country and calling code |
+| `field-controls.tsx`, `steps/*` | field components and the three steps |
+| `application-form.tsx` | the form shell: progress, focus management, submit |
+| `submit.ts` | thin call to the typed API client (the rest of submission is #35) |
+
+## Behaviour worth knowing
+
+- **Legacy wording on the form, server wording as the safety net.** The form says "Enter your first name."; the server
+  says "Enter a valid first name." (`src/lib/api/schemas/applications.ts`). The form uses the friendlier legacy text; the
+  schema still validates everything again at submit.
+- **Dependent fields.** Choosing a country sets the calling code and resets the city; leaving "Other" for city or referral
+  source clears the extra text; the "Other" fields appear only when needed.
+- **Failed Next or Submit** keeps you on the step, shows every error, puts the first error in an alert banner and moves
+  focus to that field. The banner disappears as soon as the field it is about is fixed. Moving steps moves focus to the
+  step heading.
+- **Enter inside an earlier step means Next**, never a submission. Submission is only possible on the last step.
+- **Progress dots** only reach steps already visited.
+- **Honeypot** field (`website`) is hidden from people; a filled one is accepted silently by the server.
+- The preferred track list comes live from `/api/tracks`, grouped by category. With no open cohort or no tracks the form
+  is replaced by a notice (the closed state is refined in #23).
+- The fee note on step 3 is the live fee, filled in on the server.
+
+### `canSelfFund` means the opposite of its name
+
+The question is **"Do you need scholarship support?"**. The answer `Yes` is stored in the API field `canSelfFund`, so
+`Yes` means the applicant **needs** support (the admin dashboard labels it "Needs scholarship support"). The legacy form
+sends the select value unchanged and so does this one. Do not invert it: that would flip the meaning against every
+existing application. A comment sits at the schema and at the step that renders it.
+
+## Data and attribution
+
+`src/data/geo.json` and `src/data/country-iso.json` are copies of the files the legacy API validates against
+(`waitlist-api/public/data/`), so a country or city the form offers is one the server accepts. Keep them identical if the
+API's copies change. The data is derived from the dr5hn countries-states-cities database (ODbL) and GeoNames
+(CC BY 4.0); the attribution travels in the file's `_source` field and is exposed as `GEO_ATTRIBUTION`. If the form
+page needs a visible credit line, add it in the footer or under the form.
+
+## Testing
+
+- Unit tests cover validation (every legacy message and rule), the reducer, the combobox search and the geo data.
+- The form was also driven in a real browser against the dev API: validation and focus, both country pickers, grouped
+  live tracks, counters, blocked and successful submission, and a narrow (606px) layout.
+- That real-browser pass found two bugs unit tests could not: React reused one `<button>` for "Next" and "Submit", so
+  the Next click submitted the form (fixed with distinct `key`s), and a stale error banner (fixed in the reducer).
+  There is no DOM test environment yet; browser end-to-end tests come with the Playwright harness (#10).

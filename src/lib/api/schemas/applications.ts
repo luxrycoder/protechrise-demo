@@ -83,6 +83,9 @@ export const ApplicationInputSchema = z
     careerGoal: text("Your 6-month goal must be between 20 and 400 characters.")
       .min(MIN_LENGTHS.careerGoal, "Your 6-month goal must be between 20 and 400 characters.")
       .max(FIELD_LIMITS.careerGoal, "Your 6-month goal must be between 20 and 400 characters."),
+    // NAMING TRAP: the form asks "Do you need scholarship support?" and stores the answer here, so `Yes` means the
+    // applicant NEEDS support (staff see this field labelled "Needs scholarship support"). The name says the opposite.
+    // Keep the values as they are: flipping them would invert the meaning against all existing applications.
     canSelfFund: choice(CAN_SELF_FUND_OPTIONS, "Select whether you can self-fund."),
     referralSource: choice(REFERRAL_SOURCE_OPTIONS, "Select how you heard about us."),
     referralSourceOther: z.string().trim().optional(),
@@ -100,8 +103,12 @@ export const ApplicationInputSchema = z
     fbc: tracking(),
     fbclid: tracking(),
     ttp: tracking(),
+    ttp1: tracking(),
+    ttp2: tracking(),
     ttclid: tracking(),
     documentReferrer: tracking(),
+    /** The referral code when the applicant came through a referral link. The server also reads the attribution cookie. */
+    referrerCode: z.string().max(64).optional(),
     /** Honeypot: real people never fill it. The server silently accepts and discards a filled one. */
     website: z.string().optional(),
   })

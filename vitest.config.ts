@@ -8,7 +8,8 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/lib/**/*.ts"],
+      // Logic only: React components (.tsx) are checked in the browser until the E2E harness lands (#10).
+      include: ["src/lib/**/*.ts", "src/features/**/*.ts"],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

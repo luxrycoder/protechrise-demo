@@ -63,6 +63,12 @@ describe("ApplicationInputSchema: valid input", () => {
     expect(result.success).toBe(true);
   });
 
+  test("keeps the referral code and the second TikTok cookie values the legacy form sent, instead of stripping them", () => {
+    const result = ApplicationInputSchema.safeParse({ ...valid, referrerCode: "ngozi-b", ttp1: "a", ttp2: "b" });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data).toMatchObject({ referrerCode: "ngozi-b", ttp1: "a", ttp2: "b" });
+  });
+
   test("accepts an 'Other' city with a city name and an 'Other' referral source with details", () => {
     expect(errorsFor({ city: "Other", cityOther: "Ibadan" })).toBeNull();
     expect(errorsFor({ referralSource: "Other", referralSourceOther: "A podcast" })).toBeNull();

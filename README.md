@@ -39,5 +39,7 @@ without any settings.
 
 - `src/app/`: routes (App Router), `src/components/`: shared header/footer, `src/lib/`: env, dev gate, site config.
 - `src/lib/api/`: typed client for the applicant endpoints; see [`docs/API_CLIENT.md`](docs/API_CLIENT.md).
+- `src/features/application/`: the application form; see [`docs/APPLICATION_FORM.md`](docs/APPLICATION_FORM.md).
+- `src/data/`: country, dial-code and city data (ODbL and CC BY 4.0, attribution in `geo.json`).
 - `tests/`: Vitest unit tests (80% coverage threshold on `src/lib`).
 - `reference/`: gitignored local mirror of third-party sites for study only. Never committed or built.
