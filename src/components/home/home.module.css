@@ -3,6 +3,7 @@
 /* Hero */
 .hero {
   --pad-t: clamp(48px, 6vw, 80px);
+  margin-top: calc(-1 * var(--header-h));
   --pad-b: clamp(32px, 5vw, 56px);
   overflow: hidden;
   padding-block: 0;
@@ -19,7 +20,7 @@
 .heroCopy {
   max-width: 100%;
   align-self: center;
-  padding-block: var(--pad-t) var(--pad-b);
+  padding-block: calc(var(--pad-t) + var(--header-h)) var(--pad-b);
 }
 
 .badge {
@@ -239,7 +240,7 @@
   align-items: center;
   justify-content: flex-end;
   height: 100%;
-  min-height: calc(min(620px, 70vh) + var(--pad-t) + var(--pad-b));
+  min-height: calc(min(620px, 70vh) + var(--pad-t) + var(--pad-b) + var(--header-h));
 }
 
 .pillGrid {

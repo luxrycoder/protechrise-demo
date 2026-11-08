@@ -101,6 +101,15 @@ a {
   border-color: var(--color-primary);
 }
 
+/* The header floats over the page; pages below it start clear of it, and the home hero opts out. */
+:root {
+  --header-h: 96px;
+}
+
+main {
+  padding-top: var(--header-h);
+}
+
 .sec {
   padding-block: clamp(48px, 8vw, 96px);
 }
