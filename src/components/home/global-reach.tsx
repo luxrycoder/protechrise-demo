@@ -4,7 +4,7 @@ import { HOME } from "@/content/home";
 import { SectionHeader } from "./section-header";
 import styles from "./home.module.css";
 
-const MAX_DISPLAYED = 10;
+const MAX_DISPLAYED = 30;
 
 /**
  * Same curve geometry and per-path stagger as usedivest.com's "Receive money from 100+
@@ -46,7 +46,9 @@ export function GlobalReach({ data }: Props) {
       </div>
 
       <div className={styles.reachTicker} aria-label="Countries applicants have applied from">
-        <div className={styles.reachTickerTrack}>
+        {/* Divest's ticker moves one item width roughly every 4.5s; scaling by item count keeps
+            that same graceful per-item pace regardless of how many countries are shown. */}
+        <div className={styles.reachTickerTrack} style={{ animationDuration: `${shown.length * 4.5}s` }}>
           <div className={styles.reachTickerSet}>{tickerItems("a")}</div>
           <div className={styles.reachTickerSet} aria-hidden="true">
             {tickerItems("b")}

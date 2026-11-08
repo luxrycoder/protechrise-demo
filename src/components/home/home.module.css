@@ -336,28 +336,61 @@
  * hero (inspected on their live site: a `.ticker-pf`/`.tk-track` auto-scrolling CSS ticker,
  * masked at the edges, above a `.flow` SVG of static base curves plus a separate animated
  * small-dot overlay per curve, staggered with per-path `animationDelay`, converging into a
- * bordered circular node). Full-bleed dark band, like this page's own `.cta`, since the rest
- * of the site is light and Divest's effect depends on a dark background.
+ * bordered circular node). Divest also gives every section a hairline `border-top` to keep
+ * stacked sections visually distinct; this site's other sections don't have that convention,
+ * so the border is scoped to just this one, on both edges, since its background color
+ * otherwise bleeds into its light-themed neighbours.
+ *
+ * Colors are CSS variables scoped to `.reachSection`, light by default (ProTech's own
+ * palette) and swapped for Divest's original dark palette under `prefers-color-scheme:
+ * dark` — this is the one place on the site a dark variant exists, so it follows the
+ * system/browser preference rather than a theme toggle the rest of the site doesn't have.
  */
 .reachSection {
-  background: #0b0f17;
-  color: rgba(226, 232, 240, 0.85);
+  --reach-bg: var(--color-bg-wash);
+  --reach-border: var(--color-border);
+  --reach-text: var(--color-ink);
+  --reach-item-color: var(--color-ink-soft);
+  --reach-line-base: rgba(5, 150, 105, 0.15);
+  --reach-line-dash: var(--color-primary);
+  --reach-node-bg: var(--color-bg);
+  --reach-node-border: var(--color-border);
+  --reach-node-shadow:
+    0 0 0 8px var(--reach-bg),
+    0 0 24px rgba(5, 150, 105, 0.15);
+  --reach-node-color: var(--color-primary-deep);
+  --reach-node-pulse: rgba(5, 150, 105, 0.45);
+  --reach-label-color: var(--color-muted);
+  --reach-label-strong: var(--color-ink);
+
+  background: var(--reach-bg);
+  color: var(--reach-text);
+  border-top: 1px solid var(--reach-border);
+  border-bottom: 1px solid var(--reach-border);
+}
+
+@media (prefers-color-scheme: dark) {
+  .reachSection {
+    --reach-bg: #0b0f17;
+    --reach-border: rgba(255, 255, 255, 0.08);
+    --reach-text: rgba(226, 232, 240, 0.85);
+    --reach-item-color: rgba(226, 232, 240, 0.8);
+    --reach-line-base: rgba(255, 255, 255, 0.08);
+    --reach-line-dash: rgba(255, 255, 255, 0.65);
+    --reach-node-bg: #121212;
+    --reach-node-border: #333;
+    --reach-node-shadow:
+      0 0 0 8px var(--reach-bg),
+      0 0 40px rgba(255, 255, 255, 0.06);
+    --reach-node-color: var(--color-accent-mint);
+    --reach-node-pulse: rgba(52, 211, 153, 0.55);
+    --reach-label-color: rgba(226, 232, 240, 0.7);
+    --reach-label-strong: #fff;
+  }
 }
 
 .reachSection .sectionHeader {
   margin-bottom: 0;
-}
-
-.reachSection :global(.sec-title) {
-  color: #f8fafc;
-}
-
-.reachSection .label {
-  color: var(--color-accent-mint);
-}
-
-.reachSection .sub {
-  color: rgba(226, 232, 240, 0.65);
 }
 
 .reachTicker {
@@ -365,8 +398,8 @@
   overflow: hidden;
   margin-top: clamp(32px, 5vw, 56px);
   padding: 28px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--reach-border);
+  border-bottom: 1px solid var(--reach-border);
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
 }
@@ -394,7 +427,7 @@
   font-size: 1.3rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: rgba(226, 232, 240, 0.8);
+  color: var(--reach-item-color);
   white-space: nowrap;
 }
 
@@ -422,14 +455,14 @@
 
 .reachFlowBase {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.08);
+  stroke: var(--reach-line-base);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
 .reachFlowDash {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.65);
+  stroke: var(--reach-line-dash);
   stroke-width: 1.4;
   stroke-linecap: round;
   stroke-dasharray: 2 26;
@@ -461,16 +494,26 @@
   width: 64px;
   height: 64px;
   place-items: center;
-  border: 1px solid #333;
+  border: 1px solid var(--reach-node-border);
   border-radius: 999px;
-  background: #121212;
-  box-shadow:
-    0 0 0 8px #0b0f17,
-    0 0 40px rgba(255, 255, 255, 0.06);
-  color: var(--color-accent-mint);
+  background: var(--reach-node-bg);
+  box-shadow: var(--reach-node-shadow);
+  color: var(--reach-node-color);
   font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+  animation: reach-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes reach-pulse {
+  0%,
+  100% {
+    box-shadow: var(--reach-node-shadow), 0 0 0 0 var(--reach-node-pulse);
+  }
+
+  50% {
+    box-shadow: var(--reach-node-shadow), 0 0 22px 8px var(--reach-node-pulse);
+  }
 }
 
 .reachFlowLabel {
@@ -479,12 +522,12 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(226, 232, 240, 0.7);
+  color: var(--reach-label-color);
   white-space: nowrap;
 }
 
 .reachFlowLabel strong {
-  color: #fff;
+  color: var(--reach-label-strong);
 }
 
 @media (max-width: 600px) {
