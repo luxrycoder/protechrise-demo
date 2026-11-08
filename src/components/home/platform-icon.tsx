@@ -1,9 +1,7 @@
-type Platform = "x" | "linkedin" | "tiktok";
-
-const LABELS: Record<Platform, string> = { x: "X", linkedin: "LinkedIn", tiktok: "TikTok" };
+import { PLATFORM_LABELS, type Platform } from "@/lib/testimonial-segments";
 
 export function platformLabel(platform: Platform): string {
-  return LABELS[platform];
+  return PLATFORM_LABELS[platform];
 }
 
 /** Inline SVG logos — no icon library elsewhere in this repo (see global-reach.tsx). */

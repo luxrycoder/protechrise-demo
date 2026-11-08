@@ -1,0 +1,41 @@
+import { describe, expect, test } from "vitest";
+import { TESTIMONIALS } from "@/content/testimonials";
+import type { Testimonial } from "@/content/types";
+import { segmentsOf } from "@/lib/testimonial-segments";
+
+const base = { quote: "q", role: "r", tags: [] as string[] };
+const t = (name: string, platform?: "x" | "linkedin" | "tiktok"): Testimonial => ({
+  ...base,
+  name,
+  ...(platform ? { source: { platform, url: `https://example.com/${name}` } } : {}),
+});
+
+describe("segmentsOf", () => {
+  test("groups by platform in a fixed order, with unlinked stories last", () => {
+    const segments = segmentsOf([t("a"), t("b", "tiktok"), t("c", "linkedin"), t("d", "linkedin"), t("e", "x")]);
+    expect(segments.map((s) => [s.key, s.items.length])).toEqual([
+      ["all", 5],
+      ["linkedin", 2],
+      ["x", 1],
+      ["tiktok", 1],
+      ["stories", 1],
+    ]);
+  });
+
+  test("omits platforms with no posts", () => {
+    const keys = segmentsOf([t("a", "linkedin"), t("b")]).map((s) => s.key);
+    expect(keys).toEqual(["all", "linkedin", "stories"]);
+  });
+
+  test("returns only 'all' when there is nothing to segment", () => {
+    expect(segmentsOf([t("a"), t("b")]).map((s) => s.key)).toEqual(["all"]);
+    expect(segmentsOf([t("a", "x")]).map((s) => s.key)).toEqual(["all"]);
+    expect(segmentsOf([]).map((s) => s.key)).toEqual(["all"]);
+  });
+
+  test("every testimonial lands in exactly one non-'all' segment", () => {
+    const [all, ...groups] = segmentsOf(TESTIMONIALS);
+    expect(all.items).toHaveLength(TESTIMONIALS.length);
+    expect(groups.reduce((n, g) => n + g.items.length, 0)).toBe(TESTIMONIALS.length);
+  });
+});
