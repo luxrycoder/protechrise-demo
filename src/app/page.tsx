@@ -5,7 +5,6 @@ import { GlobalReach } from "@/components/home/global-reach";
 import { Hero } from "@/components/home/hero";
 import { ProcessSteps } from "@/components/home/process-steps";
 import { SectionHeader } from "@/components/home/section-header";
-import { StatsStrip } from "@/components/home/stats-strip";
 import { Testimonials } from "@/components/home/testimonials";
 import { TrackCatalogue } from "@/components/home/track-catalogue";
 import { WhoItsFor } from "@/components/home/who-its-for";
@@ -40,7 +39,6 @@ export default async function HomePage() {
       <JsonLd data={organizationJsonLd(siteUrl, siteName)} />
       <JsonLd data={websiteJsonLd(siteUrl, siteName)} />
       <Hero isOpen={isOpen} trackCount={trackCount} />
-      <StatsStrip trackCount={trackCount} fee={terms.fee} />
 
       <section id="tracks" className="sec" aria-labelledby="tracks-title">
         <div className="container">
