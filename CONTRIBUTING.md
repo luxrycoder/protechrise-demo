@@ -9,7 +9,9 @@ All work is tracked as GitHub **Issues** in this repo. There is no separate boar
 
 1. Open the issue list and filter by **label `ready`** (and by `good first issue` if you are new).
 2. Check the issue's **Depends on** section. If a dependency is not done, pick another issue.
-3. **Assign yourself** and comment if you start. One or two issues at a time.
+3. **Claim it so nobody else picks it up:** assign yourself, replace the `ready` label with `in-progress`, and
+   comment with your branch name. One or two issues at a time. When you stop without finishing, unassign yourself and
+   put `ready` back.
 4. Work on a branch off `main`, named `feat/<issue#>-short-slug` (or `fix/`, `chore/`, `docs/`).
 5. Open a pull request that says `Closes #<issue>`. CI (`verify`) must be green and one teammate must review.
 6. Merge on GitHub. Do not push directly to `main`.
@@ -26,7 +28,8 @@ If an issue is unclear, ask in the issue before building. Do not start issues la
 | `area:*` | `public`, `applicant`, `admin`, `api`, `infra`. The four lanes below map to these |
 | `size:S/M/L/XL` | About a day, 2-3 days, a week, more than a week (split it when you pick it up) |
 | `P0` / `P1` / `P2` | Critical path, needed for launch, later |
-| `ready` | Specified well enough to start |
+| `ready` | Specified well enough to start and not yet claimed |
+| `in-progress` | Claimed. Someone is working on it; do not pick it up |
 | `blocked` / `needs-decision` | Waiting on something outside the issue |
 
 **Lanes** let several people work at once without colliding: public and design (M1), applicant (M2),
