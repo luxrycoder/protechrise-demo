@@ -27,7 +27,7 @@ describe("parseEnv", () => {
   });
 
   test("throws a clear error when API_ORIGIN is missing or not a URL", () => {
-    expect(() => parseEnv({})).toThrow(/API_ORIGIN/);
-    expect(() => parseEnv({ API_ORIGIN: "not a url" })).toThrow(/API_ORIGIN/);
+    expect(() => parseEnv({})).toThrow(/API_ORIGIN is required/);
+    expect(() => parseEnv({ API_ORIGIN: "not a url" })).toThrow(/API_ORIGIN must be an absolute URL/);
   });
 });

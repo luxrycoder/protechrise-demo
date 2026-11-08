@@ -2,8 +2,8 @@ import { z } from "zod";
 
 const RawEnvSchema = z.object({
   API_ORIGIN: z
-    .string({ required_error: "API_ORIGIN is required" })
-    .url("API_ORIGIN must be an absolute URL"),
+    .string({ error: "API_ORIGIN is required" })
+    .url({ error: "API_ORIGIN must be an absolute URL" }),
   DEV_NOINDEX: z.string().optional(),
   DEV_BASIC_AUTH_USER: z.string().optional(),
   DEV_BASIC_AUTH_PASS: z.string().optional(),
