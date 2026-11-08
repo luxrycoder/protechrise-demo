@@ -44,11 +44,17 @@ describe("refund policy content", () => {
 });
 
 describe("home page content", () => {
-  test("carries over the 7 home FAQ items, 8 unique testimonials and 4 process steps", () => {
+  test("carries over the 7 home FAQ items, 14 unique testimonials and 4 process steps", () => {
     expect(HOME_FAQ).toHaveLength(7);
-    expect(TESTIMONIALS).toHaveLength(8);
-    expect(new Set(TESTIMONIALS.map((t) => t.quote)).size).toBe(8);
+    expect(TESTIMONIALS).toHaveLength(14);
+    expect(new Set(TESTIMONIALS.map((t) => t.quote)).size).toBe(14);
     expect(PROCESS_STEPS).toHaveLength(4);
+  });
+
+  test("every testimonial with a source links to a real https URL", () => {
+    for (const t of TESTIMONIALS) {
+      if (t.source) expect(t.source.url).toMatch(/^https:\/\//);
+    }
   });
 
   test("keeps the time-sensitive campaign claims in one place so they are easy to update", () => {

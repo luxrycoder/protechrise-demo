@@ -272,6 +272,19 @@
   color: var(--color-muted);
 }
 
+.testimonialSource {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.testimonialSource:hover {
+  color: var(--color-primary-deep);
+}
+
 /* FAQ link */
 .moreLink {
   display: inline-block;
