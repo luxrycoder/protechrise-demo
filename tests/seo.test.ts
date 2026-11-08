@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
+import { ROBOTS_DISALLOWED_PATHS } from "@/lib/legacy-routes";
 import { buildRobots, buildSitemap } from "@/lib/seo";
 import { SITEMAP_STATIC_PATHS } from "@/lib/site";
 import { breadcrumbJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/json-ld";
@@ -46,9 +47,9 @@ describe("buildRobots", () => {
     expect(buildRobots(SITE, true)).toEqual({ rules: { userAgent: "*", disallow: "/" } });
   });
 
-  test("production allows crawling, keeps /api/ out, and points at the sitemap", () => {
+  test("production allows crawling, keeps the API and token routes out, and points at the sitemap", () => {
     expect(buildRobots(SITE, false)).toEqual({
-      rules: { userAgent: "*", allow: "/", disallow: ["/api/"] },
+      rules: { userAgent: "*", allow: "/", disallow: [...ROBOTS_DISALLOWED_PATHS] },
       sitemap: "https://dev.example.test/sitemap.xml",
     });
   });
