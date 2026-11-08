@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { WhatsappButton } from "@/components/whatsapp-button";
 import { loadSiteConfig } from "@/lib/site-config";
 import "./globals.css";
 
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter siteName={siteName} isDevBuild={isDevBuild} />
+        <WhatsappButton />
       </body>
     </html>
   );
