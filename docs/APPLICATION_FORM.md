@@ -92,3 +92,22 @@ page needs a visible credit line, add it in the footer or under the form.
   `/api/public-fee` (`src/lib/fee.ts`). If a value is unavailable the page uses a number-free word, never a stale amount.
 - Synced on 2026-11-08 from waitlist-api `main` (`2026-11`, Cohort 2 apply-and-pay wording). Home and track page copy is
   not part of this sync yet.
+
+## Apply and pay (#98)
+
+When the open cohort has `payAtApply` (from `GET /api/tracks`), `/apply` renders the one-screen apply-and-pay form instead of the three-step award form. The flow is a value, `FlowId` (`"award" | "payAtApply"`), carried in the form state; `stepsFor(flow)` and `stepFieldsFor(flow, step)` say which fields belong to it, and `validateStep(step, values, flow)` checks them. The short form posts to `POST /api/applications` as a `ShortApplicationInput`, and the response carries `payUrl` (`/claim?token=...`, validated against `CLAIM_PATH`). `destinationAfterSubmit` sends the browser there, and the API turns it into the Paystack redirect. The price block shows the fee and the scholarship percentage from `/api/public-fee`.
+
+Resubmitting an email that already applied returns no `payUrl`: the pay link is emailed only, by design.
+
+## Payment confirmation (#43, #99)
+
+Paystack returns the applicant to `/claim/confirmed` with `reference` and `trxref` (our own links use `ref`). `PaymentStatus` polls `GET /api/claim/confirmed` every 3 seconds, up to 5 times, and `describeAttempt` turns each result into one of four views:
+
+| View | When |
+| --- | --- |
+| Paid ("You're in") | the API reports `paid`: student ID, fee, cohort start, community link |
+| Finalising | not paid yet, and still polling |
+| Finalising, with a retry link | polling ran out and the API still offers a claim link (accepted only if it matches `CLAIM_PATH`) |
+| Not confirmed | unknown reference, or the API stayed unreachable |
+
+This page only reads state. `paid` is set by the Paystack webhook alone, so nothing here grants access.
