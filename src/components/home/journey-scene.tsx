@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GridCanvas } from "./grid-canvas";
-import { LearningJourneyVisual } from "./learning-journey";
+import { LearningJourneyVisual, StepIllustration } from "./learning-journey";
 import { JOURNEY_STEPS as steps } from "./journey-steps";
 import styles from "./journey.module.css";
 
@@ -30,6 +30,7 @@ export function JourneyScene({ theme = "light" }: Props) {
 
   return (
     <section id="how-it-works" className={styles.section} aria-labelledby="journey-title" data-theme={theme}>
+      <div className={styles.desktop}>
       <div className={styles.track}>
         <div className={styles.sentinels} aria-hidden="true">
           {steps.map((s, i) => (
@@ -65,6 +66,26 @@ export function JourneyScene({ theme = "light" }: Props) {
             </div>
           </div>
         </GridCanvas>
+      </div>
+      </div>
+
+      <div className={styles.mobile}>
+        <div className={styles.mHead}>
+          <h2 className={styles.mHeading}>How It Works</h2>
+          <p className={styles.mSub}>From your first class to your first role.</p>
+        </div>
+        {steps.map((s, i) => (
+          <article key={s.id} className={styles.mStep}>
+            <p className={styles.mEyebrow}>
+              {s.n} {s.label}
+            </p>
+            <h3 className={styles.mTitle}>{s.title}</h3>
+            <p className={styles.mBody}>{s.body}</p>
+            <div className={styles.mVisual}>
+              <StepIllustration index={i} />
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );

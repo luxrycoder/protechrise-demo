@@ -90,3 +90,23 @@
   .heading { font-size: 1.7rem; }
   .svg { max-height: 46vh; }
 }
+
+/* ── Mobile (< 768px): plain vertical stack, no sticky, no grid ── */
+.mobile { display: none; }
+@media (max-width: 767px) {
+  .desktop { display: none; }
+  .mobile { display: block; padding: 72px clamp(20px, 6vw, 32px) 24px; }
+  .mHead { margin-bottom: 56px; }
+  .mHeading { margin: 0 0 14px; font-size: clamp(2.6rem, 13vw, 3.5rem); line-height: 0.98; letter-spacing: -0.035em; color: var(--j-fg); }
+  .mSub { margin: 0; color: var(--j-muted); font-size: 1.05rem; line-height: 1.6; }
+  .mStep { margin-bottom: 72px; }
+  .mEyebrow { margin: 0 0 18px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--j-accent-2); }
+  .mTitle { margin: 0 0 14px; font-size: 1.9rem; line-height: 1.1; letter-spacing: -0.025em; color: var(--j-fg); }
+  .mBody { margin: 0; max-width: 36ch; font-size: 0.95rem; line-height: 1.7; color: var(--j-muted); }
+  .mVisual { position: relative; margin: 28px auto 0; max-width: 420px; }
+  .mVisual::before {
+    content: ""; position: absolute; inset: -12% -18%; z-index: 0; pointer-events: none; filter: blur(32px);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--j-accent) 10%, transparent), transparent);
+  }
+  .mSvg { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
+}

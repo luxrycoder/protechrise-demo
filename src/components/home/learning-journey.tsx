@@ -72,7 +72,15 @@ const CODE: ReadonlyArray<readonly [number, number, string]> = [
   [14, 44, "tag"], [0, 60, "tag"], [0, 84, "css"], [14, 104, "attr"], [14, 70, "css"], [0, 30, "css"],
 ];
 
-function Obj({ active, children }: { active: boolean; children: React.ReactNode }) {
+/** Desktop: driven by the scroll step (`active`). Mobile (`inView`): assembles once when it scrolls into view and stays. */
+function Obj({ active, inView, children }: { active?: boolean; inView?: boolean; children: React.ReactNode }) {
+  if (inView) {
+    return (
+      <motion.g className={`${styles.jObj} ${styles.jOn}`} variants={container} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.35 }} style={{ pointerEvents: "none" }}>
+        {children}
+      </motion.g>
+    );
+  }
   return (
     <motion.g className={`${styles.jObj} ${active ? styles.jOn : ""}`} variants={container} initial="hidden" animate={active ? "visible" : "hidden"} style={{ pointerEvents: "none" }}>
       {children}
@@ -80,10 +88,10 @@ function Obj({ active, children }: { active: boolean; children: React.ReactNode 
   );
 }
 
-function Editor({ active }: { active: boolean }) {
+function Editor({ active, inView }: { active?: boolean; inView?: boolean }) {
   const cy = CY;
   return (
-    <Obj active={active}>
+    <Obj active={active} inView={inView}>
       <Base cy={cy} />
       <BoxM x={-110} y={-10} w={220} d={12} h={190} cx={CX} cy={cy} z={14} />
       <motion.polygon variants={outline} className={styles.jScreen} points={poly(mapL(-110, 2, cy - 14), 6, 8, 208, 176)} />
@@ -120,11 +128,11 @@ function Editor({ active }: { active: boolean }) {
   );
 }
 
-function Browser({ active }: { active: boolean }) {
+function Browser({ active, inView }: { active?: boolean; inView?: boolean }) {
   const cy = CY;
   const face = rightFace(2, 120, cy - 14);
   return (
-    <Obj active={active}>
+    <Obj active={active} inView={inView}>
       <Base cy={cy} />
       <BoxM x={-10} y={-120} w={12} d={240} h={190} cx={CX} cy={cy} z={14} />
       <motion.polygon variants={outline} className={styles.jScreen} points={poly(mapR(2, 120, cy - 14), 6, 8, 228, 176)} />
@@ -165,10 +173,10 @@ function Browser({ active }: { active: boolean }) {
   );
 }
 
-function Server({ active }: { active: boolean }) {
+function Server({ active, inView }: { active?: boolean; inView?: boolean }) {
   const cy = CY + 30;
   return (
-    <Obj active={active}>
+    <Obj active={active} inView={inView}>
       <Base cy={cy} w={120} d={90} />
       {[14, 52, 90].map((z, k) => (
         <g key={z}>
@@ -206,6 +214,19 @@ export function LearningJourneyVisual({ step }: { step: number }) {
       <Editor active={step === 0} />
       <Browser active={step === 1} />
       <Server active={step === 2} />
+    </svg>
+  );
+}
+
+const STEP_OBJECTS = [Editor, Browser, Server] as const;
+
+/** One step's illustration for the stacked mobile layout. */
+export function StepIllustration({ index }: { index: number }) {
+  const Piece = STEP_OBJECTS[index];
+  if (!Piece) return null;
+  return (
+    <svg viewBox="80 200 640 688" className={styles.mSvg} role="img" aria-label={`Illustration for step ${index + 1} of 3.`}>
+      <Piece inView />
     </svg>
   );
 }
