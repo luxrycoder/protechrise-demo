@@ -20,3 +20,20 @@ describe("fetchApiJson logging", () => {
     expect(error).toHaveBeenCalledOnce();
   });
 });
+
+describe("fetchApiJson network failures", () => {
+  test("an unreachable API is an error in production and a warning in development", async () => {
+    const failing = async () => {
+      throw new Error("timeout");
+    };
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("NODE_ENV", "production");
+    expect(await fetchApiJson("https://api.test", "/api/tracks", failing)).toBeNull();
+    expect(error).toHaveBeenCalledOnce();
+    vi.stubEnv("NODE_ENV", "development");
+    expect(await fetchApiJson("https://api.test", "/api/tracks", failing)).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+    vi.unstubAllEnvs();
+  });
+});

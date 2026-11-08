@@ -21,14 +21,18 @@ export async function fetchApiJson(
     });
     if (!res.ok) {
       // A 4xx means the endpoint is absent or refused us, which pages already handle by degrading,
-      // so it is a warning; only a server fault (5xx) is an error. console.error opens the Next dev overlay.
-      const log = res.status >= 500 ? console.error : console.warn;
+      // so it is a warning; only a server fault (5xx) is an error. console.error opens the Next dev overlay,
+      // so in local development (where the API is often absent or a different app) it stays a warning too.
+      const log = res.status >= 500 && process.env.NODE_ENV !== "development" ? console.error : console.warn;
       log(`api ${path}: responded ${res.status}`);
       return null;
     }
     return await res.json();
   } catch (error) {
-    console.error(`api ${path}: request failed`, error instanceof Error ? error.message : error);
+    // An unreachable API during local development (nothing running, wrong port) is routine and pages degrade
+    // around it, so keep it out of the Next dev overlay; in production it stays an error.
+    const log = process.env.NODE_ENV === "development" ? console.warn : console.error;
+    log(`api ${path}: request failed`, error instanceof Error ? error.message : error);
     return null;
   }
 }
