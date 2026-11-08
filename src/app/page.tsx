@@ -65,7 +65,7 @@ export default async function HomePage() {
 
       <GlobalReach data={applicantCountries} />
 
-      <section id="how-it-works" className={`sec ${styles.washed}`} aria-labelledby="process-title">
+      <section id="process" className={`sec ${styles.washed}`} aria-labelledby="process-title">
         <div className="container">
           <SectionHeader id="process-title" {...HOME.process} />
           <ProcessSteps />

@@ -29,7 +29,7 @@ export function JourneyScene({ theme = "light" }: Props) {
   }, []);
 
   return (
-    <section className={styles.section} aria-labelledby="journey-title" data-theme={theme}>
+    <section id="how-it-works" className={styles.section} aria-labelledby="journey-title" data-theme={theme}>
       <div className={styles.track}>
         <div className={styles.sentinels} aria-hidden="true">
           {steps.map((s, i) => (
