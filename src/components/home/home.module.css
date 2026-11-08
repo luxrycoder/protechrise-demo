@@ -331,92 +331,194 @@
   color: var(--color-muted);
 }
 
-/* Global reach */
-.reachPanel {
+/*
+ * Global reach. Mechanics copied from usedivest.com's "Receive money from 100+ platforms"
+ * hero (inspected on their live site: a `.ticker-pf`/`.tk-track` auto-scrolling CSS ticker,
+ * masked at the edges, above a `.flow` SVG of static base curves plus a separate animated
+ * small-dot overlay per curve, staggered with per-path `animationDelay`, converging into a
+ * bordered circular node). Full-bleed dark band, like this page's own `.cta`, since the rest
+ * of the site is light and Divest's effect depends on a dark background.
+ */
+.reachSection {
+  background: #0b0f17;
+  color: rgba(226, 232, 240, 0.85);
+}
+
+.reachSection .sectionHeader {
+  margin-bottom: 0;
+}
+
+.reachSection :global(.sec-title) {
+  color: #f8fafc;
+}
+
+.reachSection .label {
+  color: var(--color-accent-mint);
+}
+
+.reachSection .sub {
+  color: rgba(226, 232, 240, 0.65);
+}
+
+.reachTicker {
   position: relative;
-  padding: clamp(28px, 4vw, 48px) clamp(20px, 3vw, 36px) 32px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 28px;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.96) 100%);
-  box-shadow: 0 30px 60px -40px rgba(2, 6, 23, 0.9);
   overflow: hidden;
+  margin-top: clamp(32px, 5vw, 56px);
+  padding: 28px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
 }
 
-.reachChipRow {
-  position: relative;
-  z-index: 2;
+.reachTickerTrack {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 14px;
-  margin: 0 0 20px;
-  padding: 0;
-  list-style: none;
+  width: max-content;
+  animation: reach-tick 32s linear infinite;
 }
 
-.reachChip {
+.reachTicker:hover .reachTickerTrack {
+  animation-play-state: paused;
+}
+
+.reachTickerSet {
+  display: flex;
+  gap: 56px;
+  padding-right: 56px;
+}
+
+.reachTickerItem {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: var(--radius-pill);
-  background: rgba(15, 23, 42, 0.45);
-  color: rgba(226, 232, 240, 0.85);
-  font-size: 0.85rem;
+  gap: 10px;
+  font-size: 1.3rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(226, 232, 240, 0.8);
+  white-space: nowrap;
 }
 
-.reachLines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
+.reachTickerItem span {
+  font-size: 1.6rem;
+  line-height: 1;
 }
 
-.reachPath {
-  fill: none;
-  stroke: rgba(52, 211, 153, 0.45);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 6;
-  /* prefers-reduced-motion is handled globally (globals.css: `* { animation: none !important }`
-     under that media query) — don't scope that reset down without re-checking this still stops. */
-  animation: reach-flow 2.4s linear infinite;
-}
-
-@keyframes reach-flow {
+@keyframes reach-tick {
   to {
-    stroke-dashoffset: -48;
+    transform: translateX(-50%);
   }
 }
 
-.reachBrandMark {
+.reachFlow {
   position: relative;
-  z-index: 2;
-  width: 56px;
-  height: 56px;
-  margin: 0 auto;
+  height: 300px;
+}
+
+.reachFlowSvg {
+  display: block;
+  width: 100%;
+  height: 230px;
+}
+
+.reachFlowBase {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.reachFlowDash {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.65);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 26;
+  vector-effect: non-scaling-stroke;
+  /* Stopped by the global `prefers-reduced-motion` reset in globals.css; the opacity drop
+     below is the one extra touch that reset doesn't cover, matching Divest's own fallback. */
+  animation: reach-dash 3.2s linear infinite;
+}
+
+@keyframes reach-dash {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+.reachFlowEnd {
+  position: absolute;
+  top: 196px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+}
+
+.reachFlowNode {
   display: grid;
+  width: 64px;
+  height: 64px;
   place-items: center;
-  border-radius: 50%;
-  background: rgba(52, 211, 153, 0.12);
-  border: 1px solid rgba(167, 243, 208, 0.35);
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: #121212;
+  box-shadow:
+    0 0 0 8px #0b0f17,
+    0 0 40px rgba(255, 255, 255, 0.06);
   color: var(--color-accent-mint);
+  font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-.reachCaption {
-  position: relative;
-  z-index: 2;
-  margin: 18px 0 0;
-  text-align: center;
-  font-size: 1rem;
-  color: rgba(226, 232, 240, 0.85);
+.reachFlowLabel {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.7);
+  white-space: nowrap;
 }
 
-.reachCaption strong {
-  color: #f8fafc;
-  font-size: 1.1rem;
+.reachFlowLabel strong {
+  color: #fff;
+}
+
+@media (max-width: 600px) {
+  .reachFlow {
+    height: 260px;
+  }
+
+  .reachFlowSvg {
+    height: 190px;
+  }
+
+  .reachFlowEnd {
+    top: 158px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reachTickerTrack {
+    width: auto;
+    flex-wrap: wrap;
+  }
+
+  .reachTickerSet[aria-hidden="true"] {
+    display: none;
+  }
+
+  .reachTickerSet {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 32px;
+    padding-right: 0;
+  }
+
+  .reachFlowDash {
+    opacity: 0.4;
+  }
 }

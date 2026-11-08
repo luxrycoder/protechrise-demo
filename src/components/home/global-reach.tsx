@@ -6,52 +6,80 @@ import styles from "./home.module.css";
 
 const MAX_DISPLAYED = 10;
 
+/**
+ * Same curve geometry and per-path stagger as usedivest.com's "Receive money from 100+
+ * platforms" visual: a fixed fan of 10 curves from evenly spaced top points converging into
+ * one bottom-center point, decoupled from how many ticker items are actually shown (Divest's
+ * own fan doesn't track its scrolling logos either — it's a constant decorative backdrop).
+ */
+const FLOW_X = [80, 230, 380, 520, 640, 800, 920, 1060, 1210, 1360] as const;
+const FLOW_DELAYS = [0, -0.37, -0.74, -1.11, -1.48, -1.85, -2.22, -2.59, -2.96, -0.13] as const;
+const FLOW_CENTER = 720;
+
+function flowPath(x: number): string {
+  return `M${x} 0 C ${x} 112, ${FLOW_CENTER} 104, ${FLOW_CENTER} 214`;
+}
+
 type Props = { readonly data: ApplicantCountriesData | null };
 
 /**
- * Hidden entirely when there's no live data. A fabricated or placeholder country list would be a false
- * trust signal, so this never falls back to one.
+ * Hidden entirely when there's no live data. A fabricated or placeholder country list would be a
+ * false trust signal, so this never falls back to one.
  */
 export function GlobalReach({ data }: Props) {
   if (data === null || data.countries.length === 0) return null;
 
   const shown = data.countries.slice(0, MAX_DISPLAYED);
-  const lastIndex = Math.max(shown.length - 1, 1);
+
+  const tickerItems = (keyPrefix: string) =>
+    shown.map((country) => (
+      <span key={`${keyPrefix}-${country.name}`} className={styles.reachTickerItem}>
+        <span aria-hidden="true">{flagFor(country.name)}</span>
+        {country.name}
+      </span>
+    ));
 
   return (
-    <section className="sec" aria-labelledby="global-reach-title">
+    <section className={`sec ${styles.reachSection}`} aria-labelledby="global-reach-title">
       <div className="container">
         <SectionHeader id="global-reach-title" {...HOME.globalReach} />
+      </div>
 
-        <div className={styles.reachPanel}>
-          <ul className={styles.reachChipRow}>
-            {shown.map((country) => (
-              <li key={country.name} className={styles.reachChip}>
-                <span aria-hidden="true">{flagFor(country.name)}</span>
-                {country.name}
-              </li>
-            ))}
-          </ul>
-
-          <svg className={styles.reachLines} viewBox="0 0 800 220" aria-hidden="true" focusable="false">
-            {shown.map((country, i) => {
-              const x = 40 + (i * 720) / lastIndex;
-              return (
-                <path
-                  key={country.name}
-                  className={styles.reachPath}
-                  d={`M ${x} 10 C ${x} 90, 400 90, 400 180`}
-                  style={{ animationDelay: `${i * 0.12}s` }}
-                />
-              );
-            })}
-          </svg>
-
-          <div className={styles.reachBrandMark} aria-hidden="true">
-            PR
+      <div className={styles.reachTicker} aria-label="Countries applicants have applied from">
+        <div className={styles.reachTickerTrack}>
+          <div className={styles.reachTickerSet}>{tickerItems("a")}</div>
+          <div className={styles.reachTickerSet} aria-hidden="true">
+            {tickerItems("b")}
           </div>
+        </div>
+      </div>
 
-          <p className={styles.reachCaption}>
+      <div className={styles.reachFlow}>
+        <svg
+          className={styles.reachFlowSvg}
+          viewBox="0 0 1440 230"
+          preserveAspectRatio="xMidYMin slice"
+          aria-hidden="true"
+          focusable="false"
+        >
+          {FLOW_X.map((x) => (
+            <path key={`base-${x}`} className={styles.reachFlowBase} d={flowPath(x)} />
+          ))}
+          {FLOW_X.map((x, i) => (
+            <path
+              key={`dash-${x}`}
+              className={styles.reachFlowDash}
+              d={flowPath(x)}
+              style={{ animationDelay: `${FLOW_DELAYS[i]}s` }}
+            />
+          ))}
+        </svg>
+
+        <div className={styles.reachFlowEnd}>
+          <span className={styles.reachFlowNode} aria-hidden="true">
+            PR
+          </span>
+          <p className={styles.reachFlowLabel}>
             Applicants from <strong>{data.totalCountries}+</strong> countries
           </p>
         </div>
