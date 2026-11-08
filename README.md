@@ -40,5 +40,6 @@ without any settings.
 ## Layout
 
 - `src/app/`: routes (App Router), `src/components/`: shared header/footer, `src/lib/`: env, dev gate, site config.
+- `src/lib/api/`: typed client for the applicant endpoints; see [`docs/API_CLIENT.md`](docs/API_CLIENT.md).
 - `tests/`: Vitest unit tests (80% coverage threshold on `src/lib`).
 - `reference/`: gitignored local mirror of third-party sites for study only. Never committed or built.

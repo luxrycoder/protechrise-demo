@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:live": "vitest run tests/api/live.test.ts",
+    "fixtures:record": "node scripts/record-api-fixtures.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
