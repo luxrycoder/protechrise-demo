@@ -2,12 +2,8 @@ import { z } from "zod";
 
 /** Claiming a seat: `GET /api/claim/start-info`, `POST /api/claim/accept`, `GET /api/claim/confirmed`. */
 
-const OfferedTrackSchema = z.object({
-  name: z.string(),
-  slug: z.string().optional(),
-  category: z.string().nullish(),
-  blurb: z.string().nullish(),
-});
+/** The API sends course names as plain strings; an object with a `name` is also accepted and reduced to it. */
+const OfferedTrackSchema = z.union([z.string(), z.object({ name: z.string() }).transform((track) => track.name)]);
 
 export const ClaimStartInfoSchema = z.object({
   ok: z.literal(true),
@@ -20,6 +16,8 @@ export const ClaimStartInfoSchema = z.object({
   /** True when the applicant already accepted the policies, so the pay step can be skipped. */
   policyAccepted: z.boolean(),
 });
+
+export type ClaimStartInfo = z.output<typeof ClaimStartInfoSchema>;
 
 export const ClaimAcceptInputSchema = z.object({
   token: z.string().min(1),
