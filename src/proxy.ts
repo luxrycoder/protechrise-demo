@@ -6,7 +6,7 @@ import { parseEnv } from "@/lib/env";
 const env = parseEnv(process.env);
 const ROBOTS_NOINDEX = "noindex, nofollow";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const decision = evaluateGate(
     { noindex: env.noindex, basicAuth: env.basicAuth },

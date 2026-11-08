@@ -7,7 +7,7 @@ const LOCAL_API_PATHS: readonly string[] = ["/api/health"];
  * request belongs to this app. The origin is fixed (taken from configuration, never from the
  * request), so a crafted path cannot redirect the proxy to another host.
  *
- * This runs per request in middleware so API_ORIGIN is a runtime setting; it is not baked
+ * This runs per request in the proxy (src/proxy.ts) so API_ORIGIN is a runtime setting; it is not baked
  * into the build the way next.config rewrites are.
  */
 export function proxyTarget(apiOrigin: string, pathname: string, search: string): string | null {

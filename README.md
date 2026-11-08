@@ -31,7 +31,7 @@ Validation lives in `src/lib/env.ts` and fails fast at boot.
 ## Deploy (Coolify)
 
 Build from the repo root with the included `Dockerfile` (port 3100, health check at `/api/health`).
-`API_ORIGIN` is a **runtime** variable only (the `/api/*` proxy lives in the middleware), so the image builds
+`API_ORIGIN` is a **runtime** variable only (the `/api/*` proxy lives in `src/proxy.ts`), so the image builds
 without any settings.
 
 ## Layout

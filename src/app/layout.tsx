@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "Scholarship-first tech training for Africa. Development build.",
   // No `robots` meta here on purpose: a meta tag in a prerendered page is fixed at build time, so it
   // would survive promotion to production. Indexing is controlled at runtime by the X-Robots-Tag
-  // header in src/middleware.ts (DEV_NOINDEX), which is the signal crawlers honour either way.
+  // header set in src/proxy.ts (DEV_NOINDEX), which is the signal crawlers honour either way.
 };
 
 export const viewport: Viewport = { themeColor: "#047857" };

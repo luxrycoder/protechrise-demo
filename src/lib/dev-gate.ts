@@ -35,7 +35,7 @@ function safeEqual(a: string, b: string): boolean {
 
 /**
  * Decide whether a request may proceed on a gated (non-production) environment.
- * Pure so it is unit-testable; the middleware only translates the decision into a Response.
+ * Pure so it is unit-testable; the proxy only translates the decision into a Response.
  */
 export function evaluateGate(
   config: GateConfig,
