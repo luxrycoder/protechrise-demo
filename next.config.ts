@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_REDIRECTS } from "./src/lib/legacy-routes";
 
 // No environment access here on purpose: the build must succeed without any runtime settings.
 // The /api/* proxy lives in src/proxy.ts so API_ORIGIN is read at runtime.
@@ -8,6 +9,10 @@ const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    // Legacy page URLs that moved (see docs/LEGACY_URLS.md). Permanent, and query strings are kept.
+    return LEGACY_REDIRECTS.map(({ source, destination }) => ({ source, destination, permanent: true }));
+  },
   async headers() {
     return [
       {

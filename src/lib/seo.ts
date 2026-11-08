@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { ROBOTS_DISALLOWED_PATHS } from "@/lib/legacy-routes";
 import { SITEMAP_STATIC_PATHS } from "@/lib/site";
 import { absoluteUrl } from "@/lib/site-config";
 
@@ -23,7 +24,7 @@ export function buildSitemap(siteUrl: string, trackSlugs: readonly string[]): Me
 export function buildRobots(siteUrl: string, noindex: boolean): MetadataRoute.Robots {
   if (noindex) return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/"] },
+    rules: { userAgent: "*", allow: "/", disallow: [...ROBOTS_DISALLOWED_PATHS] },
     sitemap: absoluteUrl(siteUrl, "/sitemap.xml"),
   };
 }
