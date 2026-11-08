@@ -10,7 +10,7 @@ import { TrackCatalogue } from "@/components/home/track-catalogue";
 import { HOME } from "@/content/home";
 import { HOME_FAQ } from "@/content/home-faq";
 import { JsonLd } from "@/components/json-ld";
-import { loadPublicFee } from "@/lib/fee";
+import { loadPublicTerms } from "@/lib/fee";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/json-ld";
 import { loadSiteConfig } from "@/lib/site-config";
 import { loadTracks } from "@/lib/tracks";
@@ -21,7 +21,7 @@ import styles from "@/components/home/home.module.css";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [tracksData, fee] = await Promise.all([loadTracks(), loadPublicFee()]);
+  const [tracksData, terms] = await Promise.all([loadTracks(), loadPublicTerms()]);
   const tracks = tracksData?.tracks ?? [];
   const trackCount = tracks.length > 0 ? tracks.length : null;
   const isOpen = tracksData?.isOpen ?? false;
@@ -32,7 +32,7 @@ export default async function HomePage() {
       <JsonLd data={organizationJsonLd(siteUrl, siteName)} />
       <JsonLd data={websiteJsonLd(siteUrl, siteName)} />
       <Hero isOpen={isOpen} trackCount={trackCount} />
-      <StatsStrip trackCount={trackCount} fee={fee} />
+      <StatsStrip trackCount={trackCount} fee={terms.fee} />
 
       <section id="tracks" className="sec" aria-labelledby="tracks-title">
         <div className="container">
@@ -69,7 +69,7 @@ export default async function HomePage() {
       <section className="sec" aria-labelledby="faq-title">
         <div className="container" style={{ maxWidth: 820 }}>
           <SectionHeader id="faq-title" label={HOME.faq.label} title={HOME.faq.title} sub={HOME.faq.sub} />
-          <FaqList items={HOME_FAQ} fee={fee} />
+          <FaqList items={HOME_FAQ} terms={terms} />
           <Link href="/faq" className={styles.moreLink}>
             {HOME.faq.more} →
           </Link>

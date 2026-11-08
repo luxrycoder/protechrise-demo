@@ -21,8 +21,8 @@ function allInlineHtml(): string[] {
 }
 
 describe("legacy content carried over", () => {
-  test("keeps all 13 FAQ questions and the 10 privacy sections", () => {
-    expect(FAQ.items).toHaveLength(13);
+  test("keeps all 17 FAQ questions and the 10 privacy sections", () => {
+    expect(FAQ.items).toHaveLength(17);
     expect(PRIVACY_BLOCKS.filter((b) => b.type === "h2")).toHaveLength(10);
   });
 
@@ -39,7 +39,7 @@ describe("refund policy content", () => {
   test("keeps all 5 sections and the policy version line that consent records refer to", () => {
     expect(REFUND_BLOCKS.filter((b) => b.type === "h2")).toHaveLength(5);
     const updated = REFUND_BLOCKS.find((b) => b.type === "updated");
-    expect(updated && "html" in updated ? updated.html : "").toContain("Version 2026-10-v2");
+    expect(updated && "html" in updated ? updated.html : "").toContain("Version 2026-11");
   });
 });
 

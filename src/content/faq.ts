@@ -1,11 +1,11 @@
-// Generated from the legacy faq.html by a one-off extractor; text is carried over verbatim.
-// {{ONBOARDING_FEE}} is resolved at request time from the API (see lib/fee.ts), never baked in.
+// Generated from the legacy faq.html by scripts/sync-policy-content.ts; text is carried over verbatim.
+// {{ONBOARDING_FEE}}, {{TUITION_FEE}} and {{SCHOLARSHIP_PERCENT}} are resolved at request time from the API (see lib/fee.ts), never baked in.
 import type { FaqContent } from "./types";
 
 export const FAQ: FaqContent = {
   "eyebrow": "Frequently Asked Questions",
   "heading": "Questions, answered.",
-  "intro": "Everything you need to know about the scholarship, the tracks, the schedule, and what happens after you apply or graduate.",
+  "intro": "Everything you need to know about the scholarship, the certificate fee, the tracks, and what happens after you apply and pay.",
   "items": [
     {
       "question": "What is ProTech Rise Academy?",
@@ -28,19 +28,43 @@ export const FAQ: FaqContent = {
     {
       "question": "How does the scholarship work?",
       "answer": [
-        "Your tuition is 100% covered through our scholarship program. You apply, we assess your potential and commitment, and selected scholars join the cohort with only a {{ONBOARDING_FEE}} onboarding/certification fee to pay."
+        "The Cohort 2 Tech Bootcamp has a tuition fee of {{TUITION_FEE}}. With our {{SCHOLARSHIP_PERCENT}}% scholarship you pay {{ONBOARDING_FEE}} instead, as a one-time certificate fee. Fill in the application, pay, and your spot is confirmed."
       ]
     },
     {
-      "question": "Is the onboarding/certification fee refundable?",
+      "question": "Is the {{ONBOARDING_FEE}} certificate fee refundable?",
       "answer": [
-        "No. The onboarding/certification fee secures your seat, sets you up on the platform and covers your certificate, so it is non-refundable once paid. The only exception is excess payment: if you pay more than the amount due, we refund the excess. Tuition is fully covered by the scholarship, so there is no tuition to refund. <a href=\"/refund-policy\">Read the full no-refund policy</a>."
+        "No. The {{ONBOARDING_FEE}} certificate fee is non-refundable once paid, including if you withdraw, miss the start or do not complete the bootcamp (in which case no certificate is issued). The only exception is excess payment: if you pay more than the amount due, such as being charged twice, we refund the excess. <a href=\"/refund-policy\">Read the full refund policy</a>."
       ]
     },
     {
-      "question": "What does the application process look like?",
+      "question": "What is the {{ONBOARDING_FEE}} for?",
       "answer": [
-        "You submit your application online, our team reviews it, and a real person decides on your application — never an automated system alone. You'll be notified by email as your status updates."
+        "It secures your spot in Cohort 2 and covers your certificate, which is issued when you successfully complete the bootcamp. You pay it now; the certificate comes at the end."
+      ]
+    },
+    {
+      "question": "When do I get my certificate?",
+      "answer": [
+        "After you successfully complete the Cohort 2 Tech Bootcamp. Paying the fee does not guarantee a certificate by itself; completing the programme does."
+      ]
+    },
+    {
+      "question": "How do I access the LMS?",
+      "answer": [
+        "Once your payment is confirmed you complete your onboarding in the student portal. After that you get access to your personalised LMS dashboard. Already onboarded? Use LMS in the menu at the top of any page to sign in."
+      ]
+    },
+    {
+      "question": "I paid but have not heard back. What should I do?",
+      "answer": [
+        "Confirmation can take a few minutes. Check your email for the receipt, then open your status page. If it still shows payment pending after an hour, email hello@protechrise.com with your payment reference. Please do not pay twice."
+      ]
+    },
+    {
+      "question": "How does the application work?",
+      "answer": [
+        "You fill in one short form, choose your track, accept the terms and pay the {{ONBOARDING_FEE}} certificate fee. Your Cohort 2 spot is confirmed as soon as payment clears, and we email your receipt and next steps. If you start the form but do not pay, use the same email on the application page and we take you straight back to payment."
       ]
     },
     {
@@ -52,7 +76,7 @@ export const FAQ: FaqContent = {
     {
       "question": "When do classes start?",
       "answer": [
-        "Applications are open now. The full cohort begins October 2026, so apply today to secure your spot."
+        "Applications for Cohort 2 are open now. Apply and pay to secure your spot."
       ]
     },
     {

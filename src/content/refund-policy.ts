@@ -1,4 +1,5 @@
-// Generated from a legacy policy page by a one-off extractor; text is carried over verbatim.
+// Generated from the legacy refund-policy.html by scripts/sync-policy-content.ts; text is carried over verbatim.
+// {{ONBOARDING_FEE}}, {{TUITION_FEE}} and {{SCHOLARSHIP_PERCENT}} are resolved at request time from the API (see lib/fee.ts), never baked in.
 import type { PolicyBlock } from "./types";
 
 export const REFUND_BLOCKS: readonly PolicyBlock[] = [
@@ -8,23 +9,23 @@ export const REFUND_BLOCKS: readonly PolicyBlock[] = [
   },
   {
     "type": "h1",
-    "html": "The onboarding/certification fee is non-refundable"
+    "html": "The {{ONBOARDING_FEE}} certificate fee is non-refundable"
   },
   {
     "type": "updated",
-    "html": "Version 2026-10-v2 &middot; Last updated October 27, 2026"
+    "html": "Version 2026-11 &middot; Last updated November 7, 2026"
   },
   {
     "type": "p",
-    "html": "ProTech Rise Academy tuition is 100% covered by our scholarship, so there is no tuition to refund. Awarded applicants pay a one-time onboarding/certification fee. This page explains, in plain terms, what that fee is for and the one case where we refund money."
+    "html": "The ProTech Rise Cohort 2 Tech Bootcamp has a tuition fee of {{TUITION_FEE}}. With our {{SCHOLARSHIP_PERCENT}}% scholarship you pay {{ONBOARDING_FEE}} instead, as a one-time certificate fee. This page explains, in plain terms, what that fee is for and the one case where we refund money."
   },
   {
     "type": "h2",
-    "html": "What the onboarding/certification fee covers"
+    "html": "What the {{ONBOARDING_FEE}} covers"
   },
   {
     "type": "p",
-    "html": "The fee secures your seat and pays for setting you up and certifying you: access to the learning platform, your track and pod allocation, your place in the community, and your certificate on completion. Once you pay, we reserve that seat for you and turn away other applicants."
+    "html": "The fee secures your spot in Cohort 2 and covers your certificate, which is issued when you successfully complete the bootcamp. It also pays for setting you up: access to the learning platform, your track and pod allocation, and your place in the community. You pay now; the certificate is issued at the end. Once you pay, we reserve that spot for you and turn away other applicants."
   },
   {
     "type": "h2",
@@ -32,14 +33,14 @@ export const REFUND_BLOCKS: readonly PolicyBlock[] = [
   },
   {
     "type": "p",
-    "html": "The onboarding/certification fee is non-refundable once paid. This applies if you:"
+    "html": "The {{ONBOARDING_FEE}} certificate fee is non-refundable once paid. This applies if you:"
   },
   {
     "type": "ul",
     "items": [
       "withdraw or change your mind after paying;",
       "are unable to attend, or miss the start of the cohort;",
-      "stop attending or do not complete the programme."
+      "stop attending or do not complete the programme, in which case no certificate is issued and the fee is not returned."
     ]
   },
   {
@@ -48,7 +49,7 @@ export const REFUND_BLOCKS: readonly PolicyBlock[] = [
   },
   {
     "type": "p",
-    "html": "If you pay more than the amount due (for example, you are charged twice for the same seat), we refund the excess. We do not refund the amount that was due."
+    "html": "If you pay more than the amount due (for example, you are charged twice for the same spot), we refund the excess. We do not refund the amount that was due."
   },
   {
     "type": "h2",
@@ -56,7 +57,7 @@ export const REFUND_BLOCKS: readonly PolicyBlock[] = [
   },
   {
     "type": "p",
-    "html": "You are asked to accept our policies before you submit your application. We record when you accepted them and which version you accepted."
+    "html": "You are asked to accept this policy before you pay. We record when you accepted it and which version you accepted."
   },
   {
     "type": "h2",
