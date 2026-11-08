@@ -17,7 +17,10 @@ All behaviour is **pure, tested logic**; the components are thin wiring on top.
 | `combobox.tsx` | accessible searchable select (ARIA combobox pattern) for country and calling code |
 | `field-controls.tsx`, `steps/*` | field components and the three steps |
 | `application-form.tsx` | the form shell: progress, focus management, submit |
-| `submit.ts` | thin call to the typed API client (the rest of submission is #35) |
+| `submit.ts` | thin calls to the typed API client: submit (with busy retry and the response hook) and check-email |
+| `email-check.ts` | turns a check-email result into duplicate / undeliverable / ok / unknown and the legacy messages |
+| `submit-errors.ts` | maps API errors to applicant wording (already submitted, rate limited, busy, closed) |
+| `thank-you-url.ts` | builds `/thank-you?name&track&eid&meid` from the form and the event-id response headers |
 
 ## Behaviour worth knowing
 
@@ -59,3 +62,15 @@ page needs a visible credit line, add it in the footer or under the form.
 - That real-browser pass found two bugs unit tests could not: React reused one `<button>` for "Next" and "Submit", so
   the Next click submitted the form (fixed with distinct `key`s), and a stale error banner (fixed in the reducer).
   There is no DOM test environment yet; browser end-to-end tests come with the Playwright harness (#10).
+
+## Submission (#35)
+
+- **Email check on blur.** A well-formed address is checked with `/api/applications/check-email`. A duplicate or
+  undeliverable address flags the field and blocks Next and Submit; a check still in flight asks the applicant to
+  wait. A failed check never blocks (the server checks again on submit). Editing the address resets the check.
+- **Submit.** Guarded by a ref against double clicks. On success the form stays locked and navigates to the thank-you
+  URL with the TikTok/Meta event ids from the response headers (`X-TikTok-Event-Id`, `X-Meta-Event-Id`).
+- **Errors.** Wording follows the legacy form; a conflict shows a mailto link. A closed cohort is not described as
+  "busy". Answers are kept on every error.
+- Verified in a real browser against the dev API: the already-registered address flags on blur. The redirect lands
+  on `/thank-you`, which 404s until #38.

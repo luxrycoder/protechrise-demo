@@ -2,13 +2,16 @@
 
 import { useEffect, useReducer, useRef, useState, type FormEvent } from "react";
 import { STEP_NAMES, STEPS, TOTAL_STEPS, type CheckboxFieldId, type FieldId, type TextFieldId } from "@/features/application/fields";
-import { firstInvalidStep, formReducer, initialState } from "@/features/application/form-state";
+import { emailCheckOutcome } from "@/features/application/email-check";
+import { firstBlockedStep, formReducer, initialState } from "@/features/application/form-state";
 import { StepAbout } from "@/features/application/steps/step-about";
 import { StepBackground } from "@/features/application/steps/step-background";
 import { StepScholarship } from "@/features/application/steps/step-scholarship";
 import type { StepProps } from "@/features/application/steps/step-types";
-import { submitApplication, type SubmitHandler } from "@/features/application/submit";
-import { buildApplicationInput } from "@/features/application/validation";
+import { describeSubmitError } from "@/features/application/submit-errors";
+import { checkEmailAddress, submitApplication, type EmailChecker, type SubmitHandler } from "@/features/application/submit";
+import { thankYouUrl } from "@/features/application/thank-you-url";
+import { buildApplicationInput, validateField } from "@/features/application/validation";
 import type { Track } from "@/lib/track-filters";
 import styles from "./application.module.css";
 
@@ -18,9 +21,16 @@ type Props = {
   readonly fee: string | null;
   /** Overridable for tests; defaults to the typed API client. */
   readonly submit?: SubmitHandler;
+  readonly checkEmail?: EmailChecker;
+  /** Where to go after a successful submission. Defaults to a full page navigation. */
+  readonly navigate?: (url: string) => void;
 };
 
-type Status = { readonly kind: "idle" | "submitting" | "waiting" | "done" } | { readonly kind: "error"; readonly message: string };
+type Status =
+  | { readonly kind: "idle" | "submitting" | "waiting" | "done" }
+  | { readonly kind: "error"; readonly message: string; readonly contactEmail?: string };
+
+const goTo = (url: string) => window.location.assign(url);
 
 function browserTimezone(): string | undefined {
   try {
@@ -36,11 +46,13 @@ const BUTTON_TEXT = { idle: "Submit Application", submitting: "Submitting...", w
  * The three-step scholarship application. All state lives in a pure reducer (form-state.ts); this component
  * wires it to the page: step navigation, focus management for keyboard and screen-reader users, and submission.
  */
-export function ApplicationForm({ tracks, fee, submit = submitApplication }: Props) {
+export function ApplicationForm({ tracks, fee, submit = submitApplication, checkEmail = checkEmailAddress, navigate = goTo }: Props) {
   const [state, dispatch] = useReducer(formReducer, undefined, () => initialState());
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const headings = useRef<Record<number, HTMLHeadingElement | null>>({});
   const mounted = useRef(false);
+  // Set synchronously on submit so a fast double click cannot start two submissions before state updates.
+  const inFlight = useRef(false);
 
   // Move focus to the new step's heading, but not on first render.
   useEffect(() => {
@@ -61,10 +73,24 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication }: Pro
     errors: state.errors,
     onChange: (field: TextFieldId, value: string) => dispatch({ type: "change", field, value }),
     onToggle: (field: CheckboxFieldId, checked: boolean) => dispatch({ type: "toggle", field, checked }),
-    onBlur: (field: FieldId) => dispatch({ type: "blur", field }),
+    onBlur: handleBlur,
   };
 
   const busy = status.kind === "submitting" || status.kind === "waiting";
+
+  /**
+   * Validate the field, and for the email also ask the API whether it can receive mail and is not already
+   * registered, so a duplicate shows up on step 1 and not at the very end. Best effort: the server checks again.
+   */
+  function handleBlur(field: FieldId) {
+    dispatch({ type: "blur", field });
+    if (field !== "email") return;
+    const email = state.values.email.trim();
+    if (!email || validateField("email", state.values) !== "") return;
+    if (state.emailCheck.email === email && state.emailCheck.status !== "idle") return;
+    dispatch({ type: "emailCheckStarted", email });
+    void checkEmail(email).then((result) => dispatch({ type: "emailCheckResolved", email, outcome: emailCheckOutcome(result) }));
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -73,16 +99,29 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication }: Pro
       dispatch({ type: "next" });
       return;
     }
-    if (busy || tracks.length === 0) return;
-    if (firstInvalidStep(state.values) !== null) {
+    if (inFlight.current || busy || tracks.length === 0) return;
+    if (firstBlockedStep(state) !== null) {
       dispatch({ type: "submitAttempt" });
       return;
     }
+    inFlight.current = true;
     setStatus({ kind: "submitting" });
-    const result = await submit(buildApplicationInput(state.values, { timezone: browserTimezone() }), {
+    let eventIds = { tiktok: null as string | null, meta: null as string | null };
+    const input = buildApplicationInput(state.values, { timezone: browserTimezone() });
+    const result = await submit(input, {
       onWait: () => setStatus({ kind: "waiting" }),
+      onResponse: (response) => {
+        eventIds = { tiktok: response.headers.get("X-TikTok-Event-Id"), meta: response.headers.get("X-Meta-Event-Id") };
+      },
     });
-    setStatus(result.ok ? { kind: "done" } : { kind: "error", message: result.error.message });
+    if (!result.ok) {
+      inFlight.current = false;
+      setStatus({ kind: "error", ...describeSubmitError(result.error) });
+      return;
+    }
+    // Stay "done" (and locked) while the browser navigates, so the form cannot be submitted twice.
+    setStatus({ kind: "done" });
+    navigate(thankYouUrl({ name: input.firstName, track: input.preferredTrack, tiktokEventId: eventIds.tiktok, metaEventId: eventIds.meta }));
   }
 
   if (status.kind === "done") {
@@ -94,7 +133,7 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication }: Pro
     );
   }
 
-  const errorText = state.summary || (status.kind === "error" ? status.message : "");
+  const submitError = status.kind === "error" ? status : null;
 
   return (
     <form className={styles.shell} onSubmit={handleSubmit} noValidate aria-label="Scholarship application">
@@ -130,9 +169,19 @@ export function ApplicationForm({ tracks, fee, submit = submitApplication }: Pro
         <input id="website" type="text" tabIndex={-1} autoComplete="off" value={state.values.website} onChange={(event) => dispatch({ type: "change", field: "website", value: event.target.value })} />
       </div>
 
-      {errorText ? (
+      {state.summary ? (
         <div className={styles.summary} role="alert">
-          {errorText}
+          {state.summary}
+        </div>
+      ) : submitError ? (
+        <div className={styles.summary} role="alert">
+          {submitError.message}
+          {submitError.contactEmail ? (
+            <>
+              {" "}
+              <a href={`mailto:${submitError.contactEmail}`}>{submitError.contactEmail}</a>.
+            </>
+          ) : null}
         </div>
       ) : null}
 

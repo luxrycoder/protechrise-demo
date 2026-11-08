@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { emptyValues, type FormValues } from "@/features/application/fields";
-import { firstInvalidStep, formReducer, initialState, type FormState } from "@/features/application/form-state";
+import { firstBlockedStep, firstInvalidStep, formReducer, initialState, type FormState } from "@/features/application/form-state";
 
 const complete: FormValues = {
   ...emptyValues(),
@@ -135,6 +135,137 @@ describe("the error summary goes away once what it refers to is fixed", () => {
     const attempt = formReducer(at({ step: 3, maxStep: 3, values: { ...complete, careerGoal: "short" } }), { type: "submitAttempt" });
     expect(attempt.summaryField).toBe("careerGoal");
     expect(formReducer(attempt, { type: "back" })).toMatchObject({ summary: "", summaryField: null });
+  });
+});
+
+describe("email check: duplicates and deliverability", () => {
+  const EMAIL = complete.email;
+  const checking = () => formReducer(at(), { type: "emailCheckStarted", email: EMAIL });
+  const resolved = (outcome: "ok" | "duplicate" | "undeliverable" | "unknown", state = checking()) =>
+    formReducer(state, { type: "emailCheckResolved", email: EMAIL, outcome });
+  const DUPLICATE = "You've already submitted an application for this cohort with this email.";
+  const UNDELIVERABLE = "We could not verify that email domain. Please check for typos.";
+  const CHECKING = "Still checking your email — please wait a moment and try again.";
+
+  test("starts idle, and a started check is pending for that address", () => {
+    expect(initialState().emailCheck).toEqual({ email: "", status: "idle", error: "" });
+    expect(checking().emailCheck).toEqual({ email: EMAIL, status: "pending", error: "" });
+  });
+
+  test("editing the email forgets any earlier check", () => {
+    const next = formReducer(resolved("duplicate"), { type: "change", field: "email", value: "other@example.com" });
+    expect(next.emailCheck).toEqual({ email: "", status: "idle", error: "" });
+    expect(next.errors.email).toBeUndefined();
+  });
+
+  test.each([
+    ["duplicate", DUPLICATE],
+    ["undeliverable", UNDELIVERABLE],
+  ] as const)("a %s address is flagged and shown on the email field", (outcome, message) => {
+    const next = resolved(outcome);
+    expect(next.emailCheck).toEqual({ email: EMAIL, status: "flagged", error: message });
+    expect(next.errors.email).toBe(message);
+  });
+
+  test("a clean address, or a check that failed, is simply ok and shows nothing", () => {
+    for (const outcome of ["ok", "unknown"] as const) {
+      const next = resolved(outcome);
+      expect(next.emailCheck.status).toBe("ok");
+      expect(next.errors.email).toBeUndefined();
+    }
+  });
+
+  test("a late answer for an address the applicant has since changed is ignored", () => {
+    const state = formReducer(checking(), { type: "change", field: "email", value: "other@example.com" });
+    const next = formReducer(state, { type: "emailCheckResolved", email: EMAIL, outcome: "duplicate" });
+    expect(next).toEqual(state);
+  });
+
+  test("a late answer from a superseded check is ignored", () => {
+    const superseded = { ...checking(), emailCheck: { email: "newer@example.com", status: "pending" as const, error: "" } };
+    const next = formReducer(superseded, { type: "emailCheckResolved", email: EMAIL, outcome: "duplicate" });
+    expect(next.emailCheck.status).toBe("pending");
+    expect(next.errors.email).toBeUndefined();
+  });
+
+  test("blurring the email does not wipe a flagged error, even though its format is fine", () => {
+    const next = formReducer(resolved("duplicate"), { type: "blur", field: "email" });
+    expect(next.errors.email).toBe(DUPLICATE);
+  });
+
+  test("blurring an email that was never flagged still checks only its format", () => {
+    expect(formReducer(at({ values: { ...complete, email: "nope" } }), { type: "blur", field: "email" }).errors.email).toBe("Enter a valid email address.");
+    expect(formReducer(resolved("ok"), { type: "blur", field: "email" }).errors.email).toBeUndefined();
+  });
+
+  describe("gating Next", () => {
+    test("a flagged address blocks Next, shows its message, and focuses the email field", () => {
+      const next = formReducer(resolved("duplicate"), { type: "next" });
+      expect(next.step).toBe(1);
+      expect(next.summary).toBe(DUPLICATE);
+      expect(next.summaryField).toBe("email");
+      expect(next.focusField).toBe("email");
+      expect(next.errors.email).toBe(DUPLICATE);
+    });
+
+    test("a check still in flight pauses Next with the legacy message and no field error", () => {
+      const next = formReducer(checking(), { type: "next" });
+      expect(next.step).toBe(1);
+      expect(next.summary).toBe(CHECKING);
+      expect(next.errors.email).toBeUndefined();
+      expect(next.focusField).toBe("email");
+    });
+
+    test("that waiting message disappears when the check resolves ok", () => {
+      const waiting = formReducer(checking(), { type: "next" });
+      expect(resolved("ok", waiting).summary).toBe("");
+    });
+
+    test("it turns into the duplicate message when the check resolves as a duplicate", () => {
+      const waiting = formReducer(checking(), { type: "next" });
+      expect(resolved("duplicate", waiting).errors.email).toBe(DUPLICATE);
+    });
+
+    test("a clean or unchecked address lets Next through", () => {
+      expect(formReducer(resolved("ok"), { type: "next" }).step).toBe(2);
+      expect(formReducer(at(), { type: "next" }).step).toBe(2);
+    });
+
+    test("an old result for a different address does not block", () => {
+      const stale = at({ emailCheck: { email: "old@example.com", status: "flagged", error: "x" } });
+      expect(formReducer(stale, { type: "next" }).step).toBe(2);
+    });
+
+    test("ordinary field errors on the step come first, so the gate never hides them", () => {
+      const state = { ...resolved("duplicate"), values: { ...complete, firstName: "" } };
+      const next = formReducer(state, { type: "next" });
+      expect(next.summary).toBe("Enter your first name.");
+      expect(next.focusField).toBe("firstName");
+    });
+  });
+
+  describe("gating Submit", () => {
+    const onLastStep = (state: FormState): FormState => ({ ...state, step: 3, maxStep: 3 });
+
+    test("firstBlockedStep sees a flagged address even though the fields themselves are valid", () => {
+      expect(firstInvalidStep(complete)).toBeNull();
+      expect(firstBlockedStep(resolved("duplicate"))).toBe(1);
+      expect(firstBlockedStep(resolved("ok"))).toBeNull();
+      expect(firstBlockedStep(at())).toBeNull();
+    });
+
+    test("a failed submit attempt jumps back to step 1 and flags the email", () => {
+      const next = formReducer(onLastStep(resolved("undeliverable")), { type: "submitAttempt" });
+      expect(next.step).toBe(1);
+      expect(next.errors.email).toBe(UNDELIVERABLE);
+      expect(next.focusField).toBe("email");
+    });
+
+    test("a still-pending check also holds the submission", () => {
+      const next = formReducer(onLastStep(checking()), { type: "submitAttempt" });
+      expect(next.step).toBe(1);
+      expect(next.summary).toBe(CHECKING);
+    });
   });
 });
 

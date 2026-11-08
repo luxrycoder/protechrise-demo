@@ -29,6 +29,41 @@ describe("apiRequest: requests", () => {
   });
 });
 
+describe("apiRequest: onResponse hook", () => {
+  test("hands the successful response to the caller so it can read headers, without changing the result", async () => {
+    const response = () =>
+      new Response(JSON.stringify({ ok: true, value: 7 }), {
+        status: 201,
+        headers: { "content-type": "application/json", "X-Meta-Event-Id": "meta-123", "X-TikTok-Event-Id": "tt-456" },
+      });
+    const { fetchImpl } = recordingFetch([response]);
+    const seen: Array<string | null> = [];
+    const res = await apiRequest({ fetchImpl, sleep: noSleep }, {
+      method: "POST",
+      path: "/x",
+      body: {},
+      schema: Schema,
+      onResponse: (r) => seen.push(r.headers.get("X-Meta-Event-Id"), r.headers.get("X-TikTok-Event-Id")),
+    });
+    expect(res).toEqual({ ok: true, data: { ok: true, value: 7 } });
+    expect(seen).toEqual(["meta-123", "tt-456"]);
+  });
+
+  test("is not called for failures", async () => {
+    const { fetchImpl } = recordingFetch([jsonResponse(409, { ok: false, error: "dup" })]);
+    let called = false;
+    await apiRequest({ fetchImpl, sleep: noSleep }, { path: "/x", schema: Schema, onResponse: () => void (called = true) });
+    expect(called).toBe(false);
+  });
+
+  test("is not called when the body does not match the schema", async () => {
+    const { fetchImpl } = recordingFetch([jsonResponse(200, { ok: true, value: "nope" })]);
+    let called = false;
+    await apiRequest({ fetchImpl, sleep: noSleep }, { path: "/x", schema: Schema, onResponse: () => void (called = true) });
+    expect(called).toBe(false);
+  });
+});
+
 describe("apiRequest: error mapping (it never throws)", () => {
   const cases: Array<[number, unknown, string, boolean]> = [
     [400, { ok: false, error: "Enter a valid first name." }, "validation", false],
