@@ -74,3 +74,15 @@ page needs a visible credit line, add it in the footer or under the form.
   "busy". Answers are kept on every error.
 - Verified in a real browser against the dev API: the already-registered address flags on blur. The redirect lands
   on `/thank-you`, which 404s until #38.
+
+## Consent and policy versions (#36)
+
+- The form sends only `consent: true` and `refundPolicyAccepted: true`; **the API stamps the acceptance time and the
+  refund policy version itself** (`REFUND_POLICY_VERSION` in waitlist-api `lib/validators.js`). Nothing about the
+  stored audit trail changes. Submitting without both boxes is blocked by the form, and again by the schema.
+- The version shown next to the checkbox is read from the refund policy page's own version line
+  (`src/lib/policy-version.ts`, `src/content/policy-versions.ts`), so it cannot drift from the page text.
+- `tests/policy-version.test.ts` compares that version with `tests/fixtures/policy-contract.json`, the version the API
+  records. **Update the page, the fixture and the API together.** The privacy policy has only a date, no version.
+- Known gap: waitlist-api `main` moved to `2026-11` on 2026-11-08 (#197, Cohort 2). The fixture stays at `2026-10-v2`
+  until the dev API is redeployed from that code and the page content is re-synced.

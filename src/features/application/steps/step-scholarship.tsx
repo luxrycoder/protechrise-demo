@@ -1,5 +1,6 @@
 "use client";
 
+import { REFUND_POLICY_UPDATED, REFUND_POLICY_VERSION } from "@/content/policy-versions";
 import Link from "next/link";
 import { SelectField, TextField, fieldAria } from "@/features/application/field-controls";
 import type { StepProps } from "@/features/application/steps/step-types";
@@ -69,6 +70,9 @@ export function StepScholarship({ values, errors, onChange, onToggle, onBlur, fe
             </Link>
             .
           </label>
+          <p className={styles.policyVersion}>
+            Refund policy version {REFUND_POLICY_VERSION}, last updated {REFUND_POLICY_UPDATED}.
+          </p>
           {errors.refundPolicy ? (
             <p id="refundPolicy-error" className={styles.error}>
               {errors.refundPolicy}

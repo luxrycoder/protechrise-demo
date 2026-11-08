@@ -373,3 +373,9 @@
   text-align: center;
   padding: 24px 0;
 }
+
+.policyVersion {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
