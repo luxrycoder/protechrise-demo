@@ -7,6 +7,8 @@ it does not touch.
 The app talks to a waitlist-api over same-origin `/api/*` rewrites. For this environment that must be the
 **dev** waitlist-api (own database, Paystack test keys, email allowlist), never staging or prod.
 
+> **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md) for how work is tracked (GitHub Issues, labels, milestones), the branch/PR flow and the definition of done.
+
 ## Run
 
 ```bash
