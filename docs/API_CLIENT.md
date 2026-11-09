@@ -69,7 +69,7 @@ right now" returns, and waiting five minutes for that is pointless, so only a 50
 | `status` | `requestLink`, `me`, `logout`, `requestTrackChange`, `switchApplication`, `lms`, `lmsHandoff` |
 | `claim` | `startInfo`, `accept`, `confirmed` |
 | `referrer` | `apply`, `requestLink`, `me`, `logout` |
-| `portal` | `state`, `home`, `completeItem` (typed from the legacy handlers; fixtures hand-derived until a test account exists; helpers in `src/lib/portal.ts`) |
+| `portal` | `state`, `home`, `completeItem` (typed from the legacy handlers; fixtures hand-derived until a test account exists; helpers in `src/lib/portal.ts`; see `docs/PORTAL.md`) |
 
 Not here: `GET /api/tracks` and `GET /api/public-fee` (read server-side with caching in `src/lib/tracks.ts` and
 `src/lib/fee.ts`), the legacy server routes outside `/api` (`docs/LEGACY_URLS.md`), and the admin API (milestone M3).

@@ -152,7 +152,7 @@ export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded, on
           {view.support.url ? <a href={view.support.url} rel="noopener noreferrer">Contact support</a> : null}
         </p>
         <p className={styles.note}>
-          <Link href="/faq">Read the FAQ</Link>
+          <Link href="/faq" className={styles.standalone}>Read the FAQ</Link>
         </p>
       </section>
 
