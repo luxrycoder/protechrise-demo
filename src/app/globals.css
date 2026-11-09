@@ -21,6 +21,9 @@
 
   --container: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
+
+  /* Height of the track page's sticky Apply bar; other fixed elements use it to sit above the bar. */
+  --sticky-apply-height: 72px;
 }
 
 *,
