@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import styles from "./home.module.css";
 
-const img = (n: number) => `/images/hero/s${n}.png`;
+const img = (n: number) => `/images/hero/s${n}.webp`;
 
 type Pill = { readonly src: string; readonly tall: boolean; readonly tone: string; readonly pos?: string };
 
@@ -71,8 +72,7 @@ export function HeroPills() {
             >
               {col.pills.map((p, j) => (
                 <div key={j} className={`${styles.pillCard} ${styles[p.tone]}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.src} alt="" style={p.pos ? { objectPosition: p.pos } : undefined} />
+                  <Image src={p.src} alt="" fill sizes="(max-width: 860px) 28vw, 180px" style={p.pos ? { objectPosition: p.pos } : undefined} />
                 </div>
               ))}
             </div>
