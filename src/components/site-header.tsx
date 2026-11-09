@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NAV_LINKS } from "@/lib/site";
+import { MobileNav } from "./mobile-nav";
 import styles from "./site-header.module.css";
 
 export function SiteHeader() {
@@ -16,9 +17,12 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Link href="/apply" className="btn btn-primary">
-          Apply now
-        </Link>
+        <div className={styles.actions}>
+          <Link href="/apply" className="btn btn-primary">
+            Apply now
+          </Link>
+          <MobileNav links={NAV_LINKS} />
+        </div>
       </div>
     </header>
   );
