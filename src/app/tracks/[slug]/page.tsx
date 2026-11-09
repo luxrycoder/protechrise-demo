@@ -6,6 +6,8 @@ import { CtaBand } from "@/components/home/cta-band";
 import { ProcessSteps } from "@/components/home/process-steps";
 import { SectionHeader } from "@/components/home/section-header";
 import { StickyApplyBar } from "@/components/track/sticky-apply-bar";
+import { CurriculumList } from "@/components/track/curriculum-list";
+import { curriculumFor } from "@/content/curricula";
 import { HOME } from "@/content/home";
 import { loadPublicFee } from "@/lib/fee";
 import { JsonLd } from "@/components/json-ld";
@@ -57,6 +59,7 @@ export default async function TrackPage({ params }: Params) {
   const { siteUrl } = loadSiteConfig();
   const related = relatedTracks(data.tracks, slug, RELATED_LIMIT);
   const stats = trackStats(track);
+  const curriculum = curriculumFor(track.slug);
   const facts: { label: string; value: string }[] = [
     { label: "Format", value: "3 months, live evenings" },
     { label: "Delivery", value: "100% online" },
@@ -109,6 +112,17 @@ export default async function TrackPage({ params }: Params) {
           <p className={styles.note}>{HOME.tracks.note}</p>
         </div>
       </section>
+
+      {curriculum ? (
+        <section className="sec" aria-labelledby="curriculum-title">
+          <div className="container">
+            <h2 id="curriculum-title" className="sec-title">
+              What You&apos;ll Learn
+            </h2>
+            <CurriculumList modules={curriculum.modules} />
+          </div>
+        </section>
+      ) : null}
 
       <section className="sec" aria-labelledby="process-title" style={{ background: "var(--color-bg-wash)" }}>
         <div className="container">
