@@ -5,6 +5,8 @@ import type { FinderQuestion } from "./types";
 
 export const INTEREST_QUESTION_ID = "interest";
 export const EVENINGS_QUESTION_ID = "evenings";
+/** Interest answer for people who cannot pick yet: no narrowing, the whole list is shown. */
+export const UNSURE_VALUE = "unsure";
 
 export const QUESTIONS: readonly FinderQuestion[] = [
   {
@@ -28,6 +30,7 @@ export const QUESTIONS: readonly FinderQuestion[] = [
       { value: "security", label: "Security" },
       { value: "marketing", label: "Marketing" },
       { value: "admin", label: "Organising work and admin" },
+      { value: UNSURE_VALUE, label: "I'm not sure yet" },
     ],
   },
   {

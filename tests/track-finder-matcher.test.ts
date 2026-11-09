@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { INTEREST_TRACKS, matchTracks, resultsNote } from "@/features/track-finder/matcher";
+import { INTEREST_TRACKS, answersQuery, matchTracks, parseAnswers, resultsNote } from "@/features/track-finder/matcher";
 import { QUESTIONS } from "@/features/track-finder/questions";
 import type { Track } from "@/lib/track-filters";
 
@@ -80,7 +80,10 @@ describe("matchTracks fallbacks", () => {
 
   test("every interest option in the quiz has mapped tracks, so none is a dead end", () => {
     const interestQuestion = QUESTIONS.find((q) => q.id === "interest");
-    for (const option of interestQuestion?.options ?? []) expect(INTEREST_TRACKS[option.value]?.length).toBeGreaterThan(0);
+    for (const option of interestQuestion?.options ?? []) {
+      if (option.value === "unsure") continue; // deliberately shows every track
+      expect(INTEREST_TRACKS[option.value]?.length).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -112,5 +115,27 @@ describe("resultsNote", () => {
 describe("quiz questions", () => {
   test("ask no question about daytime study, which the site does not offer", () => {
     expect(QUESTIONS.map((q) => q.id)).toEqual(["experience", "interest", "evenings"]);
+  });
+});
+
+describe("answers in the URL", () => {
+  const full = { experience: "none", interest: "ai", evenings: "no" };
+
+  test("a full, valid set round-trips", () => {
+    const answers = parseAnswers(full);
+    expect(answers).toHaveLength(3);
+    expect(Object.fromEntries(new URLSearchParams(answersQuery(answers)))).toEqual(full);
+  });
+
+  test("a missing, unknown or repeated value gives no answers, never a partial result", () => {
+    expect(parseAnswers({})).toEqual([]);
+    expect(parseAnswers({ ...full, interest: "astrology" })).toEqual([]);
+    expect(parseAnswers({ ...full, evenings: undefined })).toEqual([]);
+    expect(parseAnswers({ ...full, interest: ["ai", "code"] })).toEqual([]);
+  });
+
+  test("'not sure yet' is a valid answer and shows every track", () => {
+    expect(parseAnswers({ ...full, interest: "unsure" })).toHaveLength(3);
+    expect(matchTracks(interest("unsure"), TRACKS)).toEqual({ tracks: TRACKS, narrowed: false });
   });
 });
