@@ -63,7 +63,18 @@ summary.summary:focus-visible {
   color: var(--color-primary);
 }
 
+/* Title and week range share a row when there is room; on a narrow screen the range wraps under the title. */
+.heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
 .title {
+  flex: 1 1 14rem;
   min-width: 0;
 }
 

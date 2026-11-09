@@ -16,8 +16,10 @@ export function CurriculumList({ modules }: { readonly modules: readonly Curricu
                 <span className={styles.number} aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className={styles.title}>{module.title}</span>
-                {module.duration ? <span className={styles.duration}>{module.duration}</span> : null}
+                <span className={styles.heading}>
+                  <span className={styles.title}>{module.title}</span>
+                  {module.duration ? <span className={styles.duration}>{module.duration}</span> : null}
+                </span>
               </summary>
               {module.summary ? <p className={styles.body}>{module.summary}</p> : null}
               {module.topics?.length ? (
@@ -33,8 +35,10 @@ export function CurriculumList({ modules }: { readonly modules: readonly Curricu
               <span className={styles.number} aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <span className={styles.title}>{module.title}</span>
-              {module.duration ? <span className={styles.duration}>{module.duration}</span> : null}
+              <span className={styles.heading}>
+                <span className={styles.title}>{module.title}</span>
+                {module.duration ? <span className={styles.duration}>{module.duration}</span> : null}
+              </span>
             </div>
           )}
         </li>
