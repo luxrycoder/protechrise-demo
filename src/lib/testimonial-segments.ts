@@ -3,10 +3,16 @@ import type { Testimonial } from "@/content/types";
 
 export type Platform = NonNullable<Testimonial["source"]>["platform"];
 
-export const PLATFORM_LABELS: Record<Platform, string> = { x: "X", linkedin: "LinkedIn", tiktok: "TikTok" };
+export const PLATFORM_LABELS: Record<Platform, string> = {
+  x: "X",
+  linkedin: "LinkedIn",
+  tiktok: "TikTok",
+  instagram: "Instagram",
+  facebook: "Facebook",
+};
 
 /** Display order of the social segments. */
-const PLATFORM_ORDER: readonly Platform[] = ["linkedin", "x", "tiktok"];
+const PLATFORM_ORDER: readonly Platform[] = ["linkedin", "x", "instagram", "facebook", "tiktok"];
 
 export const ALL_SEGMENT = "all";
 export const STORIES_SEGMENT = "stories";

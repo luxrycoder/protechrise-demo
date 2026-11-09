@@ -7,6 +7,7 @@ import { HOME_FAQ } from "@/content/home-faq";
 import { PERSONAS } from "@/content/personas";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { findUnsafeInlineHtml } from "@/lib/inline-html";
+import type { Platform } from "@/lib/testimonial-segments";
 
 function allInlineHtml(): string[] {
   const out: string[] = [FAQ.intro, FAQ.footer.text];
@@ -67,6 +68,19 @@ describe("home page content", () => {
   test("every testimonial with a source links to a real https URL", () => {
     for (const t of TESTIMONIALS) {
       if (t.source) expect(t.source.url).toMatch(/^https:\/\//);
+    }
+  });
+
+  test("every testimonial source is on its own platform's domain", () => {
+    const hosts: Record<Platform, RegExp> = {
+      x: /^(x|twitter)\.com$/,
+      linkedin: /^([a-z]+\.)?linkedin\.com$/,
+      tiktok: /^([a-z]+\.)?tiktok\.com$/,
+      instagram: /^([a-z]+\.)?instagram\.com$/,
+      facebook: /^([a-z]+\.)?facebook\.com$/,
+    };
+    for (const t of TESTIMONIALS) {
+      if (t.source) expect(new URL(t.source.url).hostname).toMatch(hosts[t.source.platform]);
     }
   });
 
