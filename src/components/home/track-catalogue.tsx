@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
-import { categoriesOf, filterTracks, trackAccent, type Track } from "@/lib/track-filters";
+import { categoriesOf, filterTracks, trackAccent, trackStats, type Track } from "@/lib/track-filters";
 import styles from "./track-catalogue.module.css";
 
 /**
@@ -55,6 +55,9 @@ export function TrackCatalogue({ tracks }: { readonly tracks: readonly Track[] }
             <ul className={styles.meta} aria-label="Format">
               <li>3 months</li>
               <li>Live evenings</li>
+              {trackStats(track).map((stat) => (
+                <li key={stat}>{stat}</li>
+              ))}
             </ul>
             <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className={styles.apply}>
               Apply for this track <span aria-hidden="true">→</span>

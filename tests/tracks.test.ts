@@ -7,6 +7,7 @@ import {
   loadTracks,
   parseTracksResponse,
   trackAccent,
+  trackStats,
   type Track,
 } from "@/lib/tracks";
 
@@ -52,6 +53,41 @@ describe("parseTracksResponse", () => {
     expect(parseTracksResponse({ ok: false })).toBeNull();
     expect(parseTracksResponse({ ok: true, cohort: "c", tracks: "nope" })).toBeNull();
     expect(parseTracksResponse({ ok: true, cohort: "c", tracks: [{ name: "x" }] })).toBeNull();
+  });
+});
+
+describe("track stats from the API (difficulty and enrolleeCount)", () => {
+  const one = (extra: Record<string, unknown>) =>
+    parseTracksResponse({ ok: true, cohort: "c", tracks: [{ name: "A", slug: "a", sortOrder: 1, ...extra }] })?.tracks[0];
+
+  test("are read when the API sends them", () => {
+    expect(one({ difficulty: "beginner", enrolleeCount: 1240 })).toMatchObject({ difficulty: "beginner", enrolleeCount: 1240 });
+  });
+
+  test("are null when an API that does not send them yet omits them, so nothing is shown", () => {
+    expect(one({})).toMatchObject({ difficulty: null, enrolleeCount: null });
+    expect(one({ difficulty: null, enrolleeCount: null })).toMatchObject({ difficulty: null, enrolleeCount: null });
+  });
+
+  test("each odd value falls back to null on its own, without dropping the track or the other value", () => {
+    expect(one({ difficulty: "expert", enrolleeCount: 12 })).toMatchObject({ difficulty: null, enrolleeCount: 12 });
+    expect(one({ difficulty: "advanced", enrolleeCount: -3 })).toMatchObject({ difficulty: "advanced", enrolleeCount: null });
+    expect(one({ difficulty: "advanced", enrolleeCount: "many" })).toMatchObject({ difficulty: "advanced", enrolleeCount: null });
+    expect(one({ enrolleeCount: 1.5 })).toMatchObject({ enrolleeCount: null });
+  });
+});
+
+describe("trackStats", () => {
+  test("shows the level and the enrolment, each only when present", () => {
+    expect(trackStats({ difficulty: "intermediate", enrolleeCount: 1240 })).toEqual(["Intermediate", "1,240 enrolled"]);
+    expect(trackStats({ difficulty: "beginner", enrolleeCount: null })).toEqual(["Beginner"]);
+    expect(trackStats({ difficulty: null, enrolleeCount: 7 })).toEqual(["7 enrolled"]);
+  });
+
+  test("shows nothing, no placeholder, when the API sent neither, or no one has enrolled yet", () => {
+    expect(trackStats({})).toEqual([]);
+    expect(trackStats({ difficulty: null, enrolleeCount: null })).toEqual([]);
+    expect(trackStats({ difficulty: null, enrolleeCount: 0 })).toEqual([]);
   });
 });
 

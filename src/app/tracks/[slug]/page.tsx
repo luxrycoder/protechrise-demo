@@ -11,7 +11,7 @@ import { loadPublicFee } from "@/lib/fee";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/json-ld";
 import { absoluteUrl, loadSiteConfig } from "@/lib/site-config";
-import { findTrack, loadTracks, relatedTracks, trackAccent } from "@/lib/tracks";
+import { findTrack, loadTracks, relatedTracks, trackAccent, trackStats } from "@/lib/tracks";
 import styles from "./track-page.module.css";
 
 // Tracks, the fee and whether applications are open are live server data, so this renders per request.
@@ -56,6 +56,7 @@ export default async function TrackPage({ params }: Params) {
 
   const { siteUrl } = loadSiteConfig();
   const related = relatedTracks(data.tracks, slug, RELATED_LIMIT);
+  const stats = trackStats(track);
   const facts: { label: string; value: string }[] = [
     { label: "Format", value: "3 months, live evenings" },
     { label: "Delivery", value: "100% online" },
@@ -77,6 +78,13 @@ export default async function TrackPage({ params }: Params) {
             {track.name}
           </h1>
           {track.blurb ? <p className={styles.lede}>{track.blurb}</p> : null}
+          {stats.length > 0 ? (
+            <ul className={styles.stats} aria-label="Track level and enrolment">
+              {stats.map((stat) => (
+                <li key={stat}>{stat}</li>
+              ))}
+            </ul>
+          ) : null}
           <div className={styles.actions}>
             <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
               Apply for this track →

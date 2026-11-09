@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { apiOriginFromEnv, fetchApiJson, type FetchLike } from "@/lib/api-fetch";
-import type { Track } from "@/lib/track-filters";
+import { DIFFICULTIES, type Track } from "@/lib/track-filters";
 
 // Browser-safe helpers live in track-filters.ts; re-exported here so server code has one import.
 export {
@@ -10,6 +10,7 @@ export {
   initialsOf,
   relatedTracks,
   trackAccent,
+  trackStats,
   type Track,
 } from "@/lib/track-filters";
 
@@ -26,6 +27,10 @@ const TrackSchema = z.object({
     .nullish()
     .transform((v) => (v && HEX_COLOR.test(v) ? v.toUpperCase() : null)),
   sortOrder: z.number(),
+  // Both are newer API fields. Each is checked on its own and falls back to null, so an API that does not send
+  // them yet, or one odd value, never drops the track or hides the others.
+  difficulty: z.enum(DIFFICULTIES).nullish().transform((v) => v ?? null).catch(null),
+  enrolleeCount: z.number().int().nonnegative().nullish().transform((v) => v ?? null).catch(null),
 });
 
 const TracksResponseSchema = z.object({
