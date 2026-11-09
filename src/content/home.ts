@@ -6,7 +6,7 @@
 // site; the legacy page also hard-codes them. Whether applications are open comes live from the API.
 
 export const HOME = {
-  campaign: { spots: "2500", cohortLabel: "October 2026" },
+  campaign: { spots: "2500", cohortLabel: "January 2027" },
   hero: {
     badge: "Scholarship Applications Open",
     headline: ["Build Skills That", "Shape Your"],
