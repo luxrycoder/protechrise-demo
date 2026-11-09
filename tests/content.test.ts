@@ -103,6 +103,12 @@ describe("findUnsafeInlineHtml", () => {
     for (const html of allInlineHtml()) expect(findUnsafeInlineHtml(html)).toEqual([]);
   });
 
+  test("no inline-html link leaves the site, because these anchors cannot open in a new tab", () => {
+    const external = allInlineHtml().flatMap((html) => [...html.matchAll(/href="(https?:\/\/[^"]*)"/g)].map((m) => m[1]));
+    // If an outside link is ever needed here, make the renderer add target="_blank" rel="noopener noreferrer" first.
+    expect(external).toEqual([]);
+  });
+
   test("flags scripts, event handlers and javascript: links", () => {
     expect(findUnsafeInlineHtml("<script>x</script>")).toContain("script");
     expect(findUnsafeInlineHtml('<a href="/x" onclick="y()">z</a>')).toContain("onclick");
