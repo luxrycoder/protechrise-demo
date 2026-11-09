@@ -5,6 +5,8 @@ export const NAV_LINKS: readonly NavLink[] = [
   { label: "Tracks", href: "/#tracks" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "FAQ", href: "/faq" },
+  // Signed-in learners reach the LMS from the status page: the LMS address only ever comes from the hand-off request.
+  { label: "Student LMS", href: "/status" },
 ];
 
 export const FOOTER_LINKS: readonly NavLink[] = [
