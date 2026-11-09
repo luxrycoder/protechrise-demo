@@ -163,6 +163,12 @@ describe("entryMessage", () => {
     expect(entryMessage({ expired: undefined, next: "/community" })?.text).toBe("Sign in to check your application status. Community login is separate.");
   });
 
+  test("asks to sign in to the portal when that is where the learner was going; an expired link still wins", () => {
+    expect(entryMessage({ expired: undefined, next: "/portal" })).toEqual({ text: "Sign in to open your portal.", isError: false });
+    expect(entryMessage({ expired: "1", next: "/portal" })?.isError).toBe(true);
+    expect(entryMessage({ expired: undefined, next: "/portal/x" })?.text).toContain("application status");
+  });
+
   test("says nothing otherwise", () => {
     expect(entryMessage({ expired: undefined, next: undefined })).toBeNull();
   });

@@ -99,6 +99,7 @@ export type EntryMessage = { readonly text: string; readonly isError: boolean };
 /** What to say above the sign-in form when the visitor arrives from an expired link or from the community. */
 export function entryMessage(params: { readonly expired: string | undefined; readonly next: string | undefined }): EntryMessage | null {
   if (params.expired) return { text: "That link has expired. Request a new one below.", isError: true };
+  if (params.next === "/portal") return { text: "Sign in to open your portal.", isError: false };
   if (params.next) return { text: "Sign in to check your application status. Community login is separate.", isError: false };
   return null;
 }

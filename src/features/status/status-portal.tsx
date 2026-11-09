@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { describeStatus, entryMessage, isSafeLocalPath, type EntryMessage, type StatusViewModel } from "@/features/status/status-view";
+import { PortalLink } from "@/features/portal/portal-link-view";
 import { CohortSwitcher, LmsDoor, TrackChange } from "@/features/status/status-action-panels";
 import { createApi } from "@/lib/api";
 import type { StatusMe } from "@/lib/api/schemas/status";
@@ -148,6 +149,8 @@ function Status({ view, me, onSignOut, onChanged, onSignedOut }: StatusProps) {
 
         {view.pod ? <p className={styles.lead} role="status">{view.pod.text}</p> : null}
         {view.pod?.openLink ? <a className={styles.primary} href="/community/pod">Open my pod</a> : null}
+
+        {me?.paymentConfirmed ? <PortalLink /> : null}
 
         {me ? <CohortSwitcher me={me} onChanged={onChanged} /> : null}
         {me?.paymentConfirmed ? <LmsDoor timezone={me.timezone} onSignedOut={onSignedOut} /> : null}
