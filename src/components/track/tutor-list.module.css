@@ -48,3 +48,12 @@
   margin: 10px 0 0;
   color: var(--color-ink-soft);
 }
+
+/* On a phone the avatar sits above the text, so the bio keeps the full card width. */
+@media (max-width: 480px) {
+  .tutor {
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+  }
+}
