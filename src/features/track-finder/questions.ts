@@ -1,10 +1,10 @@
 import type { FinderQuestion } from "./types";
 
-// Draft questions (content to review, not final). Only "interest" narrows the list; the other two shape the note
-// shown with the results, using facts the site already states (every track starts from the fundamentals and runs
-// 3 months, live in the evenings).
+// Quiz questions. Only "interest" narrows the list: every track is beginner-friendly and runs in the evenings, so
+// "experience" and "evenings" only shape the note shown with the results, using facts the site already states.
 
 export const INTEREST_QUESTION_ID = "interest";
+export const EVENINGS_QUESTION_ID = "evenings";
 
 export const QUESTIONS: readonly FinderQuestion[] = [
   {
@@ -23,17 +23,19 @@ export const QUESTIONS: readonly FinderQuestion[] = [
       { value: "products", label: "Building and managing products" },
       { value: "code", label: "Writing code" },
       { value: "data", label: "Data and numbers" },
+      { value: "ai", label: "AI and automation" },
       { value: "design", label: "Design" },
       { value: "security", label: "Security" },
       { value: "marketing", label: "Marketing" },
+      { value: "admin", label: "Organising work and admin" },
     ],
   },
   {
-    id: "time",
-    prompt: "When can you study?",
+    id: EVENINGS_QUESTION_ID,
+    prompt: "Can you join live classes in the evenings (6PM/7:30PM WAT)?",
     options: [
-      { value: "evenings", label: "Evenings, around work or school" },
-      { value: "full-time", label: "Full-time, I can give it my days too" },
+      { value: "yes", label: "Yes, evenings work for me" },
+      { value: "no", label: "Not always, evenings are hard for me" },
     ],
   },
 ];
