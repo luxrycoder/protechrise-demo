@@ -44,3 +44,20 @@ export function segmentsOf(testimonials: readonly Testimonial[]): readonly [Segm
 
   return groups.length > 1 ? [all, ...groups] : [all];
 }
+
+export type TickerCard = {
+  readonly item: Testimonial;
+  /** 0 for the real card; 1+ for repeats added only so a short segment still fills the row. */
+  readonly copy: number;
+};
+
+/**
+ * The cards of one ticker set. A segment with only a few stories repeats them until the set holds at
+ * least `minCards`, so it loops without a gap like the longer ones. Repeats are marked (copy > 0) so the
+ * view can hide them from assistive tech; every real story stays first, in order.
+ */
+export function fillRow(items: readonly Testimonial[], minCards: number): readonly TickerCard[] {
+  if (items.length === 0) return [];
+  const rounds = Math.max(1, Math.ceil(minCards / items.length));
+  return Array.from({ length: rounds }, (_, copy) => items.map((item) => ({ item, copy }))).flat();
+}
