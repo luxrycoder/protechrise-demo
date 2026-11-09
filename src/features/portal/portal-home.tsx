@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { buildHomeView, type DetailRow } from "@/features/portal/home-view";
+import { TASK_CHANGED_NOTICE, TASK_FAILED_NOTICE, announcementsView, checklistView, completeOutcome, eventsView, type TaskView } from "@/features/portal/items-view";
 import { LMS_FAILED, LMS_READY_NOTE, lmsCardView, lmsOpenOutcome, type LmsCardView } from "@/features/portal/lms-card";
 import { createApi } from "@/lib/api";
-import type { SupportView } from "@/lib/portal";
+import type { PortalTask } from "@/lib/api/schemas/portal";
+import { completionInput, replaceTask, type SupportView } from "@/lib/portal";
 import type { PortalHome } from "@/lib/api/schemas/portal";
 import styles from "@/features/portal/portal.module.css";
 
@@ -39,11 +41,16 @@ type Props = {
   readonly onSignOut: () => Promise<void>;
   /** The session ended (401) while the learner was on the page: show the sign-in prompt. */
   readonly onSessionEnded: () => void;
+  /** Load the home again (the learner is no longer eligible, or an item is gone). */
+  readonly onReload: () => void;
 };
 
-export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded }: Props) {
+export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded, onReload }: Props) {
   const view = buildHomeView(home);
-  const lms = lmsCardView(home.lms, home.schedule?.cohortTimezone);
+  const zone = home.schedule?.cohortTimezone;
+  const lms = lmsCardView(home.lms, zone);
+  const announcements = announcementsView(home.items?.announcements ?? [], zone);
+  const events = eventsView(home.items?.events ?? [], zone);
   const now = useNow();
   const [signingOut, setSigningOut] = useState(false);
   const mounted = useRef(true);
@@ -79,6 +86,10 @@ export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded }: 
 
       {lms ? <LmsCard lms={lms} support={view.support} onSessionEnded={onSessionEnded} /> : null}
 
+      {home.items && checklistView(home.items.tasks) ? (
+        <Checklist initial={home.items.tasks} onSessionEnded={onSessionEnded} onReload={onReload} />
+      ) : null}
+
       {view.community ? (
         <section className={`${styles.card} ${styles.noPrint}`} aria-labelledby="portal-community">
           <h2 id="portal-community" className={styles.h2}>Your community</h2>
@@ -88,6 +99,37 @@ export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded }: 
           ) : (
             <p className={styles.note} role="status">{view.community.message}</p>
           )}
+        </section>
+      ) : null}
+
+      {announcements ? (
+        <section className={`${styles.card} ${styles.noPrint}`} aria-labelledby="portal-announcements">
+          <h2 id="portal-announcements" className={styles.h2}>Announcements</h2>
+          <ul className={styles.items}>
+            {announcements.map((a) => (
+              <li key={a.id} className={styles.item}>
+                <h3 className={styles.h3}>{a.title}</h3>
+                {a.day ? <p className={styles.when}>{a.day}</p> : null}
+                {a.body ? <p className={styles.itemBody}>{a.body}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {events ? (
+        <section className={`${styles.card} ${styles.noPrint}`} aria-labelledby="portal-events">
+          <h2 id="portal-events" className={styles.h2}>Upcoming sessions</h2>
+          <ul className={styles.items}>
+            {events.map((e) => (
+              <li key={e.id} className={styles.item}>
+                <h3 className={styles.h3}>{e.title}</h3>
+                <p className={styles.when}>{e.when}</p>
+                {e.body ? <p className={styles.itemBody}>{e.body}</p> : null}
+                {e.link ? <a className={styles.secondary} href={e.link} target="_blank" rel="noopener noreferrer">Join</a> : null}
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 
@@ -197,5 +239,76 @@ function LmsCard({ lms, support, onSessionEnded }: LmsCardProps) {
         </p>
       ) : null}
     </section>
+  );
+}
+
+type ChecklistProps = {
+  readonly initial: readonly PortalTask[];
+  readonly onSessionEnded: () => void;
+  readonly onReload: () => void;
+};
+
+/** The checklist. Confirm tasks are marked done; consent tasks send back the hash of the exact wording shown. */
+function Checklist({ initial, onSessionEnded, onReload }: ChecklistProps) {
+  const [tasks, setTasks] = useState<readonly PortalTask[]>(initial);
+  const [pending, setPending] = useState<ReadonlySet<number>>(new Set());
+  const [notice, setNotice] = useState<string | null>(null);
+  const inFlight = useRef(new Set<number>());
+
+  const view = checklistView(tasks);
+  if (!view) return null;
+
+  const press = async (task: PortalTask) => {
+    const input = completionInput(task);
+    if (!input || inFlight.current.has(task.id)) return;
+    inFlight.current.add(task.id);
+    setPending(new Set(inFlight.current));
+    setNotice(null);
+    const outcome = completeOutcome(await api.portal.completeItem(input), task.id);
+    inFlight.current.delete(task.id);
+    setPending(new Set(inFlight.current));
+    switch (outcome.kind) {
+      case "updated":
+        return setTasks((list) => replaceTask(list, outcome.task));
+      case "changed":
+        setTasks((list) => replaceTask(list, outcome.task));
+        return setNotice(TASK_CHANGED_NOTICE);
+      case "reload":
+        return onReload();
+      case "signedOut":
+        return onSessionEnded();
+      case "failed":
+        return setNotice(TASK_FAILED_NOTICE);
+    }
+  };
+
+  return (
+    <section className={`${styles.card} ${styles.noPrint}`} aria-labelledby="portal-checklist">
+      <h2 id="portal-checklist" className={styles.h2}>Your checklist</h2>
+      {view.summary ? <p className={styles.note}>{view.summary}</p> : null}
+      <p className={`${styles.note} ${styles.notice}`} role="status" aria-live="polite" hidden={!notice}>{notice}</p>
+      <ol className={styles.items}>
+        {view.tasks.map((t) => (
+          <TaskItem key={t.id} view={t} busy={pending.has(t.id)} onPress={() => { const task = tasks.find((x) => x.id === t.id); if (task) void press(task); }} />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function TaskItem({ view, busy, onPress }: { readonly view: TaskView; readonly busy: boolean; readonly onPress: () => void }) {
+  return (
+    <li className={styles.item}>
+      <h3 className={styles.h3}>
+        {view.title}
+        {view.required ? <span className={styles.tag}>Required</span> : null}
+      </h3>
+      {view.body ? <p className={styles.itemBody}>{view.body}</p> : null}
+      {view.link ? <a className={styles.secondary} href={view.link} target="_blank" rel="noopener noreferrer">Open</a> : null}
+      {view.doneLabel ? <p className={styles.done}>{view.doneLabel}</p> : null}
+      {view.button && view.canComplete ? (
+        <button type="button" className={styles.primary} disabled={busy} aria-busy={busy} onClick={onPress}>{busy ? "Saving…" : view.button}</button>
+      ) : null}
+    </li>
   );
 }

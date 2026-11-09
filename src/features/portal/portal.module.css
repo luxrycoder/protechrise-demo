@@ -42,3 +42,15 @@
   .page { background: none; padding: 0; min-height: 0; }
   .card { border: 0; padding: 0; }
 }
+
+/* ---- checklist, announcements, sessions ---- */
+.items { list-style: none; margin: 0; padding: 0; }
+.item + .item { border-top: 1px solid var(--color-border); padding-top: 14px; margin-top: 14px; }
+.h3 { font-size: 1rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+.when { font-size: 14px; font-weight: 600; color: var(--color-primary-deep); margin: 0 0 4px; }
+.itemBody { white-space: pre-line; color: var(--color-muted); font-size: 15px; line-height: 1.65; margin: 4px 0 10px; overflow-wrap: anywhere; }
+.tag { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--color-primary-deep); border: 1px solid var(--color-primary-deep); border-radius: var(--radius-pill); padding: 1px 8px; vertical-align: middle; }
+.done { color: var(--color-primary-deep); font-weight: 700; margin: 4px 0 0; }
+.notice { color: #92400e; font-weight: 600; }
+.notice[hidden] { display: none; }
+.item .secondary { margin: 0 8px 8px 0; }

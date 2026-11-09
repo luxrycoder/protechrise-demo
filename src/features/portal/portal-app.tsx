@@ -18,6 +18,8 @@ const api = createApi();
 export function PortalApp() {
   const [screen, setScreen] = useState<PortalScreen>({ kind: "loading" });
   const [gaveUp, setGaveUp] = useState(false);
+  // Bumped each time a home arrives, so the home (and its checklist) starts fresh from the new answer.
+  const [homeVersion, setHomeVersion] = useState(0);
   const polls = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const alive = useRef(true);
@@ -38,6 +40,7 @@ export function PortalApp() {
     loading.current = false;
     if (!alive.current) return;
     setScreen(next);
+    if (next.kind === "home") setHomeVersion((n) => n + 1);
     if (next.kind !== "gate" || next.gate !== "confirming") {
       polls.current = 0;
       setGaveUp(false);
@@ -94,6 +97,11 @@ export function PortalApp() {
     endSession();
   };
 
+  const reload = () => {
+    polls.current = 0;
+    void load();
+  };
+
   const checkAgain = () => {
     polls.current = 0;
     setGaveUp(false);
@@ -143,7 +151,7 @@ export function PortalApp() {
       );
     }
     case "home":
-      return <PortalHomeView home={screen.home} headingRef={heading} onSignOut={signOut} onSessionEnded={endSession} />;
+      return <PortalHomeView key={homeVersion} home={screen.home} headingRef={heading} onSignOut={signOut} onSessionEnded={endSession} onReload={reload} />;
   }
 }
 
