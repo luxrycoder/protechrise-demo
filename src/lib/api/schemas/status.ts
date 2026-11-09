@@ -84,5 +84,13 @@ export const StatusRequestLinkInputSchema = z.object({
   next: z.string().max(500).optional(),
 });
 
-/** LMS hand-off and status. Loosely typed until the status actions are built (issue #40). */
-export const StatusLmsSchema = z.looseObject({ ok: z.boolean(), state: z.string().optional() });
+/** LMS hand-off and status. `state` is a plain string so a state the API adds later cannot break the page. */
+export const StatusLmsSchema = z.looseObject({
+  ok: z.boolean(),
+  state: z.string().optional(),
+  availableAt: z.string().nullish(),
+  /** Only in the answer to a hand-off request; an https address on the learning platform, never kept or logged. */
+  handoffUrl: z.string().optional(),
+  lmsStage: z.string().optional(),
+});
+export type StatusLms = z.output<typeof StatusLmsSchema>;

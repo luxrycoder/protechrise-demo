@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { describeStatus, entryMessage, isSafeLocalPath, type EntryMessage, type StatusViewModel } from "@/features/status/status-view";
+import { CohortSwitcher, LmsDoor, TrackChange } from "@/features/status/status-action-panels";
 import { createApi } from "@/lib/api";
+import type { StatusMe } from "@/lib/api/schemas/status";
 import styles from "@/features/status/status.module.css";
 
 const api = createApi();
 
 type Props = { readonly expired?: string; readonly next?: string };
 type Screen = { readonly kind: "loading" } | { readonly kind: "signIn" } | StatusViewModel;
+type Eligible = Extract<StatusMe, { eligible: true }>;
 
 /**
  * The applicant's status page. Sign-in is a passwordless email link verified by the API (`/status/verify`), which sets
@@ -17,6 +20,9 @@ type Screen = { readonly kind: "loading" } | { readonly kind: "signIn" } | Statu
  */
 export function StatusPortal({ expired, next }: Props) {
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
+  const [me, setMe] = useState<StatusMe | null>(null);
+  // Bumped after an action changes something on the server, so the page shows the new state.
+  const [reloads, setReloads] = useState(0);
   const safeNext = isSafeLocalPath(next) ? next : undefined;
 
   useEffect(() => {
@@ -29,17 +35,20 @@ export function StatusPortal({ expired, next }: Props) {
         window.location.replace(safeNext);
         return;
       }
+      setMe(result.data);
       setScreen(describeStatus(result.data));
     };
     void load();
     return () => {
       cancelled = true;
     };
-  }, [safeNext]);
+  }, [safeNext, reloads]);
 
+  const signedOut = useCallback(() => setScreen({ kind: "signIn" }), []);
+  const refresh = useCallback(() => setReloads((n) => n + 1), []);
   const signOut = async () => {
     await api.status.logout();
-    setScreen({ kind: "signIn" });
+    signedOut();
   };
 
   switch (screen.kind) {
@@ -59,11 +68,12 @@ export function StatusPortal({ expired, next }: Props) {
           <div className={styles.card}>
             <div className={styles.name}>{screen.name}</div>
             <p className={styles.lead}>Your application is in the review queue. Check back for your application status on {screen.availableText}.</p>
+            {me ? <CohortSwitcher me={me} onChanged={refresh} /> : null}
           </div>
         </>
       );
     case "status":
-      return <Status view={screen} onSignOut={signOut} />;
+      return <Status view={screen} me={me?.eligible ? me : null} onSignOut={signOut} onChanged={refresh} onSignedOut={signedOut} />;
   }
 }
 
@@ -101,7 +111,15 @@ function RequestLink({ intro, next }: { readonly intro: EntryMessage | null; rea
   );
 }
 
-function Status({ view, onSignOut }: { readonly view: Extract<StatusViewModel, { kind: "status" }>; readonly onSignOut: () => void }) {
+type StatusProps = {
+  readonly view: Extract<StatusViewModel, { kind: "status" }>;
+  readonly me: Eligible | null;
+  readonly onSignOut: () => void;
+  readonly onChanged: () => void;
+  readonly onSignedOut: () => void;
+};
+
+function Status({ view, me, onSignOut, onChanged, onSignedOut }: StatusProps) {
   return (
     <>
       <h1 className={styles.title}>Your application</h1>
@@ -130,6 +148,10 @@ function Status({ view, onSignOut }: { readonly view: Extract<StatusViewModel, {
 
         {view.pod ? <p className={styles.lead} role="status">{view.pod.text}</p> : null}
         {view.pod?.openLink ? <a className={styles.primary} href="/community/pod">Open my pod</a> : null}
+
+        {me ? <CohortSwitcher me={me} onChanged={onChanged} /> : null}
+        {me?.paymentConfirmed ? <LmsDoor timezone={me.timezone} onSignedOut={onSignedOut} /> : null}
+        {me ? <TrackChange me={me} onChanged={onChanged} onSignedOut={onSignedOut} /> : null}
 
         <ul className={styles.timeline}>
           {view.timeline.map((entry) => (

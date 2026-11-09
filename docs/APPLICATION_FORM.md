@@ -137,3 +137,13 @@ Links the API sends are only followed when they match the known shapes (`/claim?
 - A 400, 404, 409 or 410 answer to start-info shows "This link is not valid any more"; a network fault, rate limit (429) or server error shows a retry message instead, because shared networks hit 429 and the link is still good.
 - The API sends course names as plain strings; the schema also accepts `{name}` objects and reduces them to names.
 - Not yet verified end to end on dev: it needs a carried applicant's token and a test payment.
+
+## Status page actions (#40)
+
+On the signed-in status page (`src/features/status/status-actions.ts`, panels in `status-action-panels.tsx`):
+
+- **Course change** (`POST /api/status/track-change`): shown as a form only while the API says `trackChangeEligible`, with the courses from `availableTracks` and a confirm step ("once approved you cannot change again"). Afterwards the page shows the request: pending, approved (with the new Student ID for a paid learner) or declined with the admin's note. A closed window shows the API's own reason text (409). A paid learner is warned first that the Student ID is replaced.
+- **Cohort switch** (`POST /api/status/switch`): a selector appears only when the email has more than one application. The API refuses a target on another email, and the page reloads whichever application is actually signed in.
+- **Learning platform door** (`GET /api/status/lms`, `POST /api/status/lms-handoff`): shown to paid learners only, hidden when the API reports `disabled`. "Open LMS" requests the hand-off address and follows it only if it is https, on the `/academy/handoff` path and carries no credentials; the address is never stored or shown. Preparing and unavailable offer "Check LMS access again". Who may hand off is decided by the server (scope list, readiness), never by the page.
+- A 401 on any action sends the applicant back to the sign-in form.
+- Verified in a browser against a mock API; not yet against a real signed-in dev session, which needs a paid applicant and the dev email setup (#16).
