@@ -16,7 +16,7 @@
   padding: 12px max(var(--gutter), env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   border-top: 1px solid var(--color-border);
   background: var(--color-bg);
-  box-shadow: 0 -8px 24px -12px rgba(17, 24, 39, 0.18);
+  box-shadow: 0 -10px 30px -12px rgba(17, 24, 39, 0.28);
   animation: sticky-apply-in 0.2s ease-out;
 }
 
@@ -30,7 +30,8 @@
 
 .button {
   flex: none;
-  padding: 10px 20px;
+  padding: 12px 26px;
+  font-size: 1rem;
 }
 
 @keyframes sticky-apply-in {

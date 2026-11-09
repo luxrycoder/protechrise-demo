@@ -7,6 +7,8 @@ import { ProcessSteps } from "@/components/home/process-steps";
 import { SectionHeader } from "@/components/home/section-header";
 import { StickyApplyBar } from "@/components/track/sticky-apply-bar";
 import { CurriculumList } from "@/components/track/curriculum-list";
+import { FeatureList } from "@/components/track/feature-list";
+import { QuickFacts } from "@/components/track/quick-facts";
 import { curriculumFor } from "@/content/curricula";
 import { HOME } from "@/content/home";
 import { loadPublicFee } from "@/lib/fee";
@@ -21,6 +23,16 @@ export const dynamic = "force-dynamic";
 
 const RELATED_LIMIT = 3;
 const PROVIDER_NAME = "ProTech Rise Academy";
+
+// What every track includes. Each line restates something the site already promises (home.ts process and the facts).
+const FEATURES = [
+  "Live classes in the evenings, 3 months, 100% online",
+  "Tuition funded by the scholarship",
+  "A certificate on completion",
+  "Interview coaching and employer introductions",
+  "A portfolio of real projects",
+  "No experience needed: every track starts from the fundamentals",
+] as const;
 
 type Params = { readonly params: Promise<{ slug: string }> };
 
@@ -61,6 +73,8 @@ export default async function TrackPage({ params }: Params) {
   const stats = trackStats(track);
   const curriculum = curriculumFor(track.slug);
   const facts: { label: string; value: string }[] = [
+    ...(track.category ? [{ label: "Category", value: track.category }] : []),
+    { label: "Level", value: "Beginner" },
     { label: "Format", value: "3 months, live evenings" },
     { label: "Delivery", value: "100% online" },
     { label: "Tuition", value: "100% funded by the scholarship" },
@@ -75,40 +89,36 @@ export default async function TrackPage({ params }: Params) {
         style={{ "--accent": trackAccent(track.color) } as CSSProperties}
         aria-labelledby="track-title"
       >
-        <div className="container">
-          <p className={styles.category}>{track.category ?? "Career track"}</p>
-          <h1 id="track-title" className={styles.title}>
-            {track.name}
-          </h1>
-          {track.blurb ? <p className={styles.lede}>{track.blurb}</p> : null}
-          {stats.length > 0 ? (
-            <ul className={styles.stats} aria-label="Track level and enrolment">
-              {stats.map((stat) => (
-                <li key={stat}>{stat}</li>
-              ))}
-            </ul>
-          ) : null}
-          <div className={styles.actions}>
-            <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
-              Apply for this track →
-            </Link>
-            <Link href="/#tracks" className="btn btn-ghost">
-              All tracks
-            </Link>
+        <div className={`container ${styles.heroGrid}`}>
+          <div className={styles.heroText}>
+            <p className={styles.category}>{track.category ?? "Career track"}</p>
+            <h1 id="track-title" className={styles.title}>
+              {track.name}
+            </h1>
+            {track.blurb ? <p className={styles.lede}>{track.blurb}</p> : null}
+            {stats.length > 0 ? (
+              <ul className={styles.stats} aria-label="Track level and enrolment">
+                {stats.map((stat) => (
+                  <li key={stat}>{stat}</li>
+                ))}
+              </ul>
+            ) : null}
+            <div className={styles.actions}>
+              <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
+                Apply for this track →
+              </Link>
+              <Link href="/#tracks" className="btn btn-ghost">
+                All tracks
+              </Link>
+            </div>
           </div>
+          <div className={styles.art} aria-hidden="true" />
         </div>
       </section>
 
       <section className="sec" aria-label="Track details">
         <div className="container">
-          <dl className={styles.facts} data-count={facts.length}>
-            {facts.map((fact) => (
-              <div key={fact.label} className={styles.fact}>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <QuickFacts facts={facts} />
           <p className={styles.note}>{HOME.tracks.note}</p>
         </div>
       </section>
@@ -123,6 +133,15 @@ export default async function TrackPage({ params }: Params) {
           </div>
         </section>
       ) : null}
+
+      <section className="sec" aria-labelledby="included-title">
+        <div className="container">
+          <h2 id="included-title" className="sec-title">
+            What&apos;s included
+          </h2>
+          <FeatureList features={FEATURES} />
+        </div>
+      </section>
 
       <section className="sec" aria-labelledby="process-title" style={{ background: "var(--color-bg-wash)" }}>
         <div className="container">

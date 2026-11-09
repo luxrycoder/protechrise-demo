@@ -1,6 +1,6 @@
 .hero {
   --accent: var(--color-primary);
-  padding-block: clamp(48px, 8vw, 96px);
+  padding-block: clamp(56px, 10vw, 128px);
   border-top: 6px solid var(--accent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, #fff) 0, #fff 100%);
 }
@@ -25,9 +25,46 @@
   background: var(--accent);
 }
 
+.heroGrid {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+}
+
+.heroText {
+  min-width: 0;
+}
+
+/* Decorative, track-coloured artwork. CSS only (no image request), fixed aspect ratio so nothing shifts as it loads. */
+.art {
+  display: none;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 380px;
+  justify-self: end;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 85%, #fff) 0, var(--accent) 55%, color-mix(in srgb, var(--accent) 70%, #000) 100%);
+  box-shadow:
+    0 0 0 28px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 0 0 64px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+@media (min-width: 900px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 380px);
+    gap: 72px;
+  }
+
+  .art {
+    display: block;
+  }
+}
+
 .title {
   max-width: 18ch;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  line-height: 1.02;
   font-weight: 700;
   letter-spacing: -0.04em;
 }
@@ -62,60 +99,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 32px;
+  margin-top: 36px;
 }
 
-/*
- * There are 3 facts, or 4 once the live fee loads. An auto-fit grid would leave the 4th card alone on a second
- * row at some widths, so the columns are chosen by the count: 4 go 1 -> 2x2 -> 4 across, 3 go 1 -> 3 across.
- */
-.facts {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  margin: 0;
-}
-
-@media (min-width: 520px) {
-  .facts:not([data-count="3"]) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 640px) {
-  .facts[data-count="3"] {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (min-width: 900px) {
-  .facts[data-count="4"] {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.fact {
-  padding: 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-bg);
-}
-
-.fact dt {
-  margin-bottom: 6px;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
-.fact dd {
-  margin: 0;
-  font-weight: 600;
+.actions :global(.btn-primary) {
+  padding: 14px 28px;
+  font-size: 1.05rem;
 }
 
 .note {
-  margin: 24px 0 0;
+  margin: 28px 0 0;
   color: var(--color-muted);
 }
 
