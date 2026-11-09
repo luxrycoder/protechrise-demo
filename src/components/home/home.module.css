@@ -306,32 +306,48 @@
   }
 }
 
+/* Sits at the bottom of the card. The link is a solid green pill with an underlined label and an arrow, so it reads as clickable; unlinked stories get a plain muted label in the same spot. */
 .postSource {
   margin: 0;
-  font-size: 0.78rem;
+  padding-top: 4px;
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--color-muted);
 }
 
-.postSource > * {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-cool);
+.storyLabel {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
 }
 
 a.testimonialSource {
-  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-tint);
+  color: var(--color-primary-pressed);
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.testimonialSourceLabel {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.testimonialSourceArrow {
+  font-size: 1rem;
+  line-height: 1;
 }
 
 a.testimonialSource:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary-deep);
-  box-shadow: 0 0 14px rgba(5, 150, 105, 0.2);
+  background: var(--color-primary-deep);
+  border-color: var(--color-primary-deep);
+  color: #fff;
+  box-shadow: 0 6px 16px -6px rgba(5, 150, 105, 0.5);
 }
 
 .testimonial figure {
@@ -414,19 +430,6 @@ a.testimonialSource:hover {
   background: var(--color-bg-cool);
   font-size: 0.75rem;
   color: var(--color-muted);
-}
-
-.testimonialSource {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-muted);
-}
-
-.testimonialSource:hover {
-  color: var(--color-primary-deep);
 }
 
 /* Who it's for: five cards, centred so a short last row looks intentional rather than orphaned. */

@@ -16,15 +16,6 @@ function Card({ t }: { readonly t: Testimonial }) {
   return (
     <li className={styles.testimonial}>
       <figure>
-        <p className={styles.postSource}>
-          {t.source ? (
-            <a href={t.source.url} target="_blank" rel="noopener noreferrer" className={styles.testimonialSource}>
-              <PlatformIcon platform={t.source.platform} /> View on {platformLabel(t.source.platform)}
-            </a>
-          ) : (
-            <span>Student story</span>
-          )}
-        </p>
         <blockquote className={styles.quote}>
           <p>“{t.quote}”</p>
         </blockquote>
@@ -42,6 +33,20 @@ function Card({ t }: { readonly t: Testimonial }) {
             <li key={tag}>{tag}</li>
           ))}
         </ul>
+        <p className={styles.postSource}>
+          {t.source ? (
+            <a href={t.source.url} target="_blank" rel="noopener noreferrer" className={styles.testimonialSource}>
+              <PlatformIcon platform={t.source.platform} />
+              <span className={styles.testimonialSourceLabel}>View original post on {platformLabel(t.source.platform)}</span>
+              <span aria-hidden="true" className={styles.testimonialSourceArrow}>
+                ↗
+              </span>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            <span className={styles.storyLabel}>Student story</span>
+          )}
+        </p>
       </figure>
     </li>
   );
