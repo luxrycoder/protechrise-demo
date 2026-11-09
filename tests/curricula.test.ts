@@ -1,5 +1,13 @@
 import { describe, expect, test } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CurriculumList } from "@/components/track/curriculum-list";
 import { CURRICULA, curriculumFor, type Curriculum } from "@/content/curricula";
+
+// The track slugs the API returns. A typo here would silently hide a track's section.
+const TRACK_SLUGS = [
+  "frontend", "backend", "cloud", "mobile", "data", "ai-prompt", "ai-auto",
+  "product", "project", "virtual", "marketing", "cyber", "design",
+];
 
 const sample: readonly Curriculum[] = [
   { trackSlug: "a", modules: [{ title: "One", summary: "First." }, { title: "Two" }] },
@@ -28,7 +36,30 @@ describe("CURRICULA content", () => {
       for (const m of c.modules) {
         expect(m.title.trim()).not.toBe("");
         if (m.summary !== undefined) expect(m.summary.trim()).not.toBe("");
+        if (m.duration !== undefined) expect(m.duration.trim()).not.toBe("");
       }
     }
+  });
+});
+
+describe("CURRICULA slugs", () => {
+  test("every entry is keyed by a real track slug", () => {
+    for (const c of CURRICULA) expect(TRACK_SLUGS).toContain(c.trackSlug);
+  });
+});
+
+describe("CurriculumList", () => {
+  test("shows a module's duration with and without a summary", () => {
+    const html = renderToStaticMarkup(
+      CurriculumList({ modules: [{ title: "One", summary: "First.", duration: "Weeks 1-2" }, { title: "Two", duration: "Week 3" }] }),
+    );
+    expect(html).toContain("Weeks 1-2");
+    expect(html).toContain("Week 3");
+  });
+
+  test("omits the duration when a module has none", () => {
+    const html = renderToStaticMarkup(CurriculumList({ modules: [{ title: "Only" }] }));
+    expect(html).toContain("Only");
+    expect(html).not.toContain("Week");
   });
 });

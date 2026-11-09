@@ -17,6 +17,7 @@ export function CurriculumList({ modules }: { readonly modules: readonly Curricu
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className={styles.title}>{module.title}</span>
+                {module.duration ? <span className={styles.duration}>{module.duration}</span> : null}
               </summary>
               <p className={styles.body}>{module.summary}</p>
             </details>
@@ -26,6 +27,7 @@ export function CurriculumList({ modules }: { readonly modules: readonly Curricu
                 {String(index + 1).padStart(2, "0")}
               </span>
               <span className={styles.title}>{module.title}</span>
+              {module.duration ? <span className={styles.duration}>{module.duration}</span> : null}
             </div>
           )}
         </li>
