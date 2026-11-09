@@ -2,8 +2,25 @@
 
 /* Hero */
 .hero {
-  padding-block: clamp(56px, 10vw, 120px) clamp(40px, 6vw, 72px);
+  --pad-t: clamp(48px, 6vw, 80px);
+  margin-top: calc(-1 * var(--header-h));
+  --pad-b: clamp(32px, 5vw, 56px);
+  overflow: hidden;
+  padding-block: 0;
   background: linear-gradient(180deg, var(--color-bg-wash) 0, var(--color-bg) 100%);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(24px, 4vw, 48px);
+  align-items: stretch;
+}
+
+.heroCopy {
+  max-width: 100%;
+  align-self: center;
+  padding-block: calc(var(--pad-t) + var(--header-h)) var(--pad-b);
 }
 
 .badge {
@@ -76,39 +93,114 @@
   background: var(--color-primary);
 }
 
-/* Stats */
-.stats {
-  background: var(--color-ink);
-  color: #fff;
+.pillVisual {
+  position: relative;
+  max-width: 460px;
+  margin-left: auto;
+  width: 100%;
 }
 
-.statsList {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1px;
-  margin-block: 0;
-}
-
-.stat {
+.pillWrap {
+  position: relative;
+  overflow: hidden;
   display: flex;
-  flex-direction: column-reverse;
-  gap: 4px;
-  padding: 28px 12px;
-  text-align: center;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-height: calc(min(620px, 70vh) + var(--pad-t) + var(--pad-b) + var(--header-h));
 }
 
-.statValue {
-  margin: 0;
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: clamp(1.7rem, 3.5vw, 2.6rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--color-accent-mint);
+.pillGrid {
+  display: flex;
+  gap: clamp(10px, 1.6vw, 18px);
+  align-items: flex-start;
+  width: 100%;
 }
 
-.statLabel {
-  font-size: 0.85rem;
-  color: #d1d5db;
+.pillCol {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vw, 18px);
+  flex: 1;
+}
+
+.pillColMid {
+  margin-top: -35%;
+}
+
+.pillCard {
+  position: relative;
+  aspect-ratio: 3 / 7;
+  overflow: hidden;
+  border: 1px solid rgba(5, 150, 105, 0.2);
+  border-radius: 100px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+}
+
+.pillCard img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transform: scale(1.45);
+  transform-origin: top center;
+}
+
+.toneMint { background: var(--color-bg-wash); }
+.toneGreen { background: var(--color-primary); }
+.toneDark { background: var(--color-primary-pressed); }
+.toneSand { background: #ffedd5; }
+.toneBlue { background: #dbeafe; }
+.tonePurple { background: #ede9fe; }
+.toneOrange { background: #f97316; }
+
+@media (max-width: 767px) {
+  .hero {
+    min-height: 100dvh;
+    isolation: isolate;
+  }
+
+  .hero > :global(.container) {
+    display: flex;
+    align-items: center;
+    min-height: 100dvh;
+  }
+
+  .heroGrid {
+    width: 100%;
+  }
+
+  /* The pill grid becomes a faint backdrop: out of flow, so it never pushes the hero text down. */
+  .pillVisual {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    max-width: none;
+    margin: 0;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  .pillWrap {
+    min-height: 0;
+    height: 100%;
+  }
+}
+
+@media (max-width: 860px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .pillVisual {
+    order: -1;
+    margin-inline: auto;
+  }
+
+  .heroTitle {
+    max-width: none;
+  }
 }
 
 /* Section headers */

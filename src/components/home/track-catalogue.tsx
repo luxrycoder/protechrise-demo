@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type CSSProperties } from "react";
 import { categoriesOf, filterTracks, trackAccent, trackStats, type Track } from "@/lib/track-filters";
 import styles from "./track-catalogue.module.css";
@@ -10,8 +11,15 @@ import styles from "./track-catalogue.module.css";
  * without JavaScript; the filter chips only narrow the list once the page has hydrated.
  */
 export function TrackCatalogue({ tracks }: { readonly tracks: readonly Track[] }) {
-  const [active, setActive] = useState<string | null>(null);
   const categories = useMemo(() => categoriesOf(tracks), [tracks]);
+  const wanted = useSearchParams().get("category");
+  const [active, setActive] = useState<string | null>(wanted && categories.includes(wanted) ? wanted : null);
+  const [seenParam, setSeenParam] = useState(wanted);
+  if (wanted !== seenParam) {
+    // The nav dropdown links here with ?category=...; no param (or "All tracks") clears the filter.
+    setSeenParam(wanted);
+    setActive(wanted && categories.includes(wanted) ? wanted : null);
+  }
   const visible = filterTracks(tracks, active);
   const position = useMemo(() => new Map(tracks.map((t, i) => [t.slug, i + 1])), [tracks]);
 

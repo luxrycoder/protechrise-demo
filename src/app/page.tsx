@@ -1,14 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { FaqList } from "@/components/faq-list";
 import { CtaBand } from "@/components/home/cta-band";
 import { GlobalReach } from "@/components/home/global-reach";
 import { Hero } from "@/components/home/hero";
-import { ProcessSteps } from "@/components/home/process-steps";
 import { SectionHeader } from "@/components/home/section-header";
-import { StatsStrip } from "@/components/home/stats-strip";
 import { Testimonials } from "@/components/home/testimonials";
 import { TrackCatalogue } from "@/components/home/track-catalogue";
 import { WhoItsFor } from "@/components/home/who-its-for";
+import { JourneyScene } from "@/components/home/journey-scene";
 import { HOME } from "@/content/home";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { HOME_FAQ } from "@/content/home-faq";
@@ -40,13 +40,16 @@ export default async function HomePage() {
       <JsonLd data={organizationJsonLd(siteUrl, siteName)} />
       <JsonLd data={websiteJsonLd(siteUrl, siteName)} />
       <Hero isOpen={isOpen} trackCount={trackCount} />
-      <StatsStrip trackCount={trackCount} fee={terms.fee} />
+
+      <JourneyScene />
 
       <section id="tracks" className="sec" aria-labelledby="tracks-title">
         <div className="container">
           <SectionHeader id="tracks-title" {...HOME.tracks} />
           {tracks.length > 0 ? (
-            <TrackCatalogue tracks={tracks} />
+            <Suspense fallback={null}>
+              <TrackCatalogue tracks={tracks} />
+            </Suspense>
           ) : (
             <p className={styles.unavailable}>{HOME.tracks.unavailable}</p>
           )}
@@ -60,13 +63,6 @@ export default async function HomePage() {
       </section>
 
       <GlobalReach data={applicantCountries} />
-
-      <section id="how-it-works" className={`sec ${styles.washed}`} aria-labelledby="process-title">
-        <div className="container">
-          <SectionHeader id="process-title" {...HOME.process} />
-          <ProcessSteps />
-        </div>
-      </section>
 
       <section className="sec" aria-labelledby="community-title">
         <div className="container">

@@ -14,11 +14,6 @@ export const HOME = {
     sub: "Africa's scholarship-first tech academy. 3 intensive months of live classes, real mentors, and career support until you land your first role. 100% tuition funded.",
     cta: "Apply Now →",
   },
-  stats: {
-    funded: { value: "100%", label: "Tuition Funded" },
-    fee: { label: "Onboarding/Certification Fee" },
-    duration: { value: "3 months", label: "Intensive Program" },
-  },
   tracks: {
     label: "Curriculum",
     title: "Explore Our Career-Focused Tracks",
@@ -28,7 +23,7 @@ export const HOME = {
   },
   process: {
     label: "The Process",
-    title: "Built for Learners, Driven by Outcomes",
+    title: "Built for Learners, Driven by Outcomes.",
     sub: "Four structured phases designed around a single goal: your first paid role in tech.",
   },
   community: {

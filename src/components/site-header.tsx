@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { NAV_LINKS } from "@/lib/site";
 import { MobileNav } from "./mobile-nav";
+import { NavTracks } from "@/components/nav-tracks";
+import { loadTracks } from "@/lib/tracks";
 import styles from "./site-header.module.css";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const tracks = (await loadTracks())?.tracks ?? [];
   return (
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
@@ -11,11 +14,15 @@ export function SiteHeader() {
           ProTech <span>Rise</span>
         </Link>
         <nav aria-label="Primary" className={styles.nav}>
-          {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href}>
-              {link.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((link) =>
+            link.label === "Tracks" ? (
+              <NavTracks key={link.href} label={link.label} tracks={tracks} />
+            ) : (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ),
+          )}
         </nav>
         <div className={styles.actions}>
           <Link href="/apply" className="btn btn-primary">
