@@ -92,7 +92,7 @@ describe("LEGACY_REDIRECTS", () => {
 
 describe("ROBOTS_DISALLOWED_PATHS", () => {
   test("keeps the API and the token-bearing or personal routes out of search engines", () => {
-    for (const p of ["/api/", "/status", "/referrer", "/claim", "/r/", "/community"]) {
+    for (const p of ["/api/", "/status", "/portal", "/referrer", "/claim", "/r/", "/community"]) {
       expect(ROBOTS_DISALLOWED_PATHS).toContain(p);
     }
   });
