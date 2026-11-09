@@ -4,6 +4,7 @@ import { PRIVACY_BLOCKS } from "@/content/privacy";
 import { REFUND_BLOCKS } from "@/content/refund-policy";
 import { HOME, PROCESS_STEPS } from "@/content/home";
 import { HOME_FAQ } from "@/content/home-faq";
+import { PERSONAS } from "@/content/personas";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { findUnsafeInlineHtml } from "@/lib/inline-html";
 
@@ -49,6 +50,18 @@ describe("home page content", () => {
     expect(TESTIMONIALS).toHaveLength(14);
     expect(new Set(TESTIMONIALS.map((t) => t.quote)).size).toBe(14);
     expect(PROCESS_STEPS).toHaveLength(4);
+  });
+
+  test("has a handful of personas, each complete and unique, and none with markup (the copy is plain text)", () => {
+    expect(PERSONAS.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(PERSONAS.map((p) => p.label)).size).toBe(PERSONAS.length);
+    expect(new Set(PERSONAS.map((p) => p.headline)).size).toBe(PERSONAS.length);
+    for (const p of PERSONAS) {
+      expect(p.label.trim()).not.toBe("");
+      expect(p.headline.trim()).not.toBe("");
+      expect(p.body.trim()).not.toBe("");
+      expect(`${p.label}${p.headline}${p.body}`).not.toMatch(/[<>]/);
+    }
   });
 
   test("every testimonial with a source links to a real https URL", () => {

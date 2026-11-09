@@ -46,6 +46,11 @@ export const HOME = {
     title: "What Our Scholars Say",
     sub: "Real feedback from students who completed programs at ProTech Rise Academy.",
   },
+  whoItsFor: {
+    label: "Who It's For",
+    title: "Built for How You Learn",
+    sub: "Whatever your starting point, the program is designed to fit around your life.",
+  },
   faq: {
     label: "FAQ",
     title: "Frequently Asked Questions",

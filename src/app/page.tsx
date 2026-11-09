@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/home/section-header";
 import { StatsStrip } from "@/components/home/stats-strip";
 import { Testimonials } from "@/components/home/testimonials";
 import { TrackCatalogue } from "@/components/home/track-catalogue";
+import { WhoItsFor } from "@/components/home/who-its-for";
 import { HOME } from "@/content/home";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { HOME_FAQ } from "@/content/home-faq";
@@ -72,6 +73,13 @@ export default async function HomePage() {
         <div className="container">
           <SectionHeader id="scholars-title" {...HOME.testimonials} />
           <Testimonials items={TESTIMONIALS} />
+        </div>
+      </section>
+
+      <section className="sec" aria-labelledby="who-title">
+        <div className="container">
+          <SectionHeader id="who-title" {...HOME.whoItsFor} />
+          <WhoItsFor />
         </div>
       </section>
 

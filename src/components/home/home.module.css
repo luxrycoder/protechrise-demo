@@ -416,6 +416,49 @@ a.testimonialSource:hover {
   color: var(--color-primary-deep);
 }
 
+/* Who it's for: five cards, centred so a short last row looks intentional rather than orphaned. */
+.personas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.persona {
+  flex: 1 1 280px;
+  max-width: 380px;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card-lg);
+  background: var(--color-bg);
+}
+
+.personaLabel {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-tint);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-primary-pressed);
+}
+
+.personaHeadline {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.personaBody {
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
 /* FAQ link */
 .moreLink {
   display: inline-block;
