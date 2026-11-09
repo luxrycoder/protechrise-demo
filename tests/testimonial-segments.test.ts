@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { TESTIMONIALS } from "@/content/testimonials";
 import type { Testimonial } from "@/content/types";
-import { segmentsOf } from "@/lib/testimonial-segments";
+import { PLATFORM_LABELS, segmentsOf, type Platform } from "@/lib/testimonial-segments";
 
 const base = { quote: "q", role: "r", tags: [] as string[] };
-const t = (name: string, platform?: "x" | "linkedin" | "tiktok"): Testimonial => ({
+const t = (name: string, platform?: Platform): Testimonial => ({
   ...base,
   name,
   ...(platform ? { source: { platform, url: `https://example.com/${name}` } } : {}),
@@ -20,6 +20,18 @@ describe("segmentsOf", () => {
       ["tiktok", 1],
       ["stories", 1],
     ]);
+  });
+
+  test("places Instagram and Facebook between X and TikTok", () => {
+    const keys = segmentsOf([t("a", "tiktok"), t("b", "facebook"), t("c", "instagram"), t("d", "x"), t("e", "linkedin")]).map(
+      (s) => s.key,
+    );
+    expect(keys).toEqual(["all", "linkedin", "x", "instagram", "facebook", "tiktok"]);
+  });
+
+  test("every platform has a non-empty label", () => {
+    for (const label of Object.values(PLATFORM_LABELS)) expect(label.trim()).not.toBe("");
+    expect(Object.keys(PLATFORM_LABELS).sort()).toEqual(["facebook", "instagram", "linkedin", "tiktok", "x"]);
   });
 
   test("omits platforms with no posts", () => {
