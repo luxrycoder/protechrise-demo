@@ -3,8 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { buildHomeView, type DetailRow } from "@/features/portal/home-view";
+import { LMS_FAILED, LMS_READY_NOTE, lmsCardView, lmsOpenOutcome, type LmsCardView } from "@/features/portal/lms-card";
+import { createApi } from "@/lib/api";
+import type { SupportView } from "@/lib/portal";
 import type { PortalHome } from "@/lib/api/schemas/portal";
 import styles from "@/features/portal/portal.module.css";
+
+const api = createApi();
 
 const COUNTDOWN_EVERY_MS = 30_000;
 
@@ -32,10 +37,13 @@ type Props = {
   readonly home: PortalHome;
   readonly headingRef: React.RefObject<HTMLHeadingElement | null>;
   readonly onSignOut: () => Promise<void>;
+  /** The session ended (401) while the learner was on the page: show the sign-in prompt. */
+  readonly onSessionEnded: () => void;
 };
 
-export function PortalHomeView({ home, headingRef, onSignOut }: Props) {
+export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded }: Props) {
   const view = buildHomeView(home);
+  const lms = lmsCardView(home.lms, home.schedule?.cohortTimezone);
   const now = useNow();
   const [signingOut, setSigningOut] = useState(false);
   const mounted = useRef(true);
@@ -68,6 +76,8 @@ export function PortalHomeView({ home, headingRef, onSignOut }: Props) {
           <Rows rows={view.details} />
         </section>
       ) : null}
+
+      {lms ? <LmsCard lms={lms} support={view.support} onSessionEnded={onSessionEnded} /> : null}
 
       {view.community ? (
         <section className={`${styles.card} ${styles.noPrint}`} aria-labelledby="portal-community">
@@ -121,5 +131,71 @@ function Rows({ rows }: { readonly rows: readonly DetailRow[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+type LmsCardProps = {
+  readonly lms: LmsCardView;
+  readonly support: SupportView;
+  readonly onSessionEnded: () => void;
+};
+
+/**
+ * The classroom door. The one-time address is requested only when the learner presses the button, held in a local
+ * variable and handed straight to the browser: it is never stored, logged or rendered (it carries a secret).
+ */
+function LmsCard({ lms, support, onSessionEnded }: LmsCardProps) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
+
+  // Coming back with the browser's back button restores this page from memory with the button still disabled.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        inFlight.current = false;
+        setBusy(false);
+      }
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
+  const open = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setFailed(false);
+    const outcome = lmsOpenOutcome(await api.status.lmsHandoff());
+    if (outcome.kind === "open") {
+      // Stay disabled: the browser is leaving.
+      window.location.assign(outcome.url);
+      return;
+    }
+    inFlight.current = false;
+    setBusy(false);
+    if (outcome.kind === "signedOut") return onSessionEnded();
+    setFailed(true);
+  };
+
+  const unavailable = lms.state === "unavailable" || failed;
+  return (
+    <section className={`${styles.card} ${styles.noPrint}`} aria-labelledby="portal-lms">
+      <h2 id="portal-lms" className={styles.h2}>Your classroom (the LMS)</h2>
+      <p className={styles.lead} aria-live="polite">{failed ? LMS_FAILED : lms.message}</p>
+      {lms.opens ? <p className={styles.note}>{lms.opens}</p> : null}
+      {lms.button ? (
+        <>
+          <button type="button" className={styles.primary} disabled={busy} aria-busy={busy} onClick={() => void open()}>{busy ? "Opening…" : "Open the LMS"}</button>
+          <p className={styles.note}>{LMS_READY_NOTE}</p>
+        </>
+      ) : null}
+      {unavailable ? (
+        <p className={styles.note}>
+          {support.text}{" "}
+          {support.url ? <a href={support.url} rel="noopener noreferrer">Contact support</a> : null}
+        </p>
+      ) : null}
+    </section>
   );
 }

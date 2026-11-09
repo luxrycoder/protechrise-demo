@@ -81,13 +81,17 @@ export function PortalApp() {
     if (kind !== "loading") heading.current?.focus();
   }, [kind]);
 
-  const signOut = async () => {
+  const endSession = useCallback(() => {
     clearTimer();
+    polls.current = 0;
+    setScreen({ kind: "signIn" });
+  }, []);
+
+  const signOut = async () => {
     await api.status.logout();
     // Even if the call failed the learner asked to leave: show the sign-in prompt. The server session may remain
     // until it expires, which is the same as the status page's behaviour.
-    polls.current = 0;
-    setScreen({ kind: "signIn" });
+    endSession();
   };
 
   const checkAgain = () => {
@@ -139,7 +143,7 @@ export function PortalApp() {
       );
     }
     case "home":
-      return <PortalHomeView home={screen.home} headingRef={heading} onSignOut={signOut} />;
+      return <PortalHomeView home={screen.home} headingRef={heading} onSignOut={signOut} onSessionEnded={endSession} />;
   }
 }
 
