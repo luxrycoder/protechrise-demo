@@ -28,6 +28,11 @@ npm run build
 | `SITE_URL` | Public origin of this site (canonical, Open Graph, sitemap, robots). Optional outside production; **required and https** when `DEV_NOINDEX=false`. |
 | `DEV_NOINDEX` | Defaults to on: `X-Robots-Tag: noindex`, `robots.txt` blocks everything, and titles/footer say "(dev)". Set `false` only when promoting to production. |
 | `DEV_BASIC_AUTH_USER` / `DEV_BASIC_AUTH_PASS` | Set both to require HTTP basic auth everywhere except `/api/health`. |
+| `CSP_REPORT_ONLY` | Set `true` to send the Content Security Policy as report-only (the browser logs violations but blocks nothing). Use it as an escape hatch if a policy change ever breaks a page; leave unset to enforce. |
+
+## Content Security Policy
+
+Every page gets a strict CSP with a fresh per-request nonce, built in `src/lib/csp.ts` and set by `src/proxy.ts`. Scripts run only if they are our own files or carry the nonce (Next.js stamps it automatically). Today nothing is loaded from a third party, so every directive is `'self'`. To allow a vetted origin (for example Sentry or consent-gated analytics), add it to `EXTRA_SOURCES` in `src/lib/csp.ts` for just the directives that need it, with a test. Pages must render per request for nonces to work; the root layout already forces that.
 
 Validation lives in `src/lib/env.ts` and fails fast at boot.
 

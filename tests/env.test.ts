@@ -22,6 +22,12 @@ describe("parseEnv", () => {
     expect(parseEnv({ API_ORIGIN: "http://x.test", DEV_BASIC_AUTH_USER: "u" }).basicAuth).toBeNull();
   });
 
+  test("enforces the CSP unless CSP_REPORT_ONLY is exactly true", () => {
+    expect(parseEnv({ API_ORIGIN: "http://x.test" }).cspReportOnly).toBe(false);
+    expect(parseEnv({ API_ORIGIN: "http://x.test", CSP_REPORT_ONLY: "true" }).cspReportOnly).toBe(true);
+    expect(parseEnv({ API_ORIGIN: "http://x.test", CSP_REPORT_ONLY: "yes" }).cspReportOnly).toBe(false);
+  });
+
   test("strips a trailing slash from the API origin", () => {
     expect(parseEnv({ API_ORIGIN: "https://api.test/" }).apiOrigin).toBe("https://api.test");
   });
