@@ -3,17 +3,20 @@ import { INTEREST_QUESTION_ID } from "./questions";
 import type { FinderAnswer } from "./types";
 
 /**
- * Words that tie an interest to a track. A track matches when one of them appears as a whole word in its
- * category or name. Category and track names come from the live API, so this matches on words instead of
- * hard-coding names that could change.
+ * Which tracks each interest answer points to, by slug. Slugs are stable identifiers; names and categories come
+ * from the live API and can change, so matching on their words gave wrong results (Product Design under
+ * "products", AI Prompt Engineering under "code", Virtual Assistant unreachable). A slug the live list no longer
+ * has is ignored. Keep every live track reachable from at least one interest (the tests check this).
  */
-export const INTEREST_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
-  products: ["product", "project", "management"],
-  code: ["software", "development", "developer", "engineering", "frontend", "backend", "web", "cloud", "mobile"],
-  data: ["data", "analytics", "analysis", "ai", "automation", "machine"],
-  design: ["design", "ux", "ui", "graphic"],
-  security: ["security", "cybersecurity"],
-  marketing: ["marketing", "growth", "content", "social"],
+export const INTEREST_TRACKS: Readonly<Record<string, readonly string[]>> = {
+  products: ["product", "project"],
+  code: ["frontend", "backend", "cloud", "mobile"],
+  data: ["data"],
+  ai: ["ai-prompt", "ai-auto"],
+  design: ["design"],
+  security: ["cyber"],
+  marketing: ["marketing"],
+  admin: ["project", "virtual"],
 };
 
 export type FinderResult = {
@@ -22,22 +25,16 @@ export type FinderResult = {
   readonly narrowed: boolean;
 };
 
-const escape = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-function mentions(text: string, words: readonly string[]): boolean {
-  return words.some((word) => new RegExp(`\\b${escape(word)}\\b`, "i").test(text));
-}
-
 /**
  * Narrows the live track list by the interest answer. It never invents a recommendation: the result is always a
  * subset of `tracks`, and when nothing matches (or the answer is missing or unknown) it is the whole list.
  */
 export function matchTracks(answers: readonly FinderAnswer[], tracks: readonly Track[]): FinderResult {
   const interest = answers.find((a) => a.questionId === INTEREST_QUESTION_ID)?.value;
-  const words = interest ? INTEREST_KEYWORDS[interest] : undefined;
-  if (!words) return { tracks, narrowed: false };
+  const wanted = interest ? INTEREST_TRACKS[interest] : undefined;
+  if (!wanted) return { tracks, narrowed: false };
 
-  const matched = tracks.filter((track) => mentions(`${track.category ?? ""} ${track.name}`, words));
+  const matched = tracks.filter((track) => wanted.includes(track.slug));
   return matched.length > 0 ? { tracks: matched, narrowed: true } : { tracks, narrowed: false };
 }
 
