@@ -49,7 +49,7 @@ export function TrackFinder({ tracks }: { readonly tracks: readonly Track[] }) {
               {track.blurb ? <p className={styles.resultBlurb}>{track.blurb}</p> : null}
               <div className={styles.resultLinks}>
                 <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
-                  Apply for this track →
+                  Apply →
                 </Link>
                 <Link href={`/tracks/${encodeURIComponent(track.slug)}`} className={styles.detailsLink}>
                   See the details

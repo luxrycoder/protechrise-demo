@@ -1,5 +1,5 @@
 import type { Track } from "@/lib/track-filters";
-import { INTEREST_QUESTION_ID } from "./questions";
+import { EVENINGS_QUESTION_ID, INTEREST_QUESTION_ID } from "./questions";
 import type { FinderAnswer } from "./types";
 
 /**
@@ -38,13 +38,15 @@ export function matchTracks(answers: readonly FinderAnswer[], tracks: readonly T
   return matched.length > 0 ? { tracks: matched, narrowed: true } : { tracks, narrowed: false };
 }
 
-/** A short, honest note for the results screen, built only from facts the site already states. */
+/** A short, honest note for the results screen, built only from facts the site already states (home and FAQ). */
 export function resultsNote(answers: readonly FinderAnswer[]): string {
   const value = (id: string) => answers.find((a) => a.questionId === id)?.value;
-  const parts = ["Every track runs 3 months, live in the evenings."];
+  const parts = ["Every track runs 3 months, live in the evenings (6PM/7:30PM WAT)."];
   if (value("experience") === "none" || value("experience") === "some") {
-    parts.unshift("No experience needed: every track starts from the fundamentals.");
+    parts.unshift(
+      "No experience needed: every track starts from the fundamentals. You need basic computer literacy, a device and internet access.",
+    );
   }
-  if (value("time") === "full-time") parts.push("That leaves your days free for practice and projects.");
+  if (value(EVENINGS_QUESTION_ID) === "no") parts.push("Sessions are recorded too.");
   return parts.join(" ");
 }

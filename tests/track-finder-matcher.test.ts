@@ -85,9 +85,32 @@ describe("matchTracks fallbacks", () => {
 });
 
 describe("resultsNote", () => {
-  test("only states facts the site already makes", () => {
-    expect(resultsNote([])).toBe("Every track runs 3 months, live in the evenings.");
-    expect(resultsNote([{ questionId: "experience", value: "none" }])).toContain("No experience needed");
-    expect(resultsNote([{ questionId: "experience", value: "lots" }])).not.toContain("No experience needed");
+  const note = (...pairs: [string, string][]) => resultsNote(pairs.map(([questionId, value]) => ({ questionId, value })));
+
+  test("with no answers it states only the 3-month evening format", () => {
+    expect(note()).toBe("Every track runs 3 months, live in the evenings (6PM/7:30PM WAT).");
+  });
+
+  test("tells beginners what the FAQ says: no experience, but a computer, a device and internet", () => {
+    for (const value of ["none", "some"]) {
+      expect(note(["experience", value])).toContain("No experience needed");
+      expect(note(["experience", value])).toContain("basic computer literacy, a device and internet access");
+    }
+    expect(note(["experience", "lots"])).not.toContain("No experience needed");
+  });
+
+  test("mentions recordings only when evenings are hard", () => {
+    expect(note(["evenings", "no"])).toContain("Sessions are recorded too.");
+    expect(note(["evenings", "yes"])).not.toContain("recorded");
+  });
+
+  test("never claims daytime classes or free days", () => {
+    for (const q of QUESTIONS) for (const o of q.options) expect(note([q.id, o.value])).not.toMatch(/days|full-time|self-paced/i);
+  });
+});
+
+describe("quiz questions", () => {
+  test("ask no question about daytime study, which the site does not offer", () => {
+    expect(QUESTIONS.map((q) => q.id)).toEqual(["experience", "interest", "evenings"]);
   });
 });
