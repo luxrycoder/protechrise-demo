@@ -106,6 +106,18 @@ A mock only needs `GET /api/portal/home` (and `/api/portal/state`, `/api/status/
 a home with no optional blocks, very long text, `lms` in each state, a 409 on a consent task, and a hand-off answer
 that is off-site or has no ticket.
 
+## Recording real portal responses (issue #141)
+
+Sign in on the dev site, copy the applicant session cookie from the browser, and pass it through the environment only
+(never in a file or chat). One run per state, with a label:
+
+```bash
+PORTAL_SESSION_COOKIE='name=value' PORTAL_LABEL=eligible npm run fixtures:record -- https://dev-api.protechrise.com
+```
+
+This writes `tests/fixtures/api/portal-home-<label>.json` and `portal-state-<label>.json` (GET only). Then wire them into
+`tests/api/contract.test.ts` and delete the matching hand-derived files in `from-code/`.
+
 ## Not built yet / blocked
 
 - **Real responses**: needs the portal flag and a test account on dev.
