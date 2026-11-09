@@ -7,13 +7,15 @@ const GAP = 38;
 const STEP = 10;
 const RADIUS = 150;
 const PUSH = 26;
+const FALLBACK_STROKE = "rgba(128,128,128,.12)";
 
 /** Square grid that bends away from the pointer. Draws only while the pointer is near or the grid is still settling. */
-export function GridCanvas({ children }: { children: React.ReactNode }) {
+export function GridCanvas({ children, enabled = true }: { children: React.ReactNode; enabled?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     const el = host.current;
     const cv = canvas.current;
     const ctx = cv?.getContext("2d");
@@ -22,6 +24,7 @@ export function GridCanvas({ children }: { children: React.ReactNode }) {
     let w = 0;
     let h = 0;
     let raf = 0;
+    let stroke = "";
     const target = { x: -9999, y: -9999, on: 0 };
     const cur = { x: -9999, y: -9999, on: 0 };
 
@@ -46,7 +49,7 @@ export function GridCanvas({ children }: { children: React.ReactNode }) {
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = getComputedStyle(cv).getPropertyValue("--j-grid") || "rgba(128,128,128,.12)";
+      ctx.strokeStyle = stroke;
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let x = GAP / 2; x < w; x += GAP) {
@@ -94,11 +97,19 @@ export function GridCanvas({ children }: { children: React.ReactNode }) {
       kick();
     };
 
+    const readStroke = () => {
+      stroke = getComputedStyle(cv).getPropertyValue("--j-grid") || FALLBACK_STROKE;
+    };
+
+    readStroke();
     size();
     draw();
     const ro = new ResizeObserver(() => { size(); draw(); });
     ro.observe(el);
-    const redraw = () => draw();
+    const redraw = () => {
+      readStroke();
+      draw();
+    };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
     const mo = new MutationObserver(redraw);
@@ -111,7 +122,7 @@ export function GridCanvas({ children }: { children: React.ReactNode }) {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [enabled]);
 
   return (
     <div className={styles.gridHost} ref={host}>

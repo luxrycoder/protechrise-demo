@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { GridCanvas } from "./grid-canvas";
 import { InlineHtml } from "@/components/inline-html";
+import { MotionProvider } from "@/components/motion-provider";
 import { HOME } from "@/content/home";
 import { LearningJourneyVisual, StepIllustration } from "./learning-journey";
 import { JOURNEY_STEPS as steps } from "./journey-steps";
+import { useViewportMode } from "./use-viewport-mode";
 import styles from "./journey.module.css";
 
 type Props = {
@@ -13,11 +15,17 @@ type Props = {
   readonly theme?: "light" | "dark";
 };
 
+/**
+ * The text of both layouts is server-rendered (CSS shows the right one), but the heavy parts (the pinned SVG scene, the
+ * canvas grid, the per-step illustrations) mount only for the layout that is actually on screen, after hydration.
+ */
 export function JourneyScene({ theme = "light" }: Props) {
+  const mode = useViewportMode();
   const [step, setStep] = useState(0);
   const sentinels = useRef<Array<HTMLDivElement | null>>([]);
 
   useEffect(() => {
+    if (mode !== "desktop") return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -28,66 +36,77 @@ export function JourneyScene({ theme = "light" }: Props) {
     );
     sentinels.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [mode]);
 
   return (
-    <section id="how-it-works" className={styles.section} aria-labelledby="journey-title" data-theme={theme}>
-      <div className={styles.desktop}>
-      <div className={styles.track}>
-        <div className={styles.sentinels} aria-hidden="true">
-          {steps.map((s, i) => (
-            <div key={s.id} data-step={i} ref={(el) => { sentinels.current[i] = el; }} />
-          ))}
-        </div>
-
-        <GridCanvas>
-          <div className={styles.stage}>
-            <div className={styles.left}>
-              <p className={styles.eyebrow}>{HOME.process.label}</p>
-              <h2 id="journey-title" className={styles.heading}>{HOME.process.title}</h2>
-              <p className={styles.sub}>{HOME.process.sub}</p>
-              <ol className={styles.acc}>
+    <MotionProvider>
+      <section
+        id="how-it-works"
+        className={styles.section}
+        aria-labelledby={mode === "mobile" ? "journey-title-m" : "journey-title"}
+        data-theme={theme}
+      >
+        {mode !== "mobile" ? (
+          <div className={styles.desktop}>
+            <div className={styles.track}>
+              <div className={styles.sentinels} aria-hidden="true">
                 {steps.map((s, i) => (
-                  <li key={s.id} className={`${styles.accItem} ${i === step ? styles.accOn : ""}`}>
-                    <div className={styles.accHead}>
-                      <span className={styles.accNum}>{s.n}</span>
-                      <span className={styles.accLabel}>{s.title}</span>
-                    </div>
-                    <div className={styles.accBody} aria-hidden={i !== step}>
-                      <div className={styles.accInner}>
-                        <InlineHtml as="p" html={s.html} />
-                      </div>
-                    </div>
-                  </li>
+                  <div key={s.id} data-step={i} ref={(el) => { sentinels.current[i] = el; }} />
                 ))}
-              </ol>
-            </div>
+              </div>
 
-            <div className={styles.right}>
-              <LearningJourneyVisual step={step} />
+              <GridCanvas enabled={mode === "desktop"}>
+                <div className={styles.stage}>
+                  <div className={styles.left}>
+                    <p className={styles.eyebrow}>{HOME.process.label}</p>
+                    <h2 id="journey-title" className={styles.heading}>{HOME.process.title}</h2>
+                    <p className={styles.sub}>{HOME.process.sub}</p>
+                    <ol className={styles.acc}>
+                      {steps.map((s, i) => (
+                        <li key={s.id} className={`${styles.accItem} ${i === step ? styles.accOn : ""}`}>
+                          <div className={styles.accHead}>
+                            <span className={styles.accNum}>{s.n}</span>
+                            <span className={styles.accLabel}>{s.title}</span>
+                          </div>
+                          <div className={styles.accBody} aria-hidden={i !== step}>
+                            <div className={styles.accInner}>
+                              <InlineHtml as="p" html={s.html} />
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div className={styles.right}>
+                    {mode === "desktop" ? <LearningJourneyVisual step={step} /> : null}
+                  </div>
+                </div>
+              </GridCanvas>
             </div>
           </div>
-        </GridCanvas>
-      </div>
-      </div>
+        ) : null}
 
-      <div className={styles.mobile}>
-        <div className={styles.mHead}>
-          <p className={styles.mEyebrow}>{HOME.process.label}</p>
-          <h2 className={styles.mHeading}>{HOME.process.title}</h2>
-          <p className={styles.mSub}>{HOME.process.sub}</p>
-        </div>
-        {steps.map((s, i) => (
-          <article key={s.id} className={styles.mStep}>
-            <p className={styles.mEyebrow}>Step {s.n.replace(".", "")}</p>
-            <h3 className={styles.mTitle}>{s.title}</h3>
-            <InlineHtml as="p" html={s.html} className={styles.mBody} />
-            <div className={styles.mVisual}>
-              <StepIllustration index={i} />
+        {mode !== "desktop" ? (
+          <div className={styles.mobile}>
+            <div className={styles.mHead}>
+              <p className={styles.mEyebrow}>{HOME.process.label}</p>
+              <h2 id="journey-title-m" className={styles.mHeading}>{HOME.process.title}</h2>
+              <p className={styles.mSub}>{HOME.process.sub}</p>
             </div>
-          </article>
-        ))}
-      </div>
-    </section>
+            {steps.map((s, i) => (
+              <article key={s.id} className={styles.mStep}>
+                <p className={styles.mEyebrow}>Step {s.n.replace(".", "")}</p>
+                <h3 className={styles.mTitle}>{s.title}</h3>
+                <InlineHtml as="p" html={s.html} className={styles.mBody} />
+                <div className={styles.mVisual}>
+                  {mode === "mobile" ? <StepIllustration index={i} /> : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : null}
+      </section>
+    </MotionProvider>
   );
 }

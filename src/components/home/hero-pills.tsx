@@ -40,6 +40,7 @@ export function HeroPills() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let ticking = false;
+    let frame = 0;
     const apply = () => {
       cols.current.forEach((el, i) => {
         const speed = COLUMNS[i]?.speed ?? 0;
@@ -49,13 +50,16 @@ export function HeroPills() {
     };
     const onScroll = () => {
       if (!ticking) {
-        requestAnimationFrame(apply);
+        frame = requestAnimationFrame(apply);
         ticking = true;
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     apply();
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (
@@ -72,7 +76,7 @@ export function HeroPills() {
             >
               {col.pills.map((p, j) => (
                 <div key={j} className={`${styles.pillCard} ${styles[p.tone]}`}>
-                  <Image src={p.src} alt="" fill sizes="(max-width: 860px) 28vw, 180px" style={p.pos ? { objectPosition: p.pos } : undefined} />
+                  <Image src={p.src} alt="" fill priority={j === 0} sizes="(max-width: 860px) 28vw, 180px" style={p.pos ? { objectPosition: p.pos } : undefined} />
                 </div>
               ))}
             </div>

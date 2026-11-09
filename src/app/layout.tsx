@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
-import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WhatsappButton } from "@/components/whatsapp-button";
@@ -40,12 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
-        <MotionProvider>
-          <SiteHeader />
-          <main>{children}</main>
-          <SiteFooter siteName={siteName} isDevBuild={isDevBuild} />
-          <WhatsappButton />
-        </MotionProvider>
+        <SiteHeader />
+        <main>{children}</main>
+        <SiteFooter siteName={siteName} isDevBuild={isDevBuild} />
+        <WhatsappButton />
       </body>
     </html>
   );

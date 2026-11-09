@@ -3,6 +3,7 @@
 import { motion, type Variants } from "framer-motion";
 import styles from "./journey.module.css";
 import { C30, P, pts } from "./iso";
+import { JOURNEY_STEPS } from "./journey-steps";
 
 const CX = 400;
 const CY = 600;
@@ -268,7 +269,7 @@ function Briefcase({ active, inView }: { active?: boolean; inView?: boolean }) {
 
 export function LearningJourneyVisual({ step }: { step: number }) {
   return (
-    <svg viewBox="80 200 640 688" className={styles.svg} role="img" aria-label={`Learning journey illustration. Step ${step + 1} of 4.`}>
+    <svg viewBox="80 200 640 688" className={styles.svg} role="img" aria-label={`Illustration for step ${step + 1} of ${JOURNEY_STEPS.length}: ${JOURNEY_STEPS[step]?.title ?? ""}`}>
       <Form active={step === 0} />
       <Editor active={step === 1} />
       <Browser active={step === 2} />
@@ -284,7 +285,7 @@ export function StepIllustration({ index }: { index: number }) {
   const Piece = STEP_OBJECTS[index];
   if (!Piece) return null;
   return (
-    <svg viewBox="80 200 640 688" className={styles.mSvg} role="img" aria-label={`Illustration for step ${index + 1} of 4.`}>
+    <svg viewBox="80 200 640 688" className={styles.mSvg} role="img" aria-label={`Illustration for step ${index + 1} of ${JOURNEY_STEPS.length}: ${JOURNEY_STEPS[index]?.title ?? ""}`}>
       <Piece inView />
     </svg>
   );
