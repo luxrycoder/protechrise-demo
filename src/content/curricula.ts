@@ -50,6 +50,43 @@ export const CURRICULA: readonly Curriculum[] = [
       { title: "Deployed cloud project", duration: "Weeks 10-12" },
     ],
   },
+  {
+    trackSlug: "mobile",
+    modules: [
+      { title: "Dart basics and your development environment", duration: "Weeks 1-2" },
+      { title: "Flutter widgets and layouts", duration: "Weeks 3-4" },
+      { title: "Assets, Git and design principles", duration: "Week 5" },
+      { title: "State management", duration: "Week 6" },
+      { title: "Storing data on the device", duration: "Week 7" },
+      { title: "Working with APIs", duration: "Week 8" },
+      { title: "Testing and dev tools", duration: "Week 9" },
+      { title: "A published app", duration: "Weeks 10-12" },
+    ],
+  },
+  {
+    trackSlug: "data",
+    modules: [
+      { title: "Excel and data basics", duration: "Weeks 1-2" },
+      { title: "SQL", duration: "Weeks 3-4" },
+      { title: "Python and data libraries", duration: "Weeks 5-6" },
+      { title: "Cleaning data", duration: "Week 7" },
+      { title: "Descriptive and statistical analysis", duration: "Week 8" },
+      { title: "Visualisation with Power BI", duration: "Weeks 9-10" },
+      { title: "An analysis project", duration: "Weeks 11-12" },
+    ],
+  },
+  {
+    trackSlug: "ai-prompt",
+    modules: [
+      { title: "How language models work", duration: "Weeks 1-2" },
+      { title: "Prompting techniques", duration: "Weeks 3-4" },
+      { title: "Output control and structured outputs", duration: "Week 5" },
+      { title: "Tuning parameters", duration: "Week 6" },
+      { title: "Testing prompts automatically", duration: "Week 7" },
+      { title: "Safety and red teaming", duration: "Week 8" },
+      { title: "A prompt-based project", duration: "Weeks 9-12" },
+    ],
+  },
 ];
 
 export function curriculumFor(slug: string, curricula: readonly Curriculum[] = CURRICULA): Curriculum | null {
