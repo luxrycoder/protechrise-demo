@@ -9,10 +9,17 @@ import { StickyApplyBar } from "@/components/track/sticky-apply-bar";
 import { CurriculumList } from "@/components/track/curriculum-list";
 import { FeatureList } from "@/components/track/feature-list";
 import { PitchBlock } from "@/components/track/pitch-block";
+import { Reviews } from "@/components/track/reviews";
+import { TutorList } from "@/components/track/tutor-list";
 import { QuickFacts } from "@/components/track/quick-facts";
 import { curriculumFor } from "@/content/curricula";
+import { DEMO_REVIEWS } from "@/content/demo/reviews";
+import { DEMO_TUTORS } from "@/content/demo/tutors";
 import { HOME } from "@/content/home";
+import { TESTIMONIALS } from "@/content/testimonials";
 import { pitchFor } from "@/content/track-pitches";
+import { demoContentEnabled, reviewsFor } from "@/lib/demo";
+import { parseEnv } from "@/lib/env";
 import { loadPublicFee } from "@/lib/fee";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/json-ld";
@@ -75,6 +82,9 @@ export default async function TrackPage({ params }: Params) {
   const stats = trackStats(track);
   const curriculum = curriculumFor(track.slug);
   const pitch = pitchFor(track.slug);
+  const demo = demoContentEnabled(parseEnv(process.env).noindex);
+  const tutors = demo ? DEMO_TUTORS.filter((t) => t.trackSlug === track.slug) : [];
+  const reviews = reviewsFor(track.slug, TESTIMONIALS, DEMO_REVIEWS, demo);
   const facts: { label: string; value: string }[] = [
     ...(track.category ? [{ label: "Category", value: track.category }] : []),
     { label: "Level", value: "Beginner" },
@@ -134,6 +144,28 @@ export default async function TrackPage({ params }: Params) {
               What You&apos;ll Learn
             </h2>
             <CurriculumList modules={curriculum.modules} />
+          </div>
+        </section>
+      ) : null}
+
+      {tutors.length > 0 ? (
+        <section className="sec" aria-labelledby="tutors-title">
+          <div className="container">
+            <h2 id="tutors-title" className="sec-title">
+              Meet your {tutors.length > 1 ? "tutors" : "tutor"}
+            </h2>
+            <TutorList tutors={tutors} demo />
+          </div>
+        </section>
+      ) : null}
+
+      {reviews.length > 0 ? (
+        <section className="sec" aria-labelledby="reviews-title">
+          <div className="container">
+            <h2 id="reviews-title" className="sec-title">
+              What students say
+            </h2>
+            <Reviews reviews={reviews} />
           </div>
         </section>
       ) : null}
