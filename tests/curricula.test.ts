@@ -37,6 +37,11 @@ describe("CURRICULA content", () => {
         expect(m.title.trim()).not.toBe("");
         if (m.summary !== undefined) expect(m.summary.trim()).not.toBe("");
         if (m.duration !== undefined) expect(m.duration.trim()).not.toBe("");
+        if (m.topics !== undefined) {
+          expect(m.topics.length).toBeGreaterThan(0);
+          expect(new Set(m.topics).size).toBe(m.topics.length);
+          for (const topic of m.topics) expect(topic.trim()).not.toBe("");
+        }
       }
     }
   });
@@ -55,6 +60,13 @@ describe("CurriculumList", () => {
     );
     expect(html).toContain("Weeks 1-2");
     expect(html).toContain("Week 3");
+  });
+
+  test("lists a module's topics, and a module with only topics still expands", () => {
+    const html = renderToStaticMarkup(CurriculumList({ modules: [{ title: "One", topics: ["Alpha", "Beta"] }] }));
+    expect(html).toContain("<details");
+    expect(html).toContain("Alpha");
+    expect(html).toContain("Beta");
   });
 
   test("omits the duration when a module has none", () => {

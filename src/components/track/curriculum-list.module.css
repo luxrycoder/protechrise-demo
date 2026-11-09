@@ -63,7 +63,18 @@ summary.summary:focus-visible {
   color: var(--color-primary);
 }
 
+/* Title and week range share a row when there is room; on a narrow screen the range wraps under the title. */
+.heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
 .title {
+  flex: 1 1 14rem;
   min-width: 0;
 }
 
@@ -78,4 +89,14 @@ summary.summary:focus-visible {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-ink-soft);
+}
+
+.topics {
+  margin: 10px 0 0;
+  padding: 0 20px 0 78px;
+  color: var(--color-ink-soft);
+}
+
+.topics li + li {
+  margin-top: 4px;
 }
