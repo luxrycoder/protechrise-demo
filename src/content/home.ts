@@ -44,7 +44,7 @@ export const HOME = {
   whoItsFor: {
     label: "Who It's For",
     title: "Built for How You Learn",
-    sub: "Whatever your starting point, the program is designed to fit around your life.",
+    sub: "Live evening classes, fully online, whatever your starting point.",
   },
   faq: {
     label: "FAQ",
