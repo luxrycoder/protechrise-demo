@@ -17,8 +17,16 @@ describe("whatsappHref", () => {
 });
 
 describe("contact content", () => {
-  test("the configured WhatsApp number is either the pending placeholder or a valid number", () => {
+  test("the configured number opens a chat with +234 916 000 4656", () => {
     const { number, defaultMessage } = CONTACT.whatsapp;
-    expect(number === "<pending>" || whatsappHref(number, defaultMessage) !== null).toBe(true);
+    expect(whatsappHref(number, defaultMessage)).toBe(
+      `https://wa.me/2349160004656?text=${encodeURIComponent(defaultMessage)}`,
+    );
+  });
+
+  test("the configured WhatsApp number is a valid number, never a half-filled one", () => {
+    const { defaultMessage } = CONTACT.whatsapp;
+    const number: string = CONTACT.whatsapp.number;
+    expect(whatsappHref(number, defaultMessage)).not.toBeNull();
   });
 });
