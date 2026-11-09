@@ -98,7 +98,8 @@
 .mobile { display: none; }
 @media (max-width: 767px) {
   .desktop { display: none; }
-  .mobile { display: block; padding: 72px clamp(20px, 6vw, 32px) 24px; }
+  /* overflow-x: clip, because the soft glow behind each visual (.mVisual::before) reaches past the screen edge and would make the page scroll sideways. */
+  .mobile { display: block; padding: 72px clamp(20px, 6vw, 32px) 24px; overflow-x: clip; }
   .mHead { margin-bottom: 56px; }
   .mHeading { margin: 0 0 14px; font-size: clamp(2.1rem, 9.5vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; color: var(--j-fg); }
   .mSub { margin: 0; color: var(--j-muted); font-size: 1.05rem; line-height: 1.6; }

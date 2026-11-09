@@ -29,6 +29,7 @@
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.03em;
+  white-space: nowrap;
 }
 
 .brand span {
@@ -46,6 +47,7 @@
 
 .nav a {
   padding: 10px 14px;
+  white-space: nowrap;
   border-radius: 999px;
   transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
@@ -62,6 +64,7 @@
 }
 
 .dropdownBtn {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -109,10 +112,31 @@
   color: var(--color-primary-deep);
 }
 
+/* Between the phone menu and a full desktop header the row is tight: keep every label on one line and trim the spacing. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .inner {
+    gap: 12px;
+    padding-inline: 14px;
+  }
+
+  .nav {
+    gap: 2px;
+  }
+
+  .nav a,
+  .dropdownBtn {
+    padding-inline: 9px;
+  }
+}
+
 .actions {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.actions :global(.btn) {
+  white-space: nowrap;
 }
 
 /* Phone menu: hidden on desktop, where the inline nav shows instead. */
@@ -221,7 +245,6 @@
 
   .actions :global(.btn) {
     padding: 10px 16px;
-    white-space: nowrap;
     font-size: 0.9rem;
   }
 
