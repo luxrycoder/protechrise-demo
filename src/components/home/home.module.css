@@ -147,13 +147,26 @@
 }
 
 /* Process */
+/* Always 4 steps. An auto-fit grid strands the 4th on its own row at some widths, so the columns are explicit: 1 -> 2x2 -> 4 across. */
 .steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
   gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (min-width: 560px) {
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1000px) {
+  .steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .step {
