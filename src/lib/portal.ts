@@ -215,3 +215,18 @@ export function completionInput(task: PortalTask): { itemId: number; acceptedHas
 export function replaceTask(tasks: readonly PortalTask[], next: PortalTask): PortalTask[] {
   return tasks.map((t) => (t.id === next.id ? next : t));
 }
+
+// ---- polling ----------------------------------------------------------------------------------------------------------
+
+/** Stop checking after this many polls in a row; the page then offers a manual "Check again". */
+export const MAX_POLLS = 120;
+
+/**
+ * Seconds until the next check while "confirming", or null to stop. Backs off gently (+50% every 10 polls) so a learner
+ * who leaves the tab open for hours does not hammer the API, and never goes beyond `MAX_RETRY_SECONDS`.
+ */
+export function nextPollSeconds(hintSeconds: number | null | undefined, pollsSoFar: number): number | null {
+  if (!Number.isInteger(pollsSoFar) || pollsSoFar < 0 || pollsSoFar >= MAX_POLLS) return null;
+  const base = retryDelaySeconds(hintSeconds);
+  return Math.min(MAX_RETRY_SECONDS, Math.round(base * (1 + Math.floor(pollsSoFar / 10) * 0.5)));
+}

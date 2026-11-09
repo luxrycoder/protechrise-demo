@@ -52,6 +52,7 @@ export const LEGACY_REDIRECTS: readonly LegacyRedirect[] = [
 export const ROBOTS_DISALLOWED_PATHS: readonly string[] = [
   "/api/",
   "/status",
+  "/portal",
   "/referrer",
   "/claim",
   "/r/",

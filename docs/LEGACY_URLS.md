@@ -54,7 +54,6 @@ a page at the same path.
 | `/sponsored?token=`, `/join?token=` | #25 |
 | `/newsletter-unsubscribe?token=`, `/unsubscribed` | #24 |
 | `/thank-you` | #38 |
-| `/portal` | #46 |
 | `/login`, `/set-password`, `/reset-password`, `/dashboard/*` (staff) | #48, #49 |
 
 ## Same-origin, cookies and the cross-site guard
