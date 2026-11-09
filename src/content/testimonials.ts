@@ -133,5 +133,55 @@ export const TESTIMONIALS: readonly Testimonial[] = [
       "platform": "linkedin",
       "url": "https://www.linkedin.com/posts/esther-odera-354169318_protechrise-digitalmarketing-techrise-activity-7524108653721718785-fuXY"
     }
+  },
+  {
+    "quote": "If we’ve been close you would know how much I talk about going into tech and here is me saying officially starting the journey…",
+    "name": "Salma",
+    "role": "AI Automation Student",
+    "tags": ["AI Automation", "New Journey"],
+    "source": {
+      "platform": "tiktok",
+      "url": "https://www.tiktok.com/@realtalkwith_miss_salma/video/7699189024988138772"
+    }
+  },
+  {
+    "quote": "Still cooking, still learning🔥💻 Small small, I go sabi this coding thing💻😂 for now; na trial and error",
+    "name": "Ibukunoluwa",
+    "role": "Frontend Student",
+    "tags": ["Frontend", "Beginner"],
+    "source": {
+      "platform": "tiktok",
+      "url": "https://www.tiktok.com/@bukunoluwa_2/video/7700603037865282868"
+    }
+  },
+  {
+    "quote": "No laptop? No problem — they teach how to code on phone … I don't just want to learn tech, I want to build a career with it.",
+    "name": "Nurallah",
+    "role": "Frontend Web Development Student",
+    "tags": ["Frontend", "Learn on Phone"],
+    "source": {
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/Deyxz1nND_L/"
+    }
+  },
+  {
+    "quote": "I don't have to be the smartest person in the room. I just have to put my mind to it and be consistent.",
+    "name": "Nurallah",
+    "role": "Frontend Web Development Student",
+    "tags": ["Frontend", "Consistency"],
+    "source": {
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/De4TdQYtEhC/"
+    }
+  },
+  {
+    "quote": "Consistency > intensity. That's what has been working for me.",
+    "name": "Nurallah",
+    "role": "Frontend Web Development Student",
+    "tags": ["Frontend", "Study Habits"],
+    "source": {
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DfNr6HvxAsA/"
+    }
   }
 ];

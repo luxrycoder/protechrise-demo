@@ -63,7 +63,7 @@ export function Testimonials({ items }: { readonly items: readonly Testimonial[]
   const active = segments.find((s) => s.key === activeKey) ?? segments[0];
   const animated = active.items.length >= MIN_CARDS_TO_SCROLL;
 
-  const cards = active.items.map((t) => <Card key={t.name} t={t} />);
+  const cards = active.items.map((t) => <Card key={t.source?.url ?? t.name} t={t} />);
 
   return (
     <div>
