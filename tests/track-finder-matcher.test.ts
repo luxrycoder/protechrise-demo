@@ -1,44 +1,65 @@
 import { describe, expect, test } from "vitest";
-import { INTEREST_KEYWORDS, matchTracks, resultsNote } from "@/features/track-finder/matcher";
+import { INTEREST_TRACKS, matchTracks, resultsNote } from "@/features/track-finder/matcher";
 import { QUESTIONS } from "@/features/track-finder/questions";
 import type { Track } from "@/lib/track-filters";
 
-const track = (name: string, category: string | null): Track => ({
-  name,
-  slug: name.toLowerCase().replace(/\s+/g, "-"),
+import fixture from "./fixtures/api/tracks.json";
+import { parseTracksResponse } from "@/lib/tracks";
+
+const track = (slug: string, category: string | null = "Engineering"): Track => ({
+  name: slug,
+  slug,
   category,
   blurb: null,
   color: null,
   sortOrder: 1,
 });
 
-const TRACKS: readonly Track[] = [
-  track("Frontend Development", "Software"),
-  track("Backend Development", "Software"),
-  track("Data Analytics", "Data"),
-  track("Cybersecurity", "Security"),
-  track("Digital Marketing", "Business"),
-  track("Product Management", "Business"),
-  track("AI Automation", "AI"),
-];
+// The 13 real tracks, as recorded from the API (categories included).
+const TRACKS: readonly Track[] = parseTracksResponse(fixture.body)?.tracks ?? [];
 
 const interest = (value: string) => [{ questionId: "interest", value }];
-const names = (tracks: readonly Track[]) => tracks.map((t) => t.name);
+const slugs = (tracks: readonly Track[]) => tracks.map((t) => t.slug);
 
-describe("matchTracks", () => {
-  test("narrows to the tracks that match the interest", () => {
-    expect(names(matchTracks(interest("code"), TRACKS).tracks)).toEqual(["Frontend Development", "Backend Development"]);
-    expect(names(matchTracks(interest("data"), TRACKS).tracks)).toEqual(["Data Analytics", "AI Automation"]);
-    expect(names(matchTracks(interest("security"), TRACKS).tracks)).toEqual(["Cybersecurity"]);
-    expect(names(matchTracks(interest("marketing"), TRACKS).tracks)).toEqual(["Digital Marketing"]);
-    expect(names(matchTracks(interest("products"), TRACKS).tracks)).toEqual(["Product Management"]);
-    expect(matchTracks(interest("code"), TRACKS).narrowed).toBe(true);
+describe("matchTracks against the real tracks", () => {
+  test("the fixture holds all 13 tracks", () => {
+    expect(TRACKS).toHaveLength(13);
   });
 
-  test("falls back to the whole list when nothing matches, and says so", () => {
-    const result = matchTracks(interest("design"), TRACKS);
-    expect(result.tracks).toEqual(TRACKS);
-    expect(result.narrowed).toBe(false);
+  test.each([
+    ["products", ["product", "project"]],
+    ["code", ["frontend", "backend", "cloud", "mobile"]],
+    ["data", ["data"]],
+    ["ai", ["ai-prompt", "ai-auto"]],
+    ["design", ["design"]],
+    ["security", ["cyber"]],
+    ["marketing", ["marketing"]],
+    ["admin", ["project", "virtual"]],
+  ])("%s returns %j", (value, expected) => {
+    const result = matchTracks(interest(value), TRACKS);
+    expect(result.narrowed).toBe(true);
+    expect(slugs(result.tracks).sort()).toEqual([...expected].sort());
+  });
+
+  test("every real track is reachable from at least one interest", () => {
+    const reached = new Set(Object.keys(INTEREST_TRACKS).flatMap((v) => slugs(matchTracks(interest(v), TRACKS).tracks)));
+    expect([...reached].sort()).toEqual(slugs(TRACKS).sort());
+  });
+
+  test("results keep the catalogue order", () => {
+    expect(slugs(matchTracks(interest("code"), TRACKS).tracks)).toEqual(["frontend", "backend", "cloud", "mobile"]);
+  });
+});
+
+describe("matchTracks fallbacks", () => {
+  test("ignores slugs the live list no longer has, and narrows to the rest", () => {
+    const live = [track("frontend"), track("backend")];
+    expect(slugs(matchTracks(interest("code"), live).tracks)).toEqual(["frontend", "backend"]);
+  });
+
+  test("falls back to the whole list when none of the mapped tracks exist", () => {
+    const live = [track("frontend"), track("backend")];
+    expect(matchTracks(interest("security"), live)).toEqual({ tracks: live, narrowed: false });
   });
 
   test("falls back to the whole list for a missing or unknown interest answer", () => {
@@ -46,22 +67,20 @@ describe("matchTracks", () => {
     expect(matchTracks(interest("astrology"), TRACKS)).toEqual({ tracks: TRACKS, narrowed: false });
   });
 
+  test("an empty live list stays empty", () => {
+    expect(matchTracks(interest("code"), [])).toEqual({ tracks: [], narrowed: false });
+  });
+
   test("never returns a track that is not in the input list", () => {
-    for (const option of QUESTIONS.flatMap((q) => q.options)) {
-      const subset = TRACKS.slice(2, 5);
-      for (const t of matchTracks(interest(option.value), subset).tracks) expect(subset).toContain(t);
+    const subset = TRACKS.slice(2, 6);
+    for (const value of Object.keys(INTEREST_TRACKS)) {
+      for (const t of matchTracks(interest(value), subset).tracks) expect(subset).toContain(t);
     }
-    expect(matchTracks(interest("code"), []).tracks).toEqual([]);
   });
 
-  test("matches whole words only, so 'data' does not match 'database'", () => {
-    const tracks = [track("Database Administration", "Infrastructure")];
-    expect(matchTracks(interest("data"), tracks).narrowed).toBe(false);
-  });
-
-  test("every interest option in the quiz has keywords, so none is a dead end", () => {
+  test("every interest option in the quiz has mapped tracks, so none is a dead end", () => {
     const interestQuestion = QUESTIONS.find((q) => q.id === "interest");
-    for (const option of interestQuestion?.options ?? []) expect(INTEREST_KEYWORDS[option.value]?.length).toBeGreaterThan(0);
+    for (const option of interestQuestion?.options ?? []) expect(INTEREST_TRACKS[option.value]?.length).toBeGreaterThan(0);
   });
 });
 
