@@ -6,7 +6,7 @@ import { buildError, kindForStatus } from "@/lib/api/result";
 import { CheckEmailResponseSchema, SubmitResponseSchema } from "@/lib/api/schemas/applications";
 import { OkMessageSchema, OkSchema } from "@/lib/api/schemas/common";
 import { ClaimAcceptResponseSchema, ClaimConfirmedSchema, ClaimStartInfoSchema } from "@/lib/api/schemas/claim";
-import { PortalGateSchema } from "@/lib/api/schemas/portal";
+import { PortalGateSchema, PortalHomeResponseSchema } from "@/lib/api/schemas/portal";
 import { ReferrerMeSchema } from "@/lib/api/schemas/referrer";
 import { StatusMeSchema } from "@/lib/api/schemas/status";
 import { parseFeeResponse } from "@/lib/fee";
@@ -96,6 +96,10 @@ describe("contract: shapes derived from the legacy handlers (not recordable with
     "claim-confirmed-paid": ClaimConfirmedSchema,
     "claim-confirmed-pending": ClaimConfirmedSchema,
     "referrer-me-ok": ReferrerMeSchema,
+    "portal-home-eligible": PortalHomeResponseSchema,
+    "portal-home-stuck": PortalHomeResponseSchema,
+    "portal-home-not-paid": PortalHomeResponseSchema,
+    "portal-state-confirming": PortalGateSchema,
   };
   const ERRORS: Record<string, { kind: string; retryable: boolean; extra?: string }> = {
     "application-submit-busy": { kind: "busy", retryable: true },
