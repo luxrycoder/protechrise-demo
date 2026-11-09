@@ -24,7 +24,7 @@ export const HOME_FAQ: readonly FaqItem[] = [
   {
     "question": "When do classes start?",
     "answer": [
-      "Applications are open now. The full cohort begins October 2026, so apply today to secure your spot."
+      "Applications are open now. The full cohort begins 11 January 2027, so apply today to secure your spot."
     ]
   },
   {

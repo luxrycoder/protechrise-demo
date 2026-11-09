@@ -99,7 +99,7 @@ describe("home page content", () => {
   });
 
   test("keeps the time-sensitive campaign claims in one place so they are easy to update", () => {
-    expect(HOME.campaign).toEqual({ spots: "2500", cohortLabel: "October 2026" });
+    expect(HOME.campaign).toEqual({ spots: "2500", cohortLabel: "January 2027" });
   });
 
   test("home FAQ still carries the fee token so the live fee is filled in", () => {
