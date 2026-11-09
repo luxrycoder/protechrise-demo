@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SIGN_IN_COPY, SIGN_IN_HREF, eyebrowText, gateCopy, screenFromResult, welcomeText, type PortalScreen } from "@/features/portal/portal-screen";
+import { PortalHomeView } from "@/features/portal/portal-home";
+import { SIGN_IN_COPY, SIGN_IN_HREF, gateCopy, screenFromResult, type PortalScreen } from "@/features/portal/portal-screen";
 import { createApi } from "@/lib/api";
 import { nextPollSeconds, type SupportView } from "@/lib/portal";
 import styles from "@/features/portal/portal.module.css";
@@ -80,6 +81,15 @@ export function PortalApp() {
     if (kind !== "loading") heading.current?.focus();
   }, [kind]);
 
+  const signOut = async () => {
+    clearTimer();
+    await api.status.logout();
+    // Even if the call failed the learner asked to leave: show the sign-in prompt. The server session may remain
+    // until it expires, which is the same as the status page's behaviour.
+    polls.current = 0;
+    setScreen({ kind: "signIn" });
+  };
+
   const checkAgain = () => {
     polls.current = 0;
     setGaveUp(false);
@@ -128,15 +138,8 @@ export function PortalApp() {
         </Card>
       );
     }
-    case "home": {
-      const eyebrow = eyebrowText(screen.home);
-      return (
-        <div className={styles.card}>
-          {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-          <h1 className={styles.title} ref={heading} tabIndex={-1}>{welcomeText(screen.home)}</h1>
-        </div>
-      );
-    }
+    case "home":
+      return <PortalHomeView home={screen.home} headingRef={heading} onSignOut={signOut} />;
   }
 }
 

@@ -17,3 +17,28 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 .error { color: #b91c1c; }
+
+/* ---- home ---- */
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.hero { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+.hero .eyebrow { color: var(--color-accent-mint); }
+.hero .lead { color: #d1d5db; margin-bottom: 4px; }
+.hero .title { color: #fff; }
+.countdown { font-size: clamp(1.4rem, 6vw, 2rem); font-weight: 800; line-height: 1.15; color: #fff; margin: 2px 0 8px; }
+.h2 { font-size: 1.1rem; margin: 0 0 12px; }
+.rows { margin: 0; display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.row dt { color: var(--color-muted); font-size: 14px; }
+.row dd { margin: 0; font-weight: 600; font-size: 14px; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.details { margin: 14px 0; }
+.details summary { cursor: pointer; color: var(--color-primary-deep); font-weight: 600; font-size: 14px; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; overflow-wrap: anywhere; color: var(--color-ink); margin: 8px 0 0; }
+.linkButton { background: none; border: none; font: inherit; font-size: 13px; color: var(--color-primary-deep); text-decoration: underline; cursor: pointer; }
+.linkButton:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-primary-tint), 0 0 0 1px var(--color-primary); }
+.linkButton:disabled { opacity: 0.6; cursor: progress; }
+
+@media print {
+  .noPrint { display: none !important; }
+  .page { background: none; padding: 0; min-height: 0; }
+  .card { border: 0; padding: 0; }
+}

@@ -141,3 +141,9 @@ main {
     animation: none !important;
   }
 }
+
+/* Printing a page that marks itself printable (the learner portal's receipt): hide the site header and footer. */
+@media print {
+  body:has([data-portal-receipt]) > header,
+  body:has([data-portal-receipt]) > footer { display: none; }
+}
