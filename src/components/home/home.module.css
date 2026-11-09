@@ -393,7 +393,8 @@
     -webkit-mask-image: none;
   }
 
-  .marquee[data-animated="true"] .marqueeSet[aria-hidden="true"] {
+  .marquee[data-animated="true"] .marqueeSet[aria-hidden="true"],
+  .marquee[data-animated="true"] .testimonial[data-filler="true"] {
     display: none;
   }
 }

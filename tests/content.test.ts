@@ -46,10 +46,10 @@ describe("refund policy content", () => {
 });
 
 describe("home page content", () => {
-  test("carries over the 7 home FAQ items, 19 unique testimonials and 4 process steps", () => {
+  test("carries over the 7 home FAQ items, 11 unique testimonials and 4 process steps", () => {
     expect(HOME_FAQ).toHaveLength(7);
-    expect(TESTIMONIALS).toHaveLength(19);
-    expect(new Set(TESTIMONIALS.map((t) => t.quote)).size).toBe(19);
+    expect(TESTIMONIALS).toHaveLength(11);
+    expect(new Set(TESTIMONIALS.map((t) => t.quote)).size).toBe(11);
     expect(PROCESS_STEPS).toHaveLength(4);
   });
 

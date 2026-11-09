@@ -3,18 +3,20 @@
 import { useMemo, useState } from "react";
 import type { Testimonial } from "@/content/types";
 import { initialsOf } from "@/lib/track-filters";
-import { ALL_SEGMENT, segmentsOf } from "@/lib/testimonial-segments";
+import { ALL_SEGMENT, fillRow, segmentsOf } from "@/lib/testimonial-segments";
 import { PlatformIcon, platformLabel } from "./platform-icon";
 import styles from "./home.module.css";
 
-/** Fewer cards than this don't fill the row, so they sit still instead of looping. */
-const MIN_CARDS_TO_SCROLL = 4;
+/** A single story has nothing to loop past; two or more scroll. */
+const MIN_CARDS_TO_SCROLL = 2;
+/** A set holds at least this many cards (short segments repeat theirs), enough to fill a wide screen. */
+const CARDS_PER_SET = 6;
 /** Seconds each card spends crossing the row, so the pace stays the same whatever the segment's size. */
 const SECONDS_PER_CARD = 10;
 
-function Card({ t }: { readonly t: Testimonial }) {
+function Card({ t, filler }: { readonly t: Testimonial; readonly filler: boolean }) {
   return (
-    <li className={styles.testimonial}>
+    <li className={styles.testimonial} data-filler={filler} aria-hidden={filler ? true : undefined}>
       <figure>
         <blockquote className={styles.quote}>
           <p>“{t.quote}”</p>
@@ -63,7 +65,11 @@ export function Testimonials({ items }: { readonly items: readonly Testimonial[]
   const active = segments.find((s) => s.key === activeKey) ?? segments[0];
   const animated = active.items.length >= MIN_CARDS_TO_SCROLL;
 
-  const cards = active.items.map((t) => <Card key={t.source?.url ?? t.name} t={t} />);
+  const row = fillRow(active.items, animated ? CARDS_PER_SET : 1);
+  const setSize = row.length;
+  const cards = row.map(({ item, copy }) => (
+    <Card key={`${item.source?.url ?? item.name}#${copy}`} t={item} filler={copy > 0} />
+  ));
 
   return (
     <div>
@@ -93,7 +99,7 @@ export function Testimonials({ items }: { readonly items: readonly Testimonial[]
         <div
           key={active.key}
           className={styles.marqueeTrack}
-          style={animated ? { animationDuration: `${active.items.length * SECONDS_PER_CARD}s` } : undefined}
+          style={animated ? { animationDuration: `${setSize * SECONDS_PER_CARD}s` } : undefined}
         >
           <ul className={styles.marqueeSet} aria-label="Student stories">
             {cards}
