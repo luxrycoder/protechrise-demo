@@ -46,10 +46,10 @@ describe("refund policy content", () => {
 });
 
 describe("home page content", () => {
-  test("carries over the 7 home FAQ items, 14 unique testimonials and 4 process steps", () => {
+  test("carries over the 7 home FAQ items, 19 unique testimonials and 4 process steps", () => {
     expect(HOME_FAQ).toHaveLength(7);
-    expect(TESTIMONIALS).toHaveLength(14);
-    expect(new Set(TESTIMONIALS.map((t) => t.quote)).size).toBe(14);
+    expect(TESTIMONIALS).toHaveLength(19);
+    expect(new Set(TESTIMONIALS.map((t) => t.quote)).size).toBe(19);
     expect(PROCESS_STEPS).toHaveLength(4);
   });
 
@@ -69,6 +69,11 @@ describe("home page content", () => {
     for (const t of TESTIMONIALS) {
       if (t.source) expect(t.source.url).toMatch(/^https:\/\//);
     }
+  });
+
+  test("every testimonial has a unique source link, so cards can be keyed by it", () => {
+    const keys = TESTIMONIALS.map((t) => t.source?.url ?? t.name);
+    expect(new Set(keys).size).toBe(TESTIMONIALS.length);
   });
 
   test("every testimonial source is on its own platform's domain", () => {
@@ -96,6 +101,12 @@ describe("home page content", () => {
 describe("findUnsafeInlineHtml", () => {
   test("all shipped inline markup uses only allowed tags and safe link targets", () => {
     for (const html of allInlineHtml()) expect(findUnsafeInlineHtml(html)).toEqual([]);
+  });
+
+  test("no inline-html link leaves the site, because these anchors cannot open in a new tab", () => {
+    const external = allInlineHtml().flatMap((html) => [...html.matchAll(/href="(https?:\/\/[^"]*)"/g)].map((m) => m[1]));
+    // If an outside link is ever needed here, make the renderer add target="_blank" rel="noopener noreferrer" first.
+    expect(external).toEqual([]);
   });
 
   test("flags scripts, event handlers and javascript: links", () => {
