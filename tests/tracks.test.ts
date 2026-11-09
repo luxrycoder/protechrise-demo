@@ -79,12 +79,12 @@ describe("track stats from the API (difficulty and enrolleeCount)", () => {
 
 describe("trackStats", () => {
   test("shows the level and the enrolment, each only when present", () => {
-    expect(trackStats({ difficulty: "intermediate", enrolleeCount: 1240 })).toEqual(["Intermediate", "1,240 enrolled"]);
+    expect(trackStats({ difficulty: "intermediate", enrolleeCount: 1240 })).toEqual(["Intermediate", "1,240 applied"]);
     expect(trackStats({ difficulty: "beginner", enrolleeCount: null })).toEqual(["Beginner"]);
-    expect(trackStats({ difficulty: null, enrolleeCount: 7 })).toEqual(["7 enrolled"]);
+    expect(trackStats({ difficulty: null, enrolleeCount: 7 })).toEqual(["7 applied"]);
   });
 
-  test("shows nothing, no placeholder, when the API sent neither, or no one has enrolled yet", () => {
+  test("shows nothing, no placeholder, when the API sent neither, or no one has applied yet", () => {
     expect(trackStats({})).toEqual([]);
     expect(trackStats({ difficulty: null, enrolleeCount: null })).toEqual([]);
     expect(trackStats({ difficulty: null, enrolleeCount: 0 })).toEqual([]);
