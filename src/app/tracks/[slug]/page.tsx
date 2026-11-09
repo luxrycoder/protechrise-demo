@@ -8,9 +8,11 @@ import { SectionHeader } from "@/components/home/section-header";
 import { StickyApplyBar } from "@/components/track/sticky-apply-bar";
 import { CurriculumList } from "@/components/track/curriculum-list";
 import { FeatureList } from "@/components/track/feature-list";
+import { PitchBlock } from "@/components/track/pitch-block";
 import { QuickFacts } from "@/components/track/quick-facts";
 import { curriculumFor } from "@/content/curricula";
 import { HOME } from "@/content/home";
+import { pitchFor } from "@/content/track-pitches";
 import { loadPublicFee } from "@/lib/fee";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/json-ld";
@@ -72,6 +74,7 @@ export default async function TrackPage({ params }: Params) {
   const related = relatedTracks(data.tracks, slug, RELATED_LIMIT);
   const stats = trackStats(track);
   const curriculum = curriculumFor(track.slug);
+  const pitch = pitchFor(track.slug);
   const facts: { label: string; value: string }[] = [
     ...(track.category ? [{ label: "Category", value: track.category }] : []),
     { label: "Level", value: "Beginner" },
@@ -120,6 +123,7 @@ export default async function TrackPage({ params }: Params) {
         <div className="container">
           <QuickFacts facts={facts} />
           <p className={styles.note}>{HOME.tracks.note}</p>
+          <PitchBlock pitch={pitch} />
         </div>
       </section>
 
