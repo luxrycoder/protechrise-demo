@@ -38,7 +38,7 @@ export function Hero({ isOpen, trackCount }: Props) {
                 {hero.cta}
               </Link>
               <span className={styles.heroNote}>
-                Free to join · {campaign.spots} scholarship spots · {campaign.cohortLabel} cohort
+                Scholarship-funded tuition · {campaign.spots} spots · {campaign.cohortLabel} cohort
               </span>
             </div>
             <ul className={styles.proof}>

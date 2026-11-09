@@ -90,7 +90,7 @@ export default async function TrackPage({ params }: Params) {
     { label: "Level", value: "Beginner" },
     { label: "Format", value: "3 months, live evenings" },
     { label: "Delivery", value: "100% online" },
-    { label: "Tuition", value: "100% funded by the scholarship" },
+    { label: "Tuition", value: "Funded by the scholarship" },
     ...(fee ? [{ label: "Onboarding/certification fee", value: fee }] : []),
   ];
 
