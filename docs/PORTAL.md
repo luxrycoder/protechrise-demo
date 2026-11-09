@@ -3,7 +3,7 @@
 `/portal` is the admissions-side home for a paid learner (issue #46). It shows where they stand, what to do before
 class starts, and opens the learning platform (the LMS). It is **not** the LMS: lessons, quizzes, attendance and
 certificates live there. The portal only exists while the API's `PORTAL_ENABLED` flag is on; when it is off every
-`/api/portal/*` route answers 404 and the page shows an ordinary "Page not found".
+`/api/portal/*` route answers 404 and the page shows a plain "Page not found".
 
 The behaviour mirrors the legacy `waitlist-api/public/portal.html` (`assets/portal.js`, `assets/portal-lms.js`).
 
@@ -12,7 +12,7 @@ The behaviour mirrors the legacy `waitlist-api/public/portal.html` (`assets/port
 | Screen | When |
 |---|---|
 | Sign-in prompt | 401: no session. Links to `/status?next=/portal`; the email link returns the learner to `/portal`. |
-| "Page not found" | 404: the portal is switched off. Deliberately the same words as the site's 404. |
+| "Page not found" | 404: the portal is switched off. A plain not-found page with the same heading as the site's 404 (the body text differs, because the site's own 404 mentions the dev build); it never says "portal". |
 | "We could not load your portal" + Try again | network, timeout, busy, rate limit, server, or an answer that does not match the schema. |
 | "We are confirming your seat" | `confirming`: paid, not cleared yet. Checks again by itself (see below). |
 | "Taking longer than expected" + support | `stuck`. |
