@@ -2,15 +2,15 @@ import type { CurriculumModule } from "@/content/curricula";
 import styles from "./curriculum-list.module.css";
 
 /**
- * A track's modules as a list. A module with a summary expands (a plain <details>, no accordion library); one
- * without is just a titled row, so nothing offers to expand into nothing.
+ * A track's modules as a list. A module with a summary or topics expands (a plain <details>, no accordion library); one
+ * with neither is just a titled row, so nothing offers to expand into nothing.
  */
 export function CurriculumList({ modules }: { readonly modules: readonly CurriculumModule[] }) {
   return (
     <ol className={styles.list}>
       {modules.map((module, index) => (
         <li key={module.title} className={styles.item}>
-          {module.summary ? (
+          {module.summary || module.topics?.length ? (
             <details className={styles.details}>
               <summary className={styles.summary}>
                 <span className={styles.number} aria-hidden="true">
@@ -19,7 +19,14 @@ export function CurriculumList({ modules }: { readonly modules: readonly Curricu
                 <span className={styles.title}>{module.title}</span>
                 {module.duration ? <span className={styles.duration}>{module.duration}</span> : null}
               </summary>
-              <p className={styles.body}>{module.summary}</p>
+              {module.summary ? <p className={styles.body}>{module.summary}</p> : null}
+              {module.topics?.length ? (
+                <ul className={styles.topics}>
+                  {module.topics.map((topic) => (
+                    <li key={topic}>{topic}</li>
+                  ))}
+                </ul>
+              ) : null}
             </details>
           ) : (
             <div className={styles.summary}>
