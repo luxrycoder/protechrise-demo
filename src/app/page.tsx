@@ -51,6 +51,11 @@ export default async function HomePage() {
             <p className={styles.unavailable}>{HOME.tracks.unavailable}</p>
           )}
           <p className={styles.note}>{HOME.tracks.note}</p>
+          {tracks.length > 0 ? (
+            <p className={styles.finderLink}>
+              Not sure where to start? <Link href="/find-my-track">Find your track →</Link>
+            </p>
+          ) : null}
         </div>
       </section>
 

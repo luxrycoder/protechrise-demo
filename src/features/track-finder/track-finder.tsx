@@ -1,0 +1,119 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type CSSProperties } from "react";
+import { trackAccent, type Track } from "@/lib/track-filters";
+import { matchTracks, resultsNote } from "./matcher";
+import { QUESTIONS } from "./questions";
+import type { FinderAnswer } from "./types";
+import styles from "./track-finder.module.css";
+
+/**
+ * A short quiz that narrows the live track list. It only filters real tracks, never invents one: with no
+ * match it shows them all.
+ */
+export function TrackFinder({ tracks }: { readonly tracks: readonly Track[] }) {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<readonly FinderAnswer[]>([]);
+
+  const done = step >= QUESTIONS.length;
+  const question = QUESTIONS[step];
+  const current = question ? answers.find((a) => a.questionId === question.id)?.value : undefined;
+
+  function choose(questionId: string, value: string) {
+    setAnswers((prev) => [...prev.filter((a) => a.questionId !== questionId), { questionId, value }]);
+  }
+
+  function go(next: number) {
+    setStep(next);
+    // Move focus to the new question or the results heading so keyboard and screen-reader users land on them.
+    requestAnimationFrame(() => document.getElementById("finder-focus")?.focus());
+  }
+
+  if (done) {
+    const { tracks: matched, narrowed } = matchTracks(answers, tracks);
+    return (
+      <div className={styles.wrap}>
+        <h2 id="finder-focus" tabIndex={-1} className={styles.resultsTitle}>
+          {narrowed ? (matched.length === 1 ? "Your best match" : "Your best matches") : "Here are all our tracks"}
+        </h2>
+        <p className={styles.resultsNote}>
+          {narrowed ? "" : "We couldn't narrow it down from your answers, so here is everything on offer. "}
+          {resultsNote(answers)}
+        </p>
+        <ul className={styles.results}>
+          {matched.map((track) => (
+            <li key={track.slug} className={styles.result} style={{ "--accent": trackAccent(track.color) } as CSSProperties}>
+              <p className={styles.resultCategory}>{track.category ?? "Career track"}</p>
+              <h3 className={styles.resultName}>{track.name}</h3>
+              {track.blurb ? <p className={styles.resultBlurb}>{track.blurb}</p> : null}
+              <div className={styles.resultLinks}>
+                <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
+                  Apply for this track →
+                </Link>
+                <Link href={`/tracks/${encodeURIComponent(track.slug)}`} className={styles.detailsLink}>
+                  See the details
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className={styles.restart} onClick={() => { setAnswers([]); go(0); }}>
+          Start over
+        </button>
+      </div>
+    );
+  }
+
+  if (!question) return null;
+
+  return (
+    <form
+      className={styles.wrap}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (current) go(step + 1);
+      }}
+    >
+      <p className={styles.progress} aria-live="polite">
+        Question {step + 1} of {QUESTIONS.length}
+      </p>
+      <div className={styles.bar} aria-hidden="true">
+        <span style={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }} />
+      </div>
+      <fieldset className={styles.fieldset}>
+        <legend className={styles.legend} id="finder-focus" tabIndex={-1}>
+          {question.prompt}
+        </legend>
+        <ul className={styles.options}>
+          {question.options.map((option) => {
+            const id = `${question.id}-${option.value}`;
+            return (
+              <li key={option.value} className={styles.option}>
+                <input
+                  type="radio"
+                  id={id}
+                  name={question.id}
+                  value={option.value}
+                  checked={current === option.value}
+                  onChange={() => choose(question.id, option.value)}
+                />
+                <label htmlFor={id}>{option.label}</label>
+              </li>
+            );
+          })}
+        </ul>
+      </fieldset>
+      <div className={styles.actions}>
+        {step > 0 ? (
+          <button type="button" className={styles.back} onClick={() => go(step - 1)}>
+            Back
+          </button>
+        ) : null}
+        <button type="submit" className={`btn btn-primary ${styles.next}`} disabled={!current}>
+          {step === QUESTIONS.length - 1 ? "See my matches" : "Next"}
+        </button>
+      </div>
+    </form>
+  );
+}
