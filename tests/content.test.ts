@@ -65,6 +65,15 @@ describe("home page content", () => {
     }
   });
 
+  test("persona copy stays short and makes no claim the site does not (pay, guarantees, flexible hours, 9-5)", () => {
+    for (const p of PERSONAS) {
+      expect(p.label.length).toBeLessThanOrEqual(30);
+      expect(p.headline.length).toBeLessThanOrEqual(60);
+      expect(p.body.length).toBeLessThanOrEqual(180);
+      expect(`${p.headline} ${p.body}`).not.toMatch(/salary|salaries|\bearn(s|ed|ing)?\b|guarantee|free\b|flexible|9-5|\bjob offer\b/i);
+    }
+  });
+
   test("every testimonial with a source links to a real https URL", () => {
     for (const t of TESTIMONIALS) {
       if (t.source) expect(t.source.url).toMatch(/^https:\/\//);
