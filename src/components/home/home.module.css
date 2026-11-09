@@ -157,17 +157,10 @@
 }
 
 .step {
-  padding: 28px;
+  padding: 24px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card-lg);
   background: var(--color-bg);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.testimonial figure:hover {
-  border-color: var(--color-primary);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px -16px rgba(5, 150, 105, 0.35);
 }
 
 .stepNumber {
@@ -334,10 +327,17 @@ a.testimonialSource:hover {
   gap: 16px;
   height: 100%;
   margin: 0;
-  padding: 24px;
+  padding: 28px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card-lg);
   background: var(--color-bg);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.testimonial figure:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px -16px rgba(5, 150, 105, 0.35);
 }
 
 .quote {
