@@ -72,3 +72,10 @@ summary.summary:focus-visible {
   padding: 0 20px 0 58px;
   color: var(--color-ink-soft);
 }
+
+.duration {
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-ink-soft);
+}

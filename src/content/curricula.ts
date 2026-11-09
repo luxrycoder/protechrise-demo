@@ -1,18 +1,56 @@
 // What each track covers, module by module. Static content, like testimonials.ts and home-faq.ts: it changes
 // rarely, so it needs no API field.
 //
-// This is empty on purpose. It needs the real module titles from whoever owns the curriculum, and a made-up
-// syllabus would be a false promise to applicants. A track with no entry simply gets no "What you'll learn"
-// section (curriculumFor returns null), so adding an entry is all it takes to turn it on:
+// Entries are added only from content the project owner has approved, because a made-up syllabus would be a
+// false promise to applicants. A track with no entry simply gets no "What you'll learn" section (curriculumFor
+// returns null), so adding an entry is all it takes to turn it on:
 //
-//   { trackSlug: "frontend-development", modules: [{ title: "HTML & CSS foundations", summary: "..." }, ...] },
+//   { trackSlug: "frontend", modules: [{ title: "HTML & CSS foundations", duration: "Weeks 1-2", summary: "..." }, ...] },
 //
 // `trackSlug` must match the slug the API returns for the track.
 
-export type CurriculumModule = { readonly title: string; readonly summary?: string };
+// `duration` is free text for when in the 12 weeks the module runs, e.g. "Weeks 1-2".
+export type CurriculumModule = { readonly title: string; readonly summary?: string; readonly duration?: string };
 export type Curriculum = { readonly trackSlug: string; readonly modules: readonly CurriculumModule[] };
 
-export const CURRICULA: readonly Curriculum[] = [];
+export const CURRICULA: readonly Curriculum[] = [
+  {
+    trackSlug: "frontend",
+    modules: [
+      { title: "Internet, HTML and CSS", duration: "Weeks 1-2" },
+      { title: "JavaScript", duration: "Weeks 3-5" },
+      { title: "Git and package managers", duration: "Week 6" },
+      { title: "A framework: React", duration: "Weeks 7-9" },
+      { title: "Web APIs and basic testing", duration: "Week 10" },
+      { title: "Accessibility and performance", duration: "Week 11" },
+      { title: "Deploy a portfolio project", duration: "Week 12" },
+    ],
+  },
+  {
+    trackSlug: "backend",
+    modules: [
+      { title: "JavaScript, Node.js and Git", duration: "Weeks 1-2" },
+      { title: "SQL and relational databases", duration: "Weeks 3-4" },
+      { title: "Express and building APIs", duration: "Weeks 5-6" },
+      { title: "Authentication and basic security", duration: "Week 7" },
+      { title: "Testing", duration: "Week 8" },
+      { title: "Caching and basic CI/CD", duration: "Week 9" },
+      { title: "Deployed API project", duration: "Weeks 10-12" },
+    ],
+  },
+  {
+    trackSlug: "cloud",
+    modules: [
+      { title: "Cloud concepts, with AWS and Google Cloud equivalents", duration: "Weeks 1-2" },
+      { title: "Identity and access", duration: "Weeks 3-4" },
+      { title: "Compute, networking and storage", duration: "Weeks 5-6" },
+      { title: "Databases", duration: "Week 7" },
+      { title: "Serverless", duration: "Week 8" },
+      { title: "Monitoring and governance", duration: "Week 9" },
+      { title: "Deployed cloud project", duration: "Weeks 10-12" },
+    ],
+  },
+];
 
 export function curriculumFor(slug: string, curricula: readonly Curriculum[] = CURRICULA): Curriculum | null {
   return curricula.find((c) => c.trackSlug === slug) ?? null;
