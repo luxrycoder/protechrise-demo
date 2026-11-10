@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { FaqList } from "@/components/faq-list";
 import { CtaBand } from "@/components/home/cta-band";
 import { GlobalReach } from "@/components/home/global-reach";
 import { Hero } from "@/components/home/hero";
 import { SectionHeader } from "@/components/home/section-header";
 import { Testimonials } from "@/components/home/testimonials";
-import { TrackCatalogue } from "@/components/home/track-catalogue";
+import { CourseCarousel } from "@/components/home/course-carousel";
 import { WhoItsFor } from "@/components/home/who-its-for";
 import { JourneyScene } from "@/components/home/journey-scene";
 import { HOME } from "@/content/home";
@@ -47,9 +46,7 @@ export default async function HomePage() {
         <div className="container">
           <SectionHeader id="tracks-title" {...HOME.tracks} />
           {tracks.length > 0 ? (
-            <Suspense fallback={null}>
-              <TrackCatalogue tracks={tracks} />
-            </Suspense>
+            <CourseCarousel tracks={tracks} />
           ) : (
             <p className={styles.unavailable}>{HOME.tracks.unavailable}</p>
           )}

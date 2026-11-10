@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useState, type CSSProperties } from "react";
-import { trackAccent, type Track } from "@/lib/track-filters";
+import { useState } from "react";
+import { CourseCardGrid } from "@/components/home/course-card-grid";
+import type { Track } from "@/lib/track-filters";
 import { answersQuery, matchTracks, resultsNote } from "./matcher";
 import { INTEREST_QUESTION_ID, QUESTIONS, UNSURE_VALUE } from "./questions";
 import type { FinderAnswer } from "./types";
@@ -59,25 +59,7 @@ export function TrackFinder({
             Applications are closed right now. Please check back soon.
           </p>
         )}
-        <ul className={styles.results}>
-          {matched.map((track) => (
-            <li key={track.slug} className={styles.result} style={{ "--accent": trackAccent(track.color) } as CSSProperties}>
-              <p className={styles.resultCategory}>{track.category ?? "Career track"}</p>
-              <h3 className={styles.resultName}>{track.name}</h3>
-              {track.blurb ? <p className={styles.resultBlurb}>{track.blurb}</p> : null}
-              <div className={styles.resultLinks}>
-                {isOpen ? (
-                  <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
-                    Apply for this track →
-                  </Link>
-                ) : null}
-                <Link href={`/tracks/${encodeURIComponent(track.slug)}`} className={styles.detailsLink}>
-                  See the details
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <CourseCardGrid tracks={matched} catalogue={tracks} apply={isOpen} />
         <button type="button" className={styles.restart} onClick={() => { setAnswers([]); go(0); }}>
           Start over
         </button>

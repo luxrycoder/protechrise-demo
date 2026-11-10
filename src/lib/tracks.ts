@@ -27,7 +27,9 @@ const TrackSchema = z.object({
     .nullish()
     .transform((v) => (v && HEX_COLOR.test(v) ? v.toUpperCase() : null)),
   sortOrder: z.number(),
-  // Both are newer API fields. Each is checked on its own and falls back to null, so an API that does not send
+  // Newer API fields. `instructor` is shown on the home cards only when present and non-blank.
+  instructor: z.string().nullish().transform((v) => v?.trim() || null).catch(null),
+  // Both of these are newer API fields too. Each is checked on its own and falls back to null, so an API that does not send
   // them yet, or one odd value, never drops the track or hides the others.
   difficulty: z.enum(DIFFICULTIES).nullish().transform((v) => v ?? null).catch(null),
   enrolleeCount: z.number().int().nonnegative().nullish().transform((v) => v ?? null).catch(null),

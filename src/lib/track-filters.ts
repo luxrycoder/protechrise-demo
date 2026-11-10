@@ -8,6 +8,8 @@ export type Track = {
   /** Validated 6-digit hex without "#", or null. */
   readonly color: string | null;
   readonly sortOrder: number;
+  /** The track's instructor, when the API sends one. Absent (or null) from an API that does not send it yet. */
+  readonly instructor?: string | null;
   /** Editorial level set by the curriculum owner. Absent (or null) from an API that does not send it yet. */
   readonly difficulty?: Difficulty | null;
   /** People who have applied to the track. Absent (or null) from an API that does not send it yet. */
