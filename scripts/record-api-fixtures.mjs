@@ -47,13 +47,32 @@ const CASES = [
   ["portal-home-anonymous", "GET", "/api/portal/home"],
 ];
 
+// Signed-in portal recordings (issue #141). Sign in on the dev site, copy the applicant session cookie from the
+// browser, and pass it through the environment only. It is sent as a Cookie header and is never printed or written.
+//   PORTAL_SESSION_COOKIE='name=value' PORTAL_LABEL=eligible node scripts/record-api-fixtures.mjs <dev-api>
+// Writes portal-home-<label>.json and portal-state-<label>.json (GET only, nothing is changed). Run it once per state.
+const cookie = process.env.PORTAL_SESSION_COOKIE ?? "";
+const label = (process.env.PORTAL_LABEL ?? "").trim();
+if (cookie && !/^[a-z0-9-]{1,40}$/.test(label)) {
+  console.error("Set PORTAL_LABEL (lowercase letters, digits, dashes) with PORTAL_SESSION_COOKIE, for example eligible or stuck.");
+  process.exit(1);
+}
+if (/[\r\n]/.test(cookie)) {
+  console.error("PORTAL_SESSION_COOKIE must be a single line.");
+  process.exit(1);
+}
+if (cookie) {
+  CASES.length = 0; // signed-in mode records only the portal calls below
+  CASES.push([`portal-home-${label}`, "GET", "/api/portal/home"], [`portal-state-${label}`, "GET", "/api/portal/state"]);
+}
+
 await mkdir(OUT, { recursive: true });
 let failures = 0;
 for (const [name, method, apiPath, body] of CASES) {
   try {
     const res = await fetch(`${origin}${apiPath}`, {
       method,
-      headers: { Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      headers: { Accept: "application/json", ...(cookie ? { Cookie: cookie } : {}), ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const text = await res.text();
