@@ -18,14 +18,14 @@ export const DIFFICULTIES = ["beginner", "intermediate", "advanced"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /**
- * The extra facts to show on a track's card and page: its level and how many are enrolled. Each appears only when
- * the API supplied a real value, so an API that does not send them yet shows nothing (no placeholder, no "0 enrolled").
+ * The extra facts to show on a track's card and page: its level and how many have applied. Each appears only when
+ * the API supplied a real value, so an API that does not send them yet shows nothing (no placeholder, no "0 applied").
  */
 export function trackStats(track: Pick<Track, "difficulty" | "enrolleeCount">): string[] {
   const stats: string[] = [];
   if (track.difficulty) stats.push(track.difficulty.charAt(0).toUpperCase() + track.difficulty.slice(1));
   if (typeof track.enrolleeCount === "number" && track.enrolleeCount > 0) {
-    stats.push(`${track.enrolleeCount.toLocaleString("en-US")} enrolled`);
+    stats.push(`${track.enrolleeCount.toLocaleString("en-US")} applied`);
   }
   return stats;
 }
