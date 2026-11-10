@@ -68,7 +68,7 @@ export function TrackFinder({
               <div className={styles.resultLinks}>
                 {isOpen ? (
                   <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
-                    Apply →
+                    Apply for this track →
                   </Link>
                 ) : null}
                 <Link href={`/tracks/${encodeURIComponent(track.slug)}`} className={styles.detailsLink}>
