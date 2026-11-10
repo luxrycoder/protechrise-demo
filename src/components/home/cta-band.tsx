@@ -14,7 +14,7 @@ export function CtaBand({ isOpen }: { readonly isOpen: boolean }) {
         <Link href="/apply" className={`btn ${styles.ctaButton}`}>
           {cta.button}
         </Link>
-        <p className={styles.ctaNote}>Free to join · {campaign.spots} scholarship spots</p>
+        <p className={styles.ctaNote}>Scholarship-funded tuition · {campaign.spots} spots</p>
       </div>
     </section>
   );

@@ -43,7 +43,7 @@ export default async function TrackOpenGraphImage({ params }: Props) {
             {track?.name ?? "Career track"}
           </div>
           <div style={{ display: "flex", marginTop: 28, fontSize: 32, color: "#4b5563" }}>
-            3 months · live online · 100% tuition funded
+            3 months · live online · scholarship-funded tuition
           </div>
         </div>
         <div style={{ display: "flex", height: 10, width: 220, background: accent, borderRadius: 5 }} />

@@ -74,6 +74,10 @@ describe("home page content", () => {
     }
   });
 
+  test("the hero does not claim 100% funding or free entry (the live scholarship is a percentage and there is a fee)", () => {
+    expect(HOME.hero.sub).not.toMatch(/100%|\bfree\b/i);
+  });
+
   test("every testimonial with a source links to a real https URL", () => {
     for (const t of TESTIMONIALS) {
       if (t.source) expect(t.source.url).toMatch(/^https:\/\//);

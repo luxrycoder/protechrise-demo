@@ -11,7 +11,7 @@ export const HOME = {
     badge: "Scholarship Applications Open",
     headline: ["Build Skills That", "Shape Your"],
     emphasis: "Future.",
-    sub: "Africa's scholarship-first tech academy. 3 intensive months of live classes, real mentors, and career support until you land your first role. 100% tuition funded.",
+    sub: "Africa's scholarship-first tech academy. 3 intensive months of live classes, real mentors, and career support until you land your first role. Tuition funded by a scholarship.",
     cta: "Apply Now →",
   },
   tracks: {
