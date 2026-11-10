@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { GridCanvas } from "./grid-canvas";
 import { InlineHtml } from "@/components/inline-html";
@@ -96,12 +97,19 @@ export function JourneyScene({ theme = "light" }: Props) {
             </div>
             {steps.map((s, i) => (
               <article key={s.id} className={styles.mStep}>
-                <p className={styles.mEyebrow}>Step {s.n.replace(".", "")}</p>
-                <h3 className={styles.mTitle}>{s.title}</h3>
-                <InlineHtml as="p" html={s.html} className={styles.mBody} />
                 <div className={styles.mVisual}>
                   {mode === "mobile" ? <StepIllustration index={i} /> : null}
                 </div>
+                <motion.div
+                  initial={{ opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.6, ease: "easeOut" }}
+                >
+                  <p className={styles.mEyebrow}>Step {s.n.replace(".", "")}</p>
+                  <h3 className={styles.mTitle}>{s.title}</h3>
+                  <InlineHtml as="p" html={s.html} className={styles.mBody} />
+                </motion.div>
               </article>
             ))}
           </div>
