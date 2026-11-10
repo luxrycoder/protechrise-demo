@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { trackAccent, type Track } from "@/lib/track-filters";
-import { matchTracks, resultsNote } from "./matcher";
-import { QUESTIONS } from "./questions";
+import { answersQuery, matchTracks, resultsNote } from "./matcher";
+import { INTEREST_QUESTION_ID, QUESTIONS, UNSURE_VALUE } from "./questions";
 import type { FinderAnswer } from "./types";
 import styles from "./track-finder.module.css";
 
@@ -12,9 +12,19 @@ import styles from "./track-finder.module.css";
  * A short quiz that narrows the live track list. It only filters real tracks, never invents one: with no
  * match it shows them all.
  */
-export function TrackFinder({ tracks }: { readonly tracks: readonly Track[] }) {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<readonly FinderAnswer[]>([]);
+export function TrackFinder({
+  tracks,
+  isOpen,
+  initialAnswers = [],
+}: {
+  readonly tracks: readonly Track[];
+  /** False when no cohort is taking applications, so results do not offer to apply. */
+  readonly isOpen: boolean;
+  /** A full set of answers read from the URL, so a shared or refreshed link shows the same result. */
+  readonly initialAnswers?: readonly FinderAnswer[];
+}) {
+  const [step, setStep] = useState(initialAnswers.length > 0 ? QUESTIONS.length : 0);
+  const [answers, setAnswers] = useState<readonly FinderAnswer[]>(initialAnswers);
 
   const done = step >= QUESTIONS.length;
   const question = QUESTIONS[step];
@@ -26,21 +36,29 @@ export function TrackFinder({ tracks }: { readonly tracks: readonly Track[] }) {
 
   function go(next: number) {
     setStep(next);
+    // Keep the result in the address (answers are not personal data) so a refresh or a shared link shows it again.
+    window.history.replaceState(null, "", next >= QUESTIONS.length ? `?${answersQuery(answers)}` : window.location.pathname);
     // Move focus to the new question or the results heading so keyboard and screen-reader users land on them.
     requestAnimationFrame(() => document.getElementById("finder-focus")?.focus());
   }
 
   if (done) {
     const { tracks: matched, narrowed } = matchTracks(answers, tracks);
+    const unsure = answers.find((a) => a.questionId === INTEREST_QUESTION_ID)?.value === UNSURE_VALUE;
     return (
       <div className={styles.wrap}>
         <h2 id="finder-focus" tabIndex={-1} className={styles.resultsTitle}>
           {narrowed ? (matched.length === 1 ? "Your best match" : "Your best matches") : "Here are all our tracks"}
         </h2>
         <p className={styles.resultsNote}>
-          {narrowed ? "" : "We couldn't narrow it down from your answers, so here is everything on offer. "}
+          {narrowed || unsure ? "" : "We couldn't narrow it down from your answers, so here is everything on offer. "}
           {resultsNote(answers)}
         </p>
+        {isOpen ? null : (
+          <p className={styles.resultsNote} role="status">
+            Applications are closed right now. Please check back soon.
+          </p>
+        )}
         <ul className={styles.results}>
           {matched.map((track) => (
             <li key={track.slug} className={styles.result} style={{ "--accent": trackAccent(track.color) } as CSSProperties}>
@@ -48,9 +66,11 @@ export function TrackFinder({ tracks }: { readonly tracks: readonly Track[] }) {
               <h3 className={styles.resultName}>{track.name}</h3>
               {track.blurb ? <p className={styles.resultBlurb}>{track.blurb}</p> : null}
               <div className={styles.resultLinks}>
-                <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
-                  Apply →
-                </Link>
+                {isOpen ? (
+                  <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
+                    Apply →
+                  </Link>
+                ) : null}
                 <Link href={`/tracks/${encodeURIComponent(track.slug)}`} className={styles.detailsLink}>
                   See the details
                 </Link>

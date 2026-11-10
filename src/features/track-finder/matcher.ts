@@ -1,5 +1,5 @@
 import type { Track } from "@/lib/track-filters";
-import { EVENINGS_QUESTION_ID, INTEREST_QUESTION_ID } from "./questions";
+import { EVENINGS_QUESTION_ID, INTEREST_QUESTION_ID, QUESTIONS } from "./questions";
 import type { FinderAnswer } from "./types";
 
 /**
@@ -49,4 +49,24 @@ export function resultsNote(answers: readonly FinderAnswer[]): string {
   }
   if (value(EVENINGS_QUESTION_ID) === "no") parts.push("Sessions are recorded too.");
   return parts.join(" ");
+}
+
+/**
+ * Reads answers back from URL parameters (one per question id). Returns them only when every question has a
+ * valid option, so a shared or edited link can never show a half-answered or made-up result.
+ */
+export function parseAnswers(params: Readonly<Record<string, string | readonly string[] | undefined>>): readonly FinderAnswer[] {
+  const answers: FinderAnswer[] = [];
+  for (const question of QUESTIONS) {
+    const raw = params[question.id];
+    const value = typeof raw === "string" ? raw : undefined;
+    if (!value || !question.options.some((o) => o.value === value)) return [];
+    answers.push({ questionId: question.id, value });
+  }
+  return answers;
+}
+
+/** The query string that carries a full set of answers. */
+export function answersQuery(answers: readonly FinderAnswer[]): string {
+  return new URLSearchParams(answers.map((a) => [a.questionId, a.value])).toString();
 }
