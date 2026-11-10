@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { PortalCompleteResponseSchema, PortalHomeResponseSchema, type PortalHome, type PortalTask } from "@/lib/api/schemas/portal";
 import {
-  checklistSummary, completionInput, countdownText, formatDay, formatInstant, instantMs, interpretPortal, isActionable, isHandoffUrl,
+  checklistSummary, completionInput, countdownText, formatDay, formatInstant, instantMs, handoffHref, interpretPortal, isActionable, parseLmsOrigin,
   replaceTask, requiredLeft, retryDelaySeconds, safeLink, safeSupportUrl, startText, supportView, validTimeZone, DEFAULT_SUPPORT_TEXT,
 } from "@/lib/portal";
 
@@ -30,24 +30,82 @@ describe("safeSupportUrl and supportView", () => {
   });
 });
 
-describe("isHandoffUrl", () => {
-  const ticket = "A".repeat(43);
-  test("accepts the exact hand-off shape", () => {
-    expect(isHandoffUrl(`https://lms.example.com/academy/handoff#${ticket}`)).toBe(true);
-    expect(isHandoffUrl(`http://localhost:3000/academy/handoff#${ticket}`)).toBe(true);
+describe("parseLmsOrigin", () => {
+  test("an https origin, normalised", () => {
+    expect(parseLmsOrigin("https://learn.example.com")).toBe("https://learn.example.com");
+    expect(parseLmsOrigin(" https://learn.example.com/ ")).toBe("https://learn.example.com");
+    expect(parseLmsOrigin("HTTPS://Learn.Example.com:8443/")).toBe("https://learn.example.com:8443");
+  });
+  test("plain http only for this machine, and only when allowed", () => {
+    expect(parseLmsOrigin("http://localhost:3000")).toBeNull();
+    expect(parseLmsOrigin("http://localhost:3000", true)).toBe("http://localhost:3000");
+    expect(parseLmsOrigin("http://127.0.0.1:3000/", true)).toBe("http://127.0.0.1:3000");
+    expect(parseLmsOrigin("http://learn.example.com", true)).toBeNull();
+    expect(parseLmsOrigin("http://localhost.evil.example", true)).toBeNull();
   });
   test.each([
-    ["wrong path", `https://lms.example.com/other#${"A".repeat(43)}`],
-    ["plain http off this machine", `http://lms.example.com/academy/handoff#${"A".repeat(43)}`],
-    ["a query string", `https://lms.example.com/academy/handoff?x=1#${"A".repeat(43)}`],
-    ["credentials", `https://u:p@lms.example.com/academy/handoff#${"A".repeat(43)}`],
-    ["a short ticket", "https://lms.example.com/academy/handoff#abc"],
-    ["no ticket", "https://lms.example.com/academy/handoff"],
+    ["a path", "https://learn.example.com/academy"],
+    ["a query", "https://learn.example.com/?x=1"],
+    ["a fragment", "https://learn.example.com/#x"],
+    ["credentials", "https://u:p@learn.example.com"],
+    ["a different scheme", "ftp://learn.example.com"],
+    ["no scheme", "learn.example.com"],
+    ["whitespace inside", "https://learn .example.com"],
+    ["a newline inside", "https://learn.exam\nple.com"],
+    ["a backslash", "https://learn.example.com\\@evil.example"],
+    ["empty", ""],
+  ])("refuses %s", (_n, v) => expect(parseLmsOrigin(v, true)).toBeNull());
+  test("refuses non-strings; trims the whitespace an env file leaves around a value", () => {
+    for (const v of [undefined, null, 5, {}]) expect(parseLmsOrigin(v)).toBeNull();
+    expect(parseLmsOrigin("https://learn.example.com\n")).toBe("https://learn.example.com");
+  });
+});
+
+describe("handoffHref", () => {
+  const ticket = "A".repeat(43);
+  const origin = "https://learn.example.com";
+  const good = `${origin}/academy/handoff#${ticket}`;
+  test("accepts the exact hand-off address on the configured origin, and returns the parsed href", () => {
+    expect(handoffHref(good, origin)).toBe(good);
+    expect(handoffHref(`HTTPS://LEARN.EXAMPLE.COM/academy/handoff#${ticket}`, origin)).toBe(good);
+    expect(handoffHref(`http://localhost:3000/academy/handoff#${ticket}`, "http://localhost:3000")).toBe(`http://localhost:3000/academy/handoff#${ticket}`);
+  });
+  test("nothing is accepted without a configured origin", () => {
+    expect(handoffHref(good, null)).toBeNull();
+    expect(handoffHref(good, undefined)).toBeNull();
+    expect(handoffHref(good, "")).toBeNull();
+  });
+  test.each([
+    ["an attacker host with the right path", `https://evil.example/academy/handoff#${ticket}`],
+    ["a look-alike suffix host", `https://learn.example.com.evil.example/academy/handoff#${ticket}`],
+    ["a look-alike prefix host", `https://evil-learn.example.com/academy/handoff#${ticket}`],
+    ["a user-info trick", `https://learn.example.com@evil.example/academy/handoff#${ticket}`],
+    ["credentials on the real host", `https://u:p@learn.example.com/academy/handoff#${ticket}`],
+    ["a different port", `https://learn.example.com:8443/academy/handoff#${ticket}`],
+    ["a unicode look-alike host", `https://learn.exampl\u0435.com/academy/handoff#${ticket}`],
+    ["plain http on the real host", `http://learn.example.com/academy/handoff#${ticket}`],
+    ["http loopback when the origin is the real one", `http://localhost:9999/academy/handoff#${ticket}`],
+    ["another path", `${origin}/login#${ticket}`],
+    ["a trailing slash", `${origin}/academy/handoff/#${ticket}`],
+    ["an encoded path", `${origin}/academy/%68andoff#${ticket}`],
+    ["a query", `${origin}/academy/handoff?next=//evil.example#${ticket}`],
+    ["a 44-character ticket", `${good}A`],
+    ["a 42-character ticket", `${origin}/academy/handoff#${ticket.slice(1)}`],
+    ["a ticket with a slash", `${origin}/academy/handoff#${"A".repeat(42)}/`],
+    ["no ticket", `${origin}/academy/handoff`],
+    ["a trailing newline", `${good}\n`],
+    ["a tab inside", `https://learn.exam\tple.com/academy/handoff#${ticket}`],
+    ["a backslash", `https://evil.example\\@learn.example.com/academy/handoff#${ticket}`],
+    ["javascript:", `javascript:alert(1)//${origin}/academy/handoff#${ticket}`],
     ["not a URL", "nope"],
-  ])("refuses %s", (_n, url) => expect(isHandoffUrl(url)).toBe(false));
+  ])("refuses %s", (_n, url) => expect(handoffHref(url, origin)).toBeNull());
   test("refuses non-strings", () => {
-    expect(isHandoffUrl(undefined)).toBe(false);
-    expect(isHandoffUrl(42)).toBe(false);
+    for (const v of [undefined, null, 42, {}, []]) expect(handoffHref(v, origin)).toBeNull();
+  });
+  test("dot segments cannot smuggle another path past the check", () => {
+    // The browser would open the normalised address, which is what is checked and returned.
+    expect(handoffHref(`${origin}/x/../academy/handoff#${ticket}`, origin)).toBe(good);
+    expect(handoffHref(`${origin}/academy/handoff/../login#${ticket}`, origin)).toBeNull();
   });
 });
 

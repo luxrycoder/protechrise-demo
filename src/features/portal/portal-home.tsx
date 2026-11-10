@@ -43,12 +43,14 @@ type Props = {
   readonly onSessionEnded: () => void;
   /** Load the home again (the learner is no longer eligible, or an item is gone). */
   readonly onReload: () => void;
+  /** The only origin an LMS hand-off address may point to; null means the hand-off is not offered. */
+  readonly lmsOrigin: string | null;
 };
 
-export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded, onReload }: Props) {
+export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded, onReload, lmsOrigin }: Props) {
   const view = buildHomeView(home);
   const zone = home.schedule?.cohortTimezone;
-  const lms = lmsCardView(home.lms, zone);
+  const lms = lmsCardView(home.lms, zone, lmsOrigin);
   const announcements = announcementsView(home.items?.announcements ?? [], zone);
   const events = eventsView(home.items?.events ?? [], zone);
   const now = useNow();
@@ -84,7 +86,7 @@ export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded, on
         </section>
       ) : null}
 
-      {lms ? <LmsCard lms={lms} support={view.support} onSessionEnded={onSessionEnded} /> : null}
+      {lms ? <LmsCard lms={lms} support={view.support} lmsOrigin={lmsOrigin} onSessionEnded={onSessionEnded} /> : null}
 
       {home.items && checklistView(home.items.tasks) ? (
         <Checklist initial={home.items.tasks} onSessionEnded={onSessionEnded} onReload={onReload} />
@@ -179,6 +181,7 @@ function Rows({ rows }: { readonly rows: readonly DetailRow[] }) {
 type LmsCardProps = {
   readonly lms: LmsCardView;
   readonly support: SupportView;
+  readonly lmsOrigin: string | null;
   readonly onSessionEnded: () => void;
 };
 
@@ -186,7 +189,7 @@ type LmsCardProps = {
  * The classroom door. The one-time address is requested only when the learner presses the button, held in a local
  * variable and handed straight to the browser: it is never stored, logged or rendered (it carries a secret).
  */
-function LmsCard({ lms, support, onSessionEnded }: LmsCardProps) {
+function LmsCard({ lms, support, lmsOrigin, onSessionEnded }: LmsCardProps) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const inFlight = useRef(false);
@@ -208,7 +211,7 @@ function LmsCard({ lms, support, onSessionEnded }: LmsCardProps) {
     inFlight.current = true;
     setBusy(true);
     setFailed(false);
-    const outcome = lmsOpenOutcome(await api.status.lmsHandoff());
+    const outcome = lmsOpenOutcome(await api.status.lmsHandoff(), lmsOrigin);
     if (outcome.kind === "open") {
       // Stay disabled: the browser is leaving.
       window.location.assign(outcome.url);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PortalApp } from "@/features/portal/portal-app";
+import { loadLmsOrigin } from "@/lib/lms-origin";
 import styles from "@/features/portal/portal.module.css";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export default function PortalPage() {
   return (
     <section className={styles.page}>
       <div className={styles.main}>
-        <PortalApp />
+        <PortalApp lmsOrigin={loadLmsOrigin()} />
       </div>
     </section>
   );

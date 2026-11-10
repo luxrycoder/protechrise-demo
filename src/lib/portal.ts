@@ -49,22 +49,46 @@ export function supportView(support: PortalSupport | null | undefined): SupportV
 
 const TICKET_FRAGMENT = /^#[A-Za-z0-9_-]{43}$/;
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const HANDOFF_PATH = "/academy/handoff";
 
 /**
- * True only for the exact LMS hand-off address the API mints: https (http only on this machine), the hand-off path,
- * no query, no credentials, and a ticket-shaped fragment. Anything else is never navigated to.
+ * The LMS origin this site may hand a learner to (the `LMS_ORIGIN` setting): an origin only, https, no path, query,
+ * fragment or credentials. Plain http is accepted only for this machine and only when `allowLoopbackHttp` is true
+ * (never in a production build). Anything else, including a missing value, is `null`: the hand-off then fails closed.
+ * This mirrors how waitlist-api reads `LMS_DASHBOARD_URL` before it will mint a ticket.
+ */
+export function parseLmsOrigin(value: unknown, allowLoopbackHttp = false): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  if (!text || /[\s\u0000-\u001f\u007f\\]/.test(text)) return null;
+  let url: URL;
+  try {
+    url = new URL(text);
+  } catch {
+    return null;
+  }
+  const secure = url.protocol === "https:" || (allowLoopbackHttp && url.protocol === "http:" && LOOPBACK.has(url.hostname));
+  if (!secure || url.username || url.password || url.search || url.hash || url.pathname !== "/") return null;
+  return url.origin;
+}
+
+/**
+ * The LMS hand-off address to navigate to, or null. It must be on exactly `lmsOrigin` (scheme, host and port), at the
+ * hand-off path, with no query or credentials and a ticket-shaped fragment. With no configured origin nothing is
+ * accepted. Returns the parsed `href`, never the raw string, so what is checked is what the browser opens.
  * The address carries a secret in its fragment: do not log, store or send it anywhere.
  */
-export function isHandoffUrl(value: unknown): value is string {
-  if (typeof value !== "string") return false;
+export function handoffHref(value: unknown, lmsOrigin: string | null | undefined): string | null {
+  if (typeof value !== "string" || !lmsOrigin) return null;
+  if (/[\s\u0000-\u001f\u007f\\]/.test(value)) return null;
   let url: URL;
   try {
     url = new URL(value);
   } catch {
-    return false;
+    return null;
   }
-  const secure = url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK.has(url.hostname));
-  return secure && url.pathname === "/academy/handoff" && !url.search && !url.username && !url.password && TICKET_FRAGMENT.test(url.hash);
+  const ok = url.origin === lmsOrigin && url.pathname === HANDOFF_PATH && !url.search && !url.username && !url.password && TICKET_FRAGMENT.test(url.hash);
+  return ok ? url.href : null;
 }
 
 /** A valid IANA time zone name, or `fallback`. A bad value must never throw in `Intl`. */

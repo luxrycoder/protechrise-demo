@@ -13,9 +13,19 @@ const STATUS_LABELS: Readonly<Record<string, string>> = {
 
 export const statusLabel = (status: string): string => STATUS_LABELS[status] ?? status.replaceAll("_", " ");
 
-/** A path on this site. Anything else (another host, protocol-relative, backslash tricks) is not followed. */
+/**
+ * A path on this site, and nothing else. Same rules as waitlist-api's `isSafeLocalPath`: starts with a single "/", no
+ * backslash and no control characters (a tab or newline is dropped by the browser, so "/\t/evil.example" would become
+ * "//evil.example" and leave the site), and not absurdly long.
+ */
 export const isSafeLocalPath = (value: string | null | undefined): value is string =>
-  typeof value === "string" && value.startsWith("/") && value[1] !== "/" && value[1] !== "\\";
+  typeof value === "string" &&
+  value.length > 0 &&
+  value.length <= 2048 &&
+  value[0] === "/" &&
+  value[1] !== "/" &&
+  value[1] !== "\\" &&
+  !/[\u0000-\u001f\u007f\\]/.test(value);
 
 /** Format in the zone captured when the applicant applied, so the page reads the same on every device. */
 export function formatTimestamp(value: string, timeZone?: string | null): string {
