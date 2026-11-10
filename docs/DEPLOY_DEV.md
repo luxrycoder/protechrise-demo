@@ -23,6 +23,7 @@ Create a new application from `tech-rise-academy`, base directory `/waitlist-api
 3. Runtime variable `API_ORIGIN=https://dev-api.protechrise.com`. It is read at runtime by the proxy (`src/proxy.ts`), so no
    build argument is needed and the image builds without it.
 4. Runtime variables: `SITE_URL=https://dev.protechrise.com`, `DEV_NOINDEX=true`, `DEV_BASIC_AUTH_USER`, `DEV_BASIC_AUTH_PASS` (choose a strong password).
+   Also `LMS_ORIGIN` (the dev LMS origin, the same value as the dev waitlist-api's `LMS_DASHBOARD_URL`, for example `https://learn-dev.protechrise.com`). Without it the "Open the LMS" buttons on `/portal` and `/status` are not offered, by design.
 5. Stop (do not delete) the old demo service that owns `dev.protechrise.com`, then set this service's domain to
    `https://dev.protechrise.com` and deploy.
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { StatusPortal } from "@/features/status/status-portal";
+import { loadLmsOrigin } from "@/lib/lms-origin";
 import styles from "@/features/status/status.module.css";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default async function StatusPage({ searchParams }: Props) {
   return (
     <section className={styles.page}>
       <div className={styles.main}>
-        <StatusPortal expired={first(params.expired)} next={first(params.next)} />
+        <StatusPortal expired={first(params.expired)} next={first(params.next)} lmsOrigin={loadLmsOrigin()} />
       </div>
     </section>
   );

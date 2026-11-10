@@ -184,9 +184,15 @@ describe("describeLms", () => {
 });
 
 describe("handoffOutcome", () => {
+  const ORIGIN = "https://learn.example.com";
   const url = "https://learn.example.com/academy/handoff#" + "A".repeat(43);
   test("opens a well-formed hand-off address", () => {
-    expect(handoffOutcome({ ok: true, data: { ok: true, state: "ready", handoffUrl: url } })).toEqual({ kind: "open", url });
+    expect(handoffOutcome({ ok: true, data: { ok: true, state: "ready", handoffUrl: url } }, ORIGIN)).toEqual({ kind: "open", url });
+  });
+  test("an address on another origin, or with no configured origin, is refused", () => {
+    const evil = "https://evil.example/academy/handoff#" + "A".repeat(43);
+    expect(handoffOutcome({ ok: true, data: { ok: true, state: "ready", handoffUrl: evil } }, ORIGIN)).toEqual({ kind: "state", data: { state: "unavailable" } });
+    expect(handoffOutcome({ ok: true, data: { ok: true, state: "ready", handoffUrl: url } }, null)).toEqual({ kind: "state", data: { state: "unavailable" } });
   });
   test.each([
     "http://learn.example.com/academy/handoff#x",
@@ -195,18 +201,18 @@ describe("handoffOutcome", () => {
     "javascript:alert(1)",
     "not a url",
   ])("refuses %s", (bad) => {
-    expect(handoffOutcome({ ok: true, data: { ok: true, state: "ready", handoffUrl: bad } })).toEqual({ kind: "state", data: { state: "unavailable" } });
+    expect(handoffOutcome({ ok: true, data: { ok: true, state: "ready", handoffUrl: bad } }, ORIGIN)).toEqual({ kind: "state", data: { state: "unavailable" } });
   });
   test("a response without an address shows the state it reports", () => {
-    expect(handoffOutcome({ ok: true, data: { ok: true, state: "ready" } })).toEqual({ kind: "state", data: { state: "unavailable" } });
+    expect(handoffOutcome({ ok: true, data: { ok: true, state: "ready" } }, ORIGIN)).toEqual({ kind: "state", data: { state: "unavailable" } });
   });
   test("a not-ready answer shows the state the API reports", () => {
-    expect(handoffOutcome(err("conflict", 409, "x", { ok: false, state: "preparing" }))).toEqual({ kind: "state", data: { state: "preparing" } });
+    expect(handoffOutcome(err("conflict", 409, "x", { ok: false, state: "preparing" }), ORIGIN)).toEqual({ kind: "state", data: { state: "preparing" } });
   });
   test("a lost session asks to sign in again", () => {
-    expect(handoffOutcome(err("unauthorized", 401))).toEqual({ kind: "signedOut" });
+    expect(handoffOutcome(err("unauthorized", 401), ORIGIN)).toEqual({ kind: "signedOut" });
   });
   test("an error without a state is unavailable", () => {
-    expect(handoffOutcome(err("server", 500))).toEqual({ kind: "state", data: { state: "unavailable" } });
+    expect(handoffOutcome(err("server", 500), ORIGIN)).toEqual({ kind: "state", data: { state: "unavailable" } });
   });
 });

@@ -1,6 +1,7 @@
 import { formatTimestamp } from "@/features/status/status-view";
 import type { ApiResult } from "@/lib/api/result";
 import type { StatusLms, StatusMe } from "@/lib/api/schemas/status";
+import { handoffHref } from "@/lib/portal";
 
 /**
  * The actions on the status page, as pure functions: change course, switch between cohorts, and open the learning
@@ -131,23 +132,12 @@ export type HandoffOutcome =
   | { readonly kind: "state"; readonly data: LmsData };
 
 const UNAVAILABLE: HandoffOutcome = { kind: "state", data: { state: "unavailable" } };
-const HANDOFF_PATH = "/academy/handoff";
 
-/** The hand-off address is followed only if it is an https address on the learning platform's hand-off path, with no credentials. */
-function isHandoffUrl(value: string | undefined): value is string {
-  if (!value) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && url.pathname === HANDOFF_PATH && !url.username && !url.password;
-  } catch {
-    return false;
-  }
-}
-
-export function handoffOutcome(result: ApiResult<StatusLms>): HandoffOutcome {
+/** The hand-off address is followed only if it passes `handoffHref` (the configured LMS origin, the hand-off path, a ticket). */
+export function handoffOutcome(result: ApiResult<StatusLms>, lmsOrigin: string | null): HandoffOutcome {
   if (result.ok) {
-    if (result.data.ok && isHandoffUrl(result.data.handoffUrl)) return { kind: "open", url: result.data.handoffUrl };
-    return UNAVAILABLE;
+    const url = result.data.ok ? handoffHref(result.data.handoffUrl, lmsOrigin) : null;
+    return url ? { kind: "open", url } : UNAVAILABLE;
   }
   if (result.error.kind === "unauthorized") return { kind: "signedOut" };
   const body = result.error.body;

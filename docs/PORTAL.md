@@ -70,10 +70,14 @@ Backend flags involved: `PORTAL_ENABLED` (the portal), `PORTAL_LMS_DOOR_ENABLED`
 - **Staff text is plain text.** Never `dangerouslySetInnerHTML`. Links from staff or the API go through `safeLink` /
   `safeSupportUrl` (https, or our own `/community`, `/status`, `/portal`; support may also be `mailto:`).
   The community link is always our own `/community`, whatever `url` the API sends.
-- **The LMS hand-off address is a secret.** It carries a one-time ticket in its `#fragment`. It is requested only on a
-  click, checked with `isHandoffUrl` (https, or http on this machine only; path `/academy/handoff`; no query or
-  credentials; 43-character ticket), handed straight to `window.location.assign`, and never put in state, rendered,
-  logged or stored. Anything that fails the check is an error message, not a navigation.
+- **The LMS hand-off address is a secret, and goes only to the LMS.** It carries a one-time ticket in its `#fragment`.
+  It is requested only on a click and checked with `handoffHref` (`src/lib/portal.ts`) against the **configured LMS
+  origin** (`LMS_ORIGIN`, read on the server by `src/lib/lms-origin.ts`): exactly that scheme, host and port; path
+  `/academy/handoff`; no query or credentials; a 43-character ticket; no whitespace, control characters or backslashes.
+  The check returns the parsed `href`, which is what is handed to `window.location.assign`. It is never put in state,
+  rendered, logged or stored. Anything that fails, and every address when `LMS_ORIGIN` is missing or invalid, is an
+  error message, not a navigation (a ready classroom with no origin shows "not available", never a dead button).
+  `LMS_ORIGIN` must match waitlist-api's `LMS_DASHBOARD_URL`, which pins the same origin before it will mint a ticket.
 - **Consent is never accepted for the learner.** A 409 ("wording changed") shows the fresh wording and asks them to read it again.
 - **One request per press.** A ref guards repeat clicks on both the classroom button and each task.
 - **Polling while "confirming"** honours `retryAfterSeconds` within 10-300 s, backs off by 50% every 10 checks, does not

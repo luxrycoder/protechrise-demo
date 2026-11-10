@@ -15,7 +15,9 @@ const api = createApi();
  * a plain "not available" page while the portal is switched off, or the learner's home. While "confirming" it checks
  * again by itself: gently backing off, pausing while the tab is hidden, and giving up after a while with a manual button.
  */
-export function PortalApp() {
+type Props = { readonly lmsOrigin: string | null };
+
+export function PortalApp({ lmsOrigin }: Props) {
   const [screen, setScreen] = useState<PortalScreen>({ kind: "loading" });
   const [gaveUp, setGaveUp] = useState(false);
   // Bumped each time a home arrives, so the home (and its checklist) starts fresh from the new answer.
@@ -151,7 +153,7 @@ export function PortalApp() {
       );
     }
     case "home":
-      return <PortalHomeView key={homeVersion} home={screen.home} headingRef={heading} onSignOut={signOut} onSessionEnded={endSession} onReload={reload} />;
+      return <PortalHomeView key={homeVersion} home={screen.home} headingRef={heading} onSignOut={signOut} onSessionEnded={endSession} onReload={reload} lmsOrigin={lmsOrigin} />;
   }
 }
 

@@ -11,7 +11,7 @@ import styles from "@/features/status/status.module.css";
 
 const api = createApi();
 
-type Props = { readonly expired?: string; readonly next?: string };
+type Props = { readonly expired?: string; readonly next?: string; readonly lmsOrigin: string | null };
 type Screen = { readonly kind: "loading" } | { readonly kind: "signIn" } | StatusViewModel;
 type Eligible = Extract<StatusMe, { eligible: true }>;
 
@@ -19,7 +19,7 @@ type Eligible = Extract<StatusMe, { eligible: true }>;
  * The applicant's status page. Sign-in is a passwordless email link verified by the API (`/status/verify`), which sets
  * a same-origin cookie; this page only asks for the link and then reads `/api/status/me`. No token is ever in this page's URL.
  */
-export function StatusPortal({ expired, next }: Props) {
+export function StatusPortal({ expired, next, lmsOrigin }: Props) {
   const [screen, setScreen] = useState<Screen>({ kind: "loading" });
   const [me, setMe] = useState<StatusMe | null>(null);
   // Bumped after an action changes something on the server, so the page shows the new state.
@@ -74,7 +74,7 @@ export function StatusPortal({ expired, next }: Props) {
         </>
       );
     case "status":
-      return <Status view={screen} me={me?.eligible ? me : null} onSignOut={signOut} onChanged={refresh} onSignedOut={signedOut} />;
+      return <Status view={screen} me={me?.eligible ? me : null} onSignOut={signOut} onChanged={refresh} onSignedOut={signedOut} lmsOrigin={lmsOrigin} />;
   }
 }
 
@@ -118,9 +118,10 @@ type StatusProps = {
   readonly onSignOut: () => void;
   readonly onChanged: () => void;
   readonly onSignedOut: () => void;
+  readonly lmsOrigin: string | null;
 };
 
-function Status({ view, me, onSignOut, onChanged, onSignedOut }: StatusProps) {
+function Status({ view, me, onSignOut, onChanged, onSignedOut, lmsOrigin }: StatusProps) {
   return (
     <>
       <h1 className={styles.title}>Your application</h1>
@@ -153,7 +154,7 @@ function Status({ view, me, onSignOut, onChanged, onSignedOut }: StatusProps) {
         {me?.paymentConfirmed ? <PortalLink /> : null}
 
         {me ? <CohortSwitcher me={me} onChanged={onChanged} /> : null}
-        {me?.paymentConfirmed ? <LmsDoor timezone={me.timezone} onSignedOut={onSignedOut} /> : null}
+        {me?.paymentConfirmed ? <LmsDoor timezone={me.timezone} lmsOrigin={lmsOrigin} onSignedOut={onSignedOut} /> : null}
         {me ? <TrackChange me={me} onChanged={onChanged} onSignedOut={onSignedOut} /> : null}
 
         <ul className={styles.timeline}>

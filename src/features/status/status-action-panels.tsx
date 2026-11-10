@@ -122,7 +122,7 @@ function TrackChangeForm({ view, current, onChanged, onSignedOut }: { readonly v
 }
 
 /** The door to the learning platform. The address only ever comes from the hand-off request, to the person who clicks. */
-export function LmsDoor({ timezone, onSignedOut }: { readonly timezone: string | null } & Pick<ActionProps, "onSignedOut">) {
+export function LmsDoor({ timezone, lmsOrigin, onSignedOut }: { readonly timezone: string | null; readonly lmsOrigin: string | null } & Pick<ActionProps, "onSignedOut">) {
   const [data, setData] = useState<LmsData | "loading">("loading");
   const [opening, setOpening] = useState(false);
   const [reloads, setReloads] = useState(0);
@@ -150,7 +150,7 @@ export function LmsDoor({ timezone, onSignedOut }: { readonly timezone: string |
       return;
     }
     setOpening(true);
-    const outcome = handoffOutcome(await api.status.lmsHandoff());
+    const outcome = handoffOutcome(await api.status.lmsHandoff(), lmsOrigin);
     if (outcome.kind === "open") {
       window.location.assign(outcome.url);
       return;

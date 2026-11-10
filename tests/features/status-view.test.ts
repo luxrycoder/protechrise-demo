@@ -152,6 +152,26 @@ describe("isSafeLocalPath", () => {
     expect(isSafeLocalPath("https://evil.example")).toBe(false);
     expect(isSafeLocalPath(null)).toBe(false);
   });
+
+  test("refuses control characters: a browser drops them, so '/\\t/evil.example' would become '//evil.example'", () => {
+    for (const bad of ["/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/\u0000/evil.example", "/ok\t", "/a\u007fb", "/a\\b", "/%5c" + "\\"]) {
+      expect(isSafeLocalPath(bad)).toBe(false);
+    }
+  });
+
+  test("every accepted path stays on this site when a browser resolves it", () => {
+    for (const ok of ["/portal", "/status?next=%2Fportal", "/community#x", "/a/b/c", "/%2f/x", "/ /x"]) {
+      expect(isSafeLocalPath(ok)).toBe(true);
+      expect(new URL(ok, "https://dev.protechrise.com").origin).toBe("https://dev.protechrise.com");
+    }
+  });
+
+  test("refuses empty, relative and over-long values", () => {
+    expect(isSafeLocalPath("")).toBe(false);
+    expect(isSafeLocalPath("portal")).toBe(false);
+    expect(isSafeLocalPath("/" + "a".repeat(2048))).toBe(false);
+    expect(isSafeLocalPath("/" + "a".repeat(2047))).toBe(true);
+  });
 });
 
 describe("entryMessage", () => {
