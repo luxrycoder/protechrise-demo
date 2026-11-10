@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { categoriesOf, type Track } from "@/lib/track-filters";
 import styles from "./site-header.module.css";
 
-const CURRICULUM = "/#tracks";
+const CURRICULUM = "/tracks";
 
 /** "Tracks" nav item with a dropdown. Each entry jumps to the curriculum section; categories also pre-select that filter. */
 export function NavTracks({ label, tracks }: { readonly label: string; readonly tracks: readonly Track[] }) {
@@ -46,7 +46,7 @@ export function NavTracks({ label, tracks }: { readonly label: string; readonly 
           </li>
           {categories.map((category) => (
             <li key={category}>
-              <Link href={`/?category=${encodeURIComponent(category)}#tracks`} onClick={() => setOpen(false)}>
+              <Link href={`/tracks?category=${encodeURIComponent(category)}`} onClick={() => setOpen(false)}>
                 {category}
               </Link>
             </li>
