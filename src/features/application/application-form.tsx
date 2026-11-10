@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState, type FormEvent } from "react";
-import { stepsFor, type CheckboxFieldId, type FieldId, type FlowId, type TextFieldId } from "@/features/application/fields";
+import { emptyValues, stepsFor, type CheckboxFieldId, type FieldId, type FlowId, type TextFieldId } from "@/features/application/fields";
 import { destinationAfterSubmit } from "@/features/application/after-submit";
 import { APPLY_PAY } from "@/content/apply-pay";
 import { PriceBlock } from "@/features/application/price-block";
@@ -26,6 +26,8 @@ type Props = {
   readonly terms?: PublicTerms;
   /** Which application the open cohort takes. Defaults to the three-step award application. */
   readonly flow?: FlowId;
+  /** The track name to start the preferred-track field on, for a link from the quiz or a track page. */
+  readonly initialTrack?: string;
   /** Overridable for tests; defaults to the typed API client. */
   readonly submit?: SubmitHandler;
   readonly checkEmail?: EmailChecker;
@@ -59,8 +61,8 @@ function payButtonText(kind: Status["kind"], fee: string | null): string {
  * The three-step scholarship application. All state lives in a pure reducer (form-state.ts); this component
  * wires it to the page: step navigation, focus management for keyboard and screen-reader users, and submission.
  */
-export function ApplicationForm({ tracks, terms = NO_TERMS, flow = "award", submit = submitApplication, checkEmail = checkEmailAddress, navigate = goTo }: Props) {
-  const [state, dispatch] = useReducer(formReducer, undefined, () => initialState(undefined, flow));
+export function ApplicationForm({ tracks, terms = NO_TERMS, flow = "award", initialTrack = "", submit = submitApplication, checkEmail = checkEmailAddress, navigate = goTo }: Props) {
+  const [state, dispatch] = useReducer(formReducer, undefined, () => initialState({ ...emptyValues(), preferredTrack: initialTrack }, flow));
   const totalSteps = stepsFor(flow).length;
   const isPay = flow === "payAtApply";
   const [status, setStatus] = useState<Status>({ kind: "idle" });

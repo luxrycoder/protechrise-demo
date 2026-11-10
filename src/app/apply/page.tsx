@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { initialTrackName } from "@/features/application/initial-track";
 import { ApplicationForm } from "@/features/application/application-form";
 import { APPLY_PAY } from "@/content/apply-pay";
 import { HOME } from "@/content/home";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 // Open or closed, the track list, the application flow and the prices are live server data, so this renders per request.
 export const dynamic = "force-dynamic";
 
-export default async function ApplyPage() {
+export default async function ApplyPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [data, terms] = await Promise.all([loadTracks(), loadPublicTerms()]);
   // The open cohort decides the application: the one-screen apply-and-pay form, or the three-step scholarship one.
   const flow = data?.payAtApply ? "payAtApply" : "award";
@@ -61,7 +62,7 @@ export default async function ApplyPage() {
               <strong>Applications are closed right now.</strong> Please check back soon, or read the <Link href="/faq">FAQ</Link>.
             </div>
           ) : (
-            <ApplicationForm tracks={data.tracks} terms={terms} flow={flow} />
+            <ApplicationForm tracks={data.tracks} terms={terms} flow={flow} initialTrack={initialTrackName((await searchParams).track, data.tracks)} />
           )}
         </div>
       </section>
