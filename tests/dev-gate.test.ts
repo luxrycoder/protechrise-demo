@@ -50,4 +50,12 @@ describe("evaluateGate", () => {
     const cfg = { noindex: true, basicAuth: { user: "dev", pass: "s3cret" } };
     expect(evaluateGate(cfg, null, "/api/health").allow).toBe(true);
   });
+
+  test("leaves public photos open so next/image can fetch them, but nothing else under similar names", () => {
+    const cfg = { noindex: true, basicAuth: { user: "dev", pass: "s3cret" } };
+    expect(evaluateGate(cfg, null, "/images/hero/s1.webp")).toEqual({ allow: true, noindex: true });
+    expect(evaluateGate(cfg, null, "/images/tracks/art-01.jpg").allow).toBe(true);
+    expect(evaluateGate(cfg, null, "/imagesx").allow).toBe(false);
+    expect(evaluateGate(cfg, null, "/apply").allow).toBe(false);
+  });
 });
