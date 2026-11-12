@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState, type FormEvent } from "react";
+import { browserDraftStorage, clearDraft, loadDraft, restoredValues, saveDraft } from "@/features/application/draft";
 import { emptyValues, stepsFor, type CheckboxFieldId, type FieldId, type FlowId, type TextFieldId } from "@/features/application/fields";
 import { destinationAfterSubmit } from "@/features/application/after-submit";
 import { APPLY_PAY } from "@/content/apply-pay";
@@ -70,6 +71,24 @@ export function ApplicationForm({ tracks, terms = NO_TERMS, flow = "award", init
   const mounted = useRef(false);
   // Set synchronously on submit so a fast double click cannot start two submissions before state updates.
   const inFlight = useRef(false);
+
+  // A refresh keeps what was typed: restore the browser-only draft once after the page loads, then keep it
+  // saved as the applicant types. Saving waits for the restore, or the empty form would overwrite the draft.
+  const firstSave = useRef(true);
+  useEffect(() => {
+    const draft = loadDraft(browserDraftStorage(), flow);
+    if (draft) dispatch({ type: "restore", values: restoredValues(draft, initialTrack, tracks) });
+    // Once, on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    // The first run sees the form before the restore has landed, so it must not save.
+    if (firstSave.current) {
+      firstSave.current = false;
+      return;
+    }
+    if (status.kind !== "done") saveDraft(browserDraftStorage(), flow, state.values);
+  }, [state.values, flow, status.kind]);
 
   // Move focus to the new step's heading, but not on first render.
   useEffect(() => {
@@ -141,6 +160,7 @@ export function ApplicationForm({ tracks, terms = NO_TERMS, flow = "award", init
     }
     // Stay "done" (and locked) while the browser navigates, so the form cannot be submitted twice.
     setStatus({ kind: "done" });
+    clearDraft(browserDraftStorage(), flow);
     navigate(destinationAfterSubmit(result.data, { track: request.input.preferredTrack, tiktokEventId: eventIds.tiktok, metaEventId: eventIds.meta }));
   }
 
