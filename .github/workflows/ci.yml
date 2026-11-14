@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, ptr-ci]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
