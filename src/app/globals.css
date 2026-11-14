@@ -1,5 +1,8 @@
 /* Design tokens: current ProTech Rise palette from waitlist-api/DESIGN.md.
-   The rebrand is undecided, so every colour and radius lives here and nowhere else. */
+   The rebrand is undecided, so every colour and radius lives here for anything that reads CSS.
+   A few consumers can't (next/og image generation, viewport.themeColor) — they import the same
+   values from src/styles/tokens.ts instead of carrying their own copy. tests/design-tokens.test.ts
+   checks the two never drift apart; keep them in sync by hand when either one changes. */
 :root {
   --color-primary: #059669;
   --color-primary-deep: #047857;

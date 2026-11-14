@@ -1,13 +1,10 @@
 import { ImageResponse } from "next/og";
 import { SITE_NAME } from "@/lib/site-config";
+import { tokens } from "@/styles/tokens";
 
 export const alt = `${SITE_NAME}: scholarship-first tech training for Africa`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-
-// Colours mirror the tokens in globals.css (this renderer cannot read CSS variables).
-const BRAND_DEEP = "#047857";
-const BRAND_MINT = "#34d399";
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -20,7 +17,7 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 80,
-          background: BRAND_DEEP,
+          background: tokens.colorPrimaryDeep,
           color: "#ffffff",
         }}
       >
@@ -31,11 +28,11 @@ export default function OpenGraphImage() {
           <div style={{ display: "flex", fontSize: 88, fontWeight: 700, lineHeight: 1.02, letterSpacing: -3 }}>
             Build skills that shape your future.
           </div>
-          <div style={{ display: "flex", marginTop: 28, fontSize: 34, color: "#d1fae5" }}>
+          <div style={{ display: "flex", marginTop: 28, fontSize: 34, color: tokens.colorPrimaryTint }}>
             Scholarship-first tech training for Africa
           </div>
         </div>
-        <div style={{ display: "flex", height: 10, width: 220, background: BRAND_MINT, borderRadius: 5 }} />
+        <div style={{ display: "flex", height: 10, width: 220, background: tokens.colorAccentMint, borderRadius: 5 }} />
       </div>
     ),
     size,

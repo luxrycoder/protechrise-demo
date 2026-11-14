@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import { loadSiteConfig } from "@/lib/site-config";
+import { tokens } from "@/styles/tokens";
 import "./globals.css";
 
 // Provisional fonts until the rebrand is decided; swapping is a one-line change here.
@@ -32,7 +33,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#047857" };
+export const viewport: Viewport = { themeColor: tokens.colorPrimaryDeep };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const { isDevBuild, siteName } = loadSiteConfig();
