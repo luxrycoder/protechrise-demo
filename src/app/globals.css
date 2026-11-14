@@ -1,27 +1,10 @@
-/* Design tokens: current ProTech Rise palette from waitlist-api/DESIGN.md.
-   The rebrand is undecided, so every colour and radius lives here for anything that reads CSS.
-   A few consumers can't (next/og image generation, viewport.themeColor) — they import the same
-   values from src/styles/tokens.ts instead of carrying their own copy. tests/design-tokens.test.ts
-   checks the two never drift apart; keep them in sync by hand when either one changes. */
+/* The colour and radius tokens live in src/styles/tokens.css, a standalone file that protechrise-platform vendors.
+   Do not declare colours here. A few consumers cannot read CSS variables (next/og image generation,
+   viewport.themeColor); they import the same values from src/styles/tokens.ts, and tests/design-tokens.test.ts
+   checks the two never drift apart. */
+@import "../styles/tokens.css";
+
 :root {
-  --color-primary: #059669;
-  --color-primary-deep: #047857;
-  --color-primary-pressed: #065f46;
-  --color-primary-tint: #d1fae5;
-  --color-accent-mint: #34d399;
-  --color-ink: #111827;
-  --color-ink-soft: #1f2937;
-  --color-muted: #6b7280;
-  --color-border: #e5e7eb;
-  --color-bg: #ffffff;
-  --color-bg-wash: #f0fdf4;
-  --color-bg-cool: #f8fafc;
-
-  --radius-button: 10px;
-  --radius-card: 14px;
-  --radius-card-lg: 18px;
-  --radius-pill: 999px;
-
   --container: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
 

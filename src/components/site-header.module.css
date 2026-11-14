@@ -33,7 +33,7 @@
 }
 
 .brand span {
-  color: var(--color-primary);
+  color: var(--color-primary-bright);
 }
 
 .nav {

@@ -10,16 +10,20 @@
  * design-tokens.test.ts` asserts these values match `globals.css`'s `:root` block exactly, so the
  * two representations of the same values can't silently drift apart.
  *
- * Values below are the CURRENT, LIVE palette — identical to what's already in globals.css. When
- * the X-04 brand decision is approved, update both this file and globals.css's :root block
- * together (the test will fail if only one changes); nothing else in this file's shape changes.
+ * Values below are the approved brand (X-04, 14 Nov 2026) and mirror `src/styles/tokens.css`, the source of truth.
+ * When one changes, change the other in the same commit: the test fails if only one does.
  */
 export const tokens = {
-  colorPrimary: "#059669",
+  colorPrimary: "#047857",
+  colorPrimaryBright: "#059669",
   colorPrimaryDeep: "#047857",
   colorPrimaryPressed: "#065f46",
   colorPrimaryTint: "#d1fae5",
   colorAccentMint: "#34d399",
+  colorAccentWarm: "#f97316",
+  colorAccentCream: "#ffedd5",
+  colorAccentLavender: "#ede9fe",
+  colorAccentSky: "#dbeafe",
   colorInk: "#111827",
   colorInkSoft: "#1f2937",
   colorMuted: "#6b7280",
@@ -27,6 +31,9 @@ export const tokens = {
   colorBg: "#ffffff",
   colorBgWash: "#f0fdf4",
   colorBgCool: "#f8fafc",
+  colorDanger: "#b91c1c",
+  colorDangerTint: "#fee2e2",
+  colorWarningInk: "#9a3412",
   /**
    * Used only by the track OG image today. Not in globals.css's token set — found as untracked
    * literals while centralizing colours for W-02, not introduced by it. Worth folding into the
