@@ -24,8 +24,9 @@ export function proxy(request: NextRequest) {
     return denied;
   }
 
-  // Same-origin proxy to this environment's waitlist-api, so cookies and CSRF stay same-origin.
-  const target = proxyTarget(env.apiOrigin, pathname, search);
+  // Same-origin proxy to this environment's backend(s), so cookies and CSRF stay same-origin.
+  // Per-route platform/legacy selection and the kill switch live in env.apiSeam (W-01).
+  const target = proxyTarget(env.apiSeam, pathname, search);
   if (target) {
     // API calls return data, not documents, so there is no page for a CSP to protect.
     const rewritten = NextResponse.rewrite(new URL(target));

@@ -37,10 +37,14 @@ export async function fetchApiJson(
   }
 }
 
-/** Server-side convenience: the API origin from this process's environment, or null if it is not configured. */
+/**
+ * Server-side convenience: the API origin from this process's environment, or null if it is not
+ * configured. These are server-rendered data fetches, not browser requests through the proxy, so
+ * they always use the legacy origin — the per-route platform seam (W-01) is proxy-only for now.
+ */
 export function apiOriginFromEnv(): string | null {
   try {
-    return parseEnv(process.env).apiOrigin;
+    return parseEnv(process.env).apiSeam.legacyOrigin;
   } catch (error) {
     console.error("api: environment not ready", error instanceof Error ? error.message : error);
     return null;
