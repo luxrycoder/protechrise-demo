@@ -1,8 +1,8 @@
 /* ProTech Rise design tokens (W-02, brand approved 14 Nov 2026: X-04, protechrise-web#29).
 
    This file is the source of truth for the colour and radius tokens. It holds nothing but custom properties, so
-   protechrise-platform vendors it as is (see docs/DESIGN_TOKENS.md for how the two repos stay in step). Edit it here,
-   in protechrise-web, and sync the platform afterwards; never edit the platform's copy.
+   protechrise-platform vendors it as is (see docs/DESIGN_TOKENS.md in protechrise-web for how the two repos stay in
+   step). Edit it only in protechrise-web, then sync the platform; never edit a vendored copy in another repo.
 
    Roles, from the approved brand proposal:
    - --color-primary         canonical primary: buttons, active links, green text. 5.48:1 on white.
