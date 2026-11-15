@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WhatsappButton } from "@/components/whatsapp-button";
@@ -7,8 +7,10 @@ import { loadSiteConfig } from "@/lib/site-config";
 import { tokens } from "@/styles/tokens";
 import "./globals.css";
 
-// Provisional fonts until the rebrand is decided; swapping is a one-line change here.
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+// X-04 (approved): one type family, Inter. Two next/font calls instead of one shared CSS
+// variable, so --font-display and --font-body are each a real, independent CSS custom property —
+// no cascade/specificity question about which one wins where both are declared.
+const display = Inter({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 // Metadata and the dev labels depend on runtime settings (SITE_URL, DEV_NOINDEX), so every page

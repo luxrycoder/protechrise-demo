@@ -1,14 +1,26 @@
-/* Design tokens: current ProTech Rise palette from waitlist-api/DESIGN.md.
-   The rebrand is undecided, so every colour and radius lives here for anything that reads CSS.
-   A few consumers can't (next/og image generation, viewport.themeColor) — they import the same
-   values from src/styles/tokens.ts instead of carrying their own copy. tests/design-tokens.test.ts
-   checks the two never drift apart; keep them in sync by hand when either one changes. */
+/* Design tokens: the X-04 brand decision (approved; protechrise-platform#108), reassigning roles
+   among the three greens already here rather than introducing a new one. --color-primary is now
+   #047857 (was #059669); --color-brand-bright (#059669, the old primary) is wordmark/accent-only,
+   never text or buttons; --color-primary-deep and --color-primary-pressed both collapse to the
+   one hover/active shade (#065f46) the approved decision defines, rather than inventing a fourth
+   shade nobody approved. Token NAMES are unchanged so no consumer file needed to change.
+   A few consumers can't read CSS variables (next/og image generation, viewport.themeColor) — they
+   import the same values from src/styles/tokens.ts instead of carrying their own copy.
+   tests/design-tokens.test.ts checks the two never drift apart; keep them in sync by hand. */
 :root {
-  --color-primary: #059669;
-  --color-primary-deep: #047857;
+  --color-primary: #047857;
+  --color-primary-deep: #065f46;
   --color-primary-pressed: #065f46;
+  --color-brand-bright: #059669;
   --color-primary-tint: #d1fae5;
   --color-accent-mint: #34d399;
+  /* Decorative/categorical only (X-04 §2) — never text or interactive chrome. Previously hard-
+     coded literals in home.module.css's hero capsule tones; formalized here as the approved
+     accent tokens, also used for per-track pill colours once a track's accent isn't API-driven. */
+  --color-accent-warm: #f97316;
+  --color-accent-cream: #ffedd5;
+  --color-accent-lavender: #ede9fe;
+  --color-accent-sky: #dbeafe;
   --color-ink: #111827;
   --color-ink-soft: #1f2937;
   --color-muted: #6b7280;

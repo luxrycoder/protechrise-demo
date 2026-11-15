@@ -12,6 +12,7 @@ const CSS_VAR_TO_TOKEN: Readonly<Record<string, keyof typeof tokens>> = {
   "--color-primary": "colorPrimary",
   "--color-primary-deep": "colorPrimaryDeep",
   "--color-primary-pressed": "colorPrimaryPressed",
+  "--color-brand-bright": "colorBrandBright",
   "--color-primary-tint": "colorPrimaryTint",
   "--color-accent-mint": "colorAccentMint",
   "--color-ink": "colorInk",

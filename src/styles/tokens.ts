@@ -10,14 +10,17 @@
  * design-tokens.test.ts` asserts these values match `globals.css`'s `:root` block exactly, so the
  * two representations of the same values can't silently drift apart.
  *
- * Values below are the CURRENT, LIVE palette — identical to what's already in globals.css. When
- * the X-04 brand decision is approved, update both this file and globals.css's :root block
- * together (the test will fail if only one changes); nothing else in this file's shape changes.
+ * Values below match globals.css's :root block exactly (the test fails if either changes alone).
+ * X-04 (approved, protechrise-platform#108): role-reassigned, not a new palette — colorPrimary is
+ * now #047857 (was #059669); colorBrandBright (#059669) is wordmark/accent-only, never text or
+ * buttons; colorPrimaryDeep and colorPrimaryPressed both collapse to the one approved hover/active
+ * shade (#065f46).
  */
 export const tokens = {
-  colorPrimary: "#059669",
-  colorPrimaryDeep: "#047857",
+  colorPrimary: "#047857",
+  colorPrimaryDeep: "#065f46",
   colorPrimaryPressed: "#065f46",
+  colorBrandBright: "#059669",
   colorPrimaryTint: "#d1fae5",
   colorAccentMint: "#34d399",
   colorInk: "#111827",

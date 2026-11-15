@@ -33,7 +33,8 @@
 }
 
 .brand span {
-  color: var(--color-primary);
+  /* Bright wordmark accent only (X-04) — never the interactive primary colour. */
+  color: var(--color-brand-bright);
 }
 
 .nav {
@@ -56,7 +57,7 @@
 .dropdownBtn:hover,
 .dropdownBtn[aria-expanded="true"] {
   color: var(--color-primary-deep);
-  background: rgb(5 150 105 / 0.08);
+  background: rgb(4 120 87 / 0.08); /* --color-primary (#047857) at 8% — rgb() has no var() form for alpha mixing here */
 }
 
 .dropdown {
