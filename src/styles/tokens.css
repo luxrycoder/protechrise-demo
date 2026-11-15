@@ -7,6 +7,7 @@
    Roles, from the approved brand proposal:
    - --color-primary         canonical primary: buttons, active links, green text. 5.48:1 on white.
    - --color-primary-bright  the "Rise" in the wordmark, icons and large graphics ONLY. 3.77:1 on white, fails as text.
+                             (--color-brand-bright is the same value under the name components already use.)
    - --color-primary-pressed hover and pressed states, and badge text on --color-primary-tint.
    - --color-accent-*        decorative and categorical (hero capsules, track pills). Pair with --color-ink, never white.
    Status colours (--color-danger*, --color-warning-ink) were added for the admin screens; the proposal did not cover them.
@@ -15,7 +16,9 @@
 :root {
   --color-primary: #047857;
   --color-primary-bright: #059669;
-  --color-primary-deep: #047857;
+  /* Same value, kept because components already use this name; both mean "wordmark and accents only, never text". */
+  --color-brand-bright: #059669;
+  --color-primary-deep: #065f46;
   --color-primary-pressed: #065f46;
   --color-primary-tint: #d1fae5;
   --color-accent-mint: #34d399;

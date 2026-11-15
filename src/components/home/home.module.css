@@ -148,12 +148,12 @@
 }
 
 .toneMint { background: var(--color-bg-wash); }
-.toneGreen { background: var(--color-primary); }
+.toneGreen { background: var(--color-brand-bright); } /* decorative — bright accent, not the interactive primary (X-04) */
 .toneDark { background: var(--color-primary-pressed); }
-.toneSand { background: #ffedd5; }
-.toneBlue { background: #dbeafe; }
-.tonePurple { background: #ede9fe; }
-.toneOrange { background: #f97316; }
+.toneSand { background: var(--color-accent-cream); }
+.toneBlue { background: var(--color-accent-sky); }
+.tonePurple { background: var(--color-accent-lavender); }
+.toneOrange { background: var(--color-accent-warm); }
 
 @media (max-width: 767px) {
   .hero {

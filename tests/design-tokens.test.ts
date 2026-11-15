@@ -36,6 +36,7 @@ const CSS_VAR_TO_TOKEN: Readonly<Record<string, keyof typeof tokens>> = {
   "--color-primary-bright": "colorPrimaryBright",
   "--color-primary-deep": "colorPrimaryDeep",
   "--color-primary-pressed": "colorPrimaryPressed",
+  "--color-brand-bright": "colorBrandBright",
   "--color-primary-tint": "colorPrimaryTint",
   "--color-accent-mint": "colorAccentMint",
   "--color-accent-warm": "colorAccentWarm",
@@ -105,14 +106,14 @@ describe("the approved brand roles (X-04, approved 14 Nov 2026)", () => {
         if (statSync(full).isDirectory()) walk(full);
         else if (/\.css$/.test(name) && !full.endsWith("tokens.css")) {
           readFileSync(full, "utf-8").split("\n").forEach((line, i) => {
-            if (/(^|[\s;{])color:\s*var\(--color-primary-bright\)/.test(line)) offenders.push(`${full.replace(root + "/", "")}:${i + 1}`);
+            if (/(^|[\s;{])color:\s*var\(--color-(primary|brand)-bright\)/.test(line)) offenders.push(`${full.replace(root + "/", "")}:${i + 1}`);
           });
         }
       }
     };
     walk(join(root, "src"));
     // The "Rise" in the wordmark is the one sanctioned use: a logo, not body text.
-    expect(offenders).toEqual(["src/components/site-header.module.css:36"]);
+    expect(offenders).toEqual(["src/components/site-header.module.css:37"]);
   });
 });
 

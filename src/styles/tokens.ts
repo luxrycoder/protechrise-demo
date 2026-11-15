@@ -16,8 +16,9 @@
 export const tokens = {
   colorPrimary: "#047857",
   colorPrimaryBright: "#059669",
-  colorPrimaryDeep: "#047857",
+  colorPrimaryDeep: "#065f46",
   colorPrimaryPressed: "#065f46",
+  colorBrandBright: "#059669",
   colorPrimaryTint: "#d1fae5",
   colorAccentMint: "#34d399",
   colorAccentWarm: "#f97316",
