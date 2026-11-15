@@ -68,6 +68,23 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/**
+ * Why a tokens file is not safe to vendor, or an empty list: only custom properties with a plain colour, length or var() value in
+ * the two allowed rules, nothing else. protechrise-platform's sync refuses the same things, so a bad value fails here first.
+ */
+function tokenFileProblems(css: string): string[] {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const problems: string[] = [];
+  if (/[\\@]|url\s*\(|image-set|attr\s*\(|expression\s*\(/i.test(text)) problems.push("an escape, an at-rule, url(), image-set(), attr() or expression()");
+  if (text.replace(/[^{}]*\{[^{}]*\}/g, "").trim() !== "") problems.push("content outside the two rules");
+  for (const m of text.matchAll(/([^{}]+)\{/g)) if (![":root", '[data-theme="dark"]'].includes((m[1] ?? "").trim())) problems.push(`a rule for "${(m[1] ?? "").trim()}"`);
+  for (const m of text.matchAll(/^\s*([a-z-]+)\s*:/gm)) if (!(m[1] ?? "").startsWith("--")) problems.push(`a normal property "${m[1]}"`);
+  for (const m of text.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
+    if (!/^(#[0-9a-f]{3,8}|-?\d*\.?\d+(px|rem|em|%)?|var\(--[a-z0-9-]+\))$/i.test((m[2] ?? "").trim())) problems.push(`${m[1]} has a value that is not a plain colour, length or var()`);
+  }
+  return problems;
+}
+
 describe("tokens.css and tokens.ts", () => {
   test("tokens.css declares every variable tokens.ts mirrors", () => {
     for (const cssVar of Object.keys(CSS_VAR_TO_TOKEN)) expect(light, cssVar).toHaveProperty(cssVar);
@@ -83,6 +100,23 @@ describe("tokens.css and tokens.ts", () => {
     expect(selectors).toEqual([":root", '[data-theme="dark"]']);
     const declarations = [...withoutComments.matchAll(/^\s*([a-z-]+)\s*:/gm)].flatMap((m) => (m[1] ? [m[1]] : []));
     expect(declarations.filter((name) => !name.startsWith("--"))).toEqual([]);
+  });
+
+  test("every value is a plain colour, length or var(): no url(), at-rule, escape or trailing content", () => {
+    expect(tokenFileProblems(tokensCss)).toEqual([]);
+  });
+
+  test("the check itself rejects what it should", () => {
+    const wrap = (body: string) => `:root {\n${body}\n}\n`;
+    expect(tokenFileProblems(wrap("--a: #047857;\n--b: 10px;\n--c: var(--a);"))).toEqual([]);
+    for (const bad of [
+      wrap("--a: url(https://x.test/p);"),
+      wrap("--a: u\\72l(https://x.test/p);"),
+      wrap("--a: attr(data-x);"),
+      `${wrap("--a: #fff;")}@import "https://x.test/a.css";`,
+      `${wrap("--a: #fff;")}body { display: none }`,
+      wrap("--a: calc(1px + 2px);"),
+    ]) expect(tokenFileProblems(bad).length, bad).toBeGreaterThan(0);
   });
 
   test("globals.css imports tokens.css and does not declare a second copy of the colours", () => {
