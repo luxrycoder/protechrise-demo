@@ -31,4 +31,3 @@ jobs:
       # patched release yet and fails every PR through vite, vitest and eslint. Restore the full gate once it is patched.
       - run: npm audit --omit=dev --audit-level=high
       - run: npm audit --audit-level=high || echo "::warning::dev-dependency advisories remain (see the audit output)"
-
