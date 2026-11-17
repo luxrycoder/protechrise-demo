@@ -3,6 +3,7 @@ import { proxyTarget } from "@/lib/api-proxy";
 import { buildCsp, CSP_HEADER, CSP_REPORT_ONLY_HEADER, generateNonce } from "@/lib/csp";
 import { evaluateGate } from "@/lib/dev-gate";
 import { parseEnv } from "@/lib/env";
+import { platformSignInRedirect } from "@/lib/platform-signin";
 
 const env = parseEnv(process.env);
 const ROBOTS_NOINDEX = "noindex, nofollow";
@@ -22,6 +23,14 @@ export function proxy(request: NextRequest) {
     });
     if (decision.noindex) denied.headers.set("X-Robots-Tag", ROBOTS_NOINDEX);
     return denied;
+  }
+
+  // W-03: sign-in lives on the platform host. Off unless PLATFORM_SIGNIN_ORIGIN is set; temporary (307) so it can be reversed.
+  const signIn = platformSignInRedirect(pathname, env.platformSignInOrigin);
+  if (signIn) {
+    const redirected = NextResponse.redirect(signIn, 307);
+    if (decision.noindex) redirected.headers.set("X-Robots-Tag", ROBOTS_NOINDEX);
+    return redirected;
   }
 
   // Same-origin proxy to this environment's backend(s), so cookies and CSRF stay same-origin.
