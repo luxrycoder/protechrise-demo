@@ -8,6 +8,11 @@ import { platformSignInRedirect } from "@/lib/platform-signin";
 const env = parseEnv(process.env);
 const ROBOTS_NOINDEX = "noindex, nofollow";
 
+// A typo here would silently leave the old sign-in pages live, so say so once at startup (the value is an origin, not a secret).
+if (process.env.PLATFORM_SIGNIN_ORIGIN && !env.platformSignInOrigin) {
+  console.warn("PLATFORM_SIGNIN_ORIGIN is set but is not a valid origin (https, no path, query or credentials): /status and /portal are NOT redirected.");
+}
+
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const decision = evaluateGate(
@@ -29,6 +34,7 @@ export function proxy(request: NextRequest) {
   const signIn = platformSignInRedirect(pathname, env.platformSignInOrigin);
   if (signIn) {
     const redirected = NextResponse.redirect(signIn, 307);
+    redirected.headers.set("Cache-Control", "no-store");
     if (decision.noindex) redirected.headers.set("X-Robots-Tag", ROBOTS_NOINDEX);
     return redirected;
   }

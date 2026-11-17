@@ -25,6 +25,18 @@ describe("proxy: platform sign-in redirect (W-03)", () => {
     }
   });
 
+  test("the redirect is never cached, so switching the flag off takes effect at once", async () => {
+    const proxy = await loadProxy({ PLATFORM_SIGNIN_ORIGIN: ORIGIN, NODE_ENV: "production" });
+    expect(proxy(get("/status")).headers.get("cache-control")).toBe("no-store");
+  });
+
+  test("/status/verify is still served by the legacy proxy (in-flight emailed links keep working)", async () => {
+    const proxy = await loadProxy({ PLATFORM_SIGNIN_ORIGIN: ORIGIN, NODE_ENV: "production" });
+    const response = proxy(get("/status/verify?token=abc"));
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-rewrite")).toContain("legacy.test");
+  });
+
   test("with the origin unset nothing redirects: the old pages are served as before", async () => {
     const proxy = await loadProxy({ NODE_ENV: "production" });
     for (const path of ["/status", "/portal"]) {

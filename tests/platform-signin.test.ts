@@ -21,6 +21,24 @@ describe("platformSignInRedirect (W-03)", () => {
     }
   });
 
+  test("leaves /status/verify alone: emailed magic links still reach the legacy API (retire it with the legacy API)", () => {
+    expect(platformSignInRedirect("/status/verify", ORIGIN)).toBeNull();
+    expect(platformSignInRedirect("/status/verify/", ORIGIN)).toBeNull();
+    expect(platformSignInRedirect("/status/verifyx", ORIGIN)).toBe(`${ORIGIN}/sign-in`);
+  });
+
+  test("matches the decoded path, so an encoded spelling cannot reach the old page", () => {
+    for (const path of ["/%73tatus", "/portal%2Fx", "/%70ortal/tasks", "/status%2fabc"]) {
+      expect(platformSignInRedirect(path, ORIGIN)).toBe(`${ORIGIN}/sign-in`);
+    }
+    expect(platformSignInRedirect("/%73tatus%2Fverify", ORIGIN)).toBeNull();
+  });
+
+  test("a path that cannot be decoded is matched as written, never thrown on", () => {
+    expect(platformSignInRedirect("/status/%E0%A4%A", ORIGIN)).toBe(`${ORIGIN}/sign-in`);
+    expect(platformSignInRedirect("/apply/%E0%A4%A", ORIGIN)).toBeNull();
+  });
+
   test("is off when no platform origin is configured", () => {
     expect(platformSignInRedirect("/status", null)).toBeNull();
     expect(platformSignInRedirect("/portal", null)).toBeNull();
