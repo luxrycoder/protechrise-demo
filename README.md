@@ -50,4 +50,5 @@ without any settings.
 - `src/features/application/`: the application form; see [`docs/APPLICATION_FORM.md`](docs/APPLICATION_FORM.md).
 - `src/data/`: country, dial-code and city data (ODbL and CC BY 4.0, attribution in `geo.json`).
 - `tests/`: Vitest unit tests (80% coverage threshold on `src/lib`).
+- `tests/e2e/`: Playwright end-to-end tests (`npm run test:e2e`). Run `npm run build` first; Playwright starts `scripts/e2e-stub-api.mjs` (backed by recorded fixtures in `tests/fixtures/api/`) alongside `next start`. To add a journey, create a `*.spec.ts` file under `tests/e2e/` and add any new stubbed API route to `scripts/e2e-stub-api.mjs`.
 - `reference/`: gitignored local mirror of third-party sites for study only. Never committed or built.
