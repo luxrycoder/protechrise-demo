@@ -12,6 +12,8 @@ const RawEnvSchema = z.object({
   DEV_BASIC_AUTH_USER: z.string().optional(),
   DEV_BASIC_AUTH_PASS: z.string().optional(),
   CSP_REPORT_ONLY: z.string().optional(),
+  TRUST_CLOUDFLARE: z.string().optional(),
+  PROXY_SHARED_SECRET: z.string().optional(),
 });
 
 export type AppEnv = {
@@ -20,6 +22,8 @@ export type AppEnv = {
   /** When true the CSP is sent as report-only (the browser logs violations but blocks nothing). */
   readonly cspReportOnly: boolean;
   readonly basicAuth: { readonly user: string; readonly pass: string } | null;
+  readonly trustCloudflare: boolean;
+  readonly proxySharedSecret: string | null;
 };
 
 function stripTrailingSlash(origin: string): string {
@@ -67,5 +71,7 @@ export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
     basicAuth: hasAuth
       ? { user: env.DEV_BASIC_AUTH_USER as string, pass: env.DEV_BASIC_AUTH_PASS as string }
       : null,
+    trustCloudflare: env.TRUST_CLOUDFLARE === "true",
+    proxySharedSecret: env.PROXY_SHARED_SECRET?.trim() || null,
   };
 }
