@@ -3,6 +3,7 @@ import { proxyTarget } from "@/lib/api-proxy";
 import { buildCsp, CSP_HEADER, CSP_REPORT_ONLY_HEADER, generateNonce } from "@/lib/csp";
 import { evaluateGate } from "@/lib/dev-gate";
 import { parseEnv } from "@/lib/env";
+import { buildProxyHeaders } from "@/lib/forwarded-ip";
 import { platformSignInRedirect } from "@/lib/platform-signin";
 
 const env = parseEnv(process.env);
@@ -44,7 +45,11 @@ export function proxy(request: NextRequest) {
   const target = proxyTarget(env.apiSeam, pathname, search);
   if (target) {
     // API calls return data, not documents, so there is no page for a CSP to protect.
-    const rewritten = NextResponse.rewrite(new URL(target));
+    const proxyHeaders = buildProxyHeaders(request.headers, {
+      trustCloudflare: env.trustCloudflare,
+      proxySharedSecret: env.proxySharedSecret,
+    });
+    const rewritten = NextResponse.rewrite(new URL(target), { request: { headers: proxyHeaders } });
     if (decision.noindex) rewritten.headers.set("X-Robots-Tag", ROBOTS_NOINDEX);
     return rewritten;
   }

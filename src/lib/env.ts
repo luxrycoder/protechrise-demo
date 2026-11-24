@@ -14,6 +14,8 @@ const RawEnvSchema = z.object({
   DEV_BASIC_AUTH_PASS: z.string().optional(),
   CSP_REPORT_ONLY: z.string().optional(),
   PLATFORM_SIGNIN_ORIGIN: z.string().optional(),
+  TRUST_CLOUDFLARE: z.string().optional(),
+  PROXY_SHARED_SECRET: z.string().optional(),
   NODE_ENV: z.string().optional(),
 });
 
@@ -28,6 +30,12 @@ export type AppEnv = {
    * invalid) leaves those routes as they are: the switch fails closed to the current behaviour.
    */
   readonly platformSignInOrigin: string | null;
+  /**
+   * True by default because dev/staging/prod sit behind Cloudflare Tunnel (see docs/DEPLOY_DEV.md).
+   * Set TRUST_CLOUDFLARE=false only when the app is NOT fronted by Cloudflare.
+   */
+  readonly trustCloudflare: boolean;
+  readonly proxySharedSecret: string | null;
 };
 
 function stripTrailingSlash(origin: string): string {
@@ -76,5 +84,7 @@ export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
     basicAuth: hasAuth
       ? { user: env.DEV_BASIC_AUTH_USER as string, pass: env.DEV_BASIC_AUTH_PASS as string }
       : null,
+    trustCloudflare: env.TRUST_CLOUDFLARE !== "false",
+    proxySharedSecret: env.PROXY_SHARED_SECRET?.trim() || null,
   };
 }
