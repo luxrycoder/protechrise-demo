@@ -104,6 +104,20 @@ export function GridCanvas({ children, enabled = true }: { children: React.React
     readStroke();
     size();
     draw();
+    let stopDpr: (() => void) | null = null;
+    const watchDpr = () => {
+      stopDpr?.();
+      const dpr = window.devicePixelRatio || 1;
+      const mq = window.matchMedia(`(resolution: ${dpr}dppx)`);
+      const onChange = () => {
+        size();
+        draw();
+        watchDpr();
+      };
+      mq.addEventListener("change", onChange);
+      stopDpr = () => mq.removeEventListener("change", onChange);
+    };
+    watchDpr();
     const ro = new ResizeObserver(() => { size(); draw(); });
     ro.observe(el);
     const redraw = () => {
@@ -117,6 +131,7 @@ export function GridCanvas({ children, enabled = true }: { children: React.React
     if (sec) mo.observe(sec, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
       cancelAnimationFrame(raf);
+      stopDpr?.();
       ro.disconnect();
       mo.disconnect();
       el.removeEventListener("pointermove", move);

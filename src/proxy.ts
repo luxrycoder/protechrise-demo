@@ -4,9 +4,15 @@ import { buildCsp, CSP_HEADER, CSP_REPORT_ONLY_HEADER, generateNonce } from "@/l
 import { evaluateGate } from "@/lib/dev-gate";
 import { parseEnv } from "@/lib/env";
 import { buildProxyHeaders } from "@/lib/forwarded-ip";
+import { platformSignInRedirect } from "@/lib/platform-signin";
 
 const env = parseEnv(process.env);
 const ROBOTS_NOINDEX = "noindex, nofollow";
+
+// A typo here would silently leave the old sign-in pages live, so say so once at startup (the value is an origin, not a secret).
+if (process.env.PLATFORM_SIGNIN_ORIGIN && !env.platformSignInOrigin) {
+  console.warn("PLATFORM_SIGNIN_ORIGIN is set but is not a valid origin (https, no path, query or credentials): /status and /portal are NOT redirected.");
+}
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -23,6 +29,15 @@ export function proxy(request: NextRequest) {
     });
     if (decision.noindex) denied.headers.set("X-Robots-Tag", ROBOTS_NOINDEX);
     return denied;
+  }
+
+  // W-03: sign-in lives on the platform host. Off unless PLATFORM_SIGNIN_ORIGIN is set; temporary (307) so it can be reversed.
+  const signIn = platformSignInRedirect(pathname, env.platformSignInOrigin);
+  if (signIn) {
+    const redirected = NextResponse.redirect(signIn, 307);
+    redirected.headers.set("Cache-Control", "no-store");
+    if (decision.noindex) redirected.headers.set("X-Robots-Tag", ROBOTS_NOINDEX);
+    return redirected;
   }
 
   // Same-origin proxy to this environment's backend(s), so cookies and CSRF stay same-origin.

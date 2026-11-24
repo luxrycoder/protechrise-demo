@@ -18,9 +18,22 @@ describe("parseClientIp (#71)", () => {
     expect(parseClientIp(headers, { trustCloudflare: false })).toBe("203.0.113.42");
   });
 
-  test("falls back to x-real-ip and handles IPv6 addresses", () => {
+  test("falls back to x-real-ip and handles IPv6 and IPv4-mapped IPv6 addresses", () => {
     const headers = new Headers({ "x-real-ip": "2001:db8::1" });
     expect(parseClientIp(headers, { trustCloudflare: false })).toBe("2001:db8::1");
+
+    const mapped = new Headers({ "x-forwarded-for": "::ffff:203.0.113.9" });
+    expect(parseClientIp(mapped, { trustCloudflare: false })).toBe("::ffff:203.0.113.9");
+  });
+
+  test("preserves visitor IP for Cloudflare Tunnel headers (CF-Connecting-IP + Docker hop in XFF)", () => {
+    const headers = new Headers({
+      "cf-connecting-ip": "198.51.100.7",
+      "x-forwarded-for": "198.51.100.7, 172.18.0.1",
+    });
+    const out = buildProxyHeaders(headers, { trustCloudflare: true, proxySharedSecret: null });
+    expect(out.get("x-forwarded-for")).toBe("198.51.100.7");
+    expect(out.get("cf-connecting-ip")).toBe("198.51.100.7");
   });
 
   test("rejects malformed/injected IP values", () => {

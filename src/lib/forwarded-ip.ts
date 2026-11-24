@@ -12,13 +12,16 @@ export type ForwardedIpOptions = {
   readonly proxySharedSecret: string | null;
 };
 
-const IPV4_RE = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
+const IPV4_PART = "(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)";
+const IPV4_RE = new RegExp(`^${IPV4_PART}$`);
+const IPV4_MAPPED_IPV6_RE = new RegExp(`^::ffff:${IPV4_PART}$`, "i");
 const IPV6_RE = /^[0-9a-fA-F:]{2,45}$/;
 
 function isValidIp(candidate: string): boolean {
   const ip = candidate.trim();
   if (!ip) return false;
   if (IPV4_RE.test(ip)) return true;
+  if (IPV4_MAPPED_IPV6_RE.test(ip)) return true;
   if (ip.includes(":") && IPV6_RE.test(ip)) return true;
   return false;
 }

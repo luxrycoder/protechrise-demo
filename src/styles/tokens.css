@@ -1,0 +1,69 @@
+/* ProTech Rise design tokens (W-02, brand approved 14 Nov 2026: X-04, protechrise-web#29).
+
+   This file is the source of truth for the colour and radius tokens. It holds nothing but custom properties, so
+   protechrise-platform vendors it as is (see docs/DESIGN_TOKENS.md in protechrise-web for how the two repos stay in
+   step). Edit it only in protechrise-web, then sync the platform; never edit a vendored copy in another repo.
+
+   Roles, from the approved brand proposal:
+   - --color-primary         canonical primary: buttons, active links, green text. 5.48:1 on white.
+   - --color-primary-bright  the "Rise" in the wordmark, icons and large graphics ONLY. 3.77:1 on white, fails as text.
+                             (--color-brand-bright is the same value under the name components already use.)
+   - --color-primary-pressed hover and pressed states, and badge text on --color-primary-tint.
+   - --color-accent-*        decorative and categorical (hero capsules, track pills). Pair with --color-ink, never white.
+   Status colours (--color-danger*, --color-warning-ink) were added for the admin screens; the proposal did not cover them.
+   src/styles/tokens.ts mirrors these values for the few places that cannot read CSS variables;
+   tests/design-tokens.test.ts keeps the two in step and checks contrast. */
+:root {
+  --color-primary: #047857;
+  --color-primary-bright: #059669;
+  /* Same value, kept because components already use this name; both mean "wordmark and accents only, never text". */
+  --color-brand-bright: #059669;
+  --color-primary-deep: #065f46;
+  --color-primary-pressed: #065f46;
+  --color-primary-tint: #d1fae5;
+  --color-accent-mint: #34d399;
+  --color-accent-warm: #f97316;
+  --color-accent-cream: #ffedd5;
+  --color-accent-lavender: #ede9fe;
+  --color-accent-sky: #dbeafe;
+
+  --color-ink: #111827;
+  --color-ink-soft: #1f2937;
+  --color-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-bg: #ffffff;
+  --color-bg-wash: #f0fdf4;
+  --color-bg-cool: #f8fafc;
+
+  --color-danger: #b91c1c;
+  --color-danger-tint: #fee2e2;
+  --color-warning-ink: #9a3412;
+
+  --radius-button: 10px;
+  --radius-card: 14px;
+  --radius-card-lg: 18px;
+  --radius-pill: 999px;
+}
+
+/* Dark theme: staff and sponsor dashboards only, never the public pages (brand proposal section 5).
+   Background, surfaces, text and border are the approved values; the mint is primary here because #047857 reads too
+   dark on near-black. --color-primary-pressed, --color-primary-tint and the status colours are derived for this theme
+   and are not in the proposal. */
+[data-theme="dark"] {
+  --color-primary: #34d399;
+  --color-primary-deep: #34d399;
+  --color-primary-pressed: #6ee7b7;
+  --color-primary-tint: #0f1c17;
+
+  --color-ink: #f3f4f6;
+  --color-ink-soft: #d1d5db;
+  --color-muted: #9ca3af;
+  --color-border: #1f2937;
+  --color-bg: #0b1110;
+  --color-bg-wash: #0f1c17;
+  --color-bg-cool: #111a17;
+
+  --color-danger: #f87171;
+  --color-danger-tint: #2a1215;
+  --color-warning-ink: #fdba74;
+}

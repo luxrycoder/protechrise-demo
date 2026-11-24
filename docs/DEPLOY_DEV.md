@@ -24,6 +24,7 @@ Create a new application from `tech-rise-academy`, base directory `/waitlist-api
    build argument is needed and the image builds without it.
 4. Runtime variables: `SITE_URL=https://dev.protechrise.com`, `DEV_NOINDEX=true`, `DEV_BASIC_AUTH_USER`, `DEV_BASIC_AUTH_PASS` (choose a strong password).
    Also `LMS_ORIGIN` (the dev LMS origin, the same value as the dev waitlist-api's `LMS_DASHBOARD_URL`, for example `https://learn-dev.protechrise.com`). Without it the "Open the LMS" buttons on `/portal` and `/status` are not offered, by design.
+   `TRUST_CLOUDFLARE` defaults to `true` (appropriate for the Cloudflare Tunnel ingress above so `CF-Connecting-IP` is forwarded instead of the local Docker/Traefik hop). Set `TRUST_CLOUDFLARE=false` only for environments not fronted by Cloudflare, and optionally set `PROXY_SHARED_SECRET` to match the backend once proxy-origin verification is enabled there.
 5. Stop (do not delete) the old demo service that owns `dev.protechrise.com`, then set this service's domain to
    `https://dev.protechrise.com` and deploy.
 
