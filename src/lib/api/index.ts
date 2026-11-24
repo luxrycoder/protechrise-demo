@@ -1,6 +1,7 @@
 import { applicationEndpoints, waitlistEndpoints } from "@/lib/api/applications";
 import { apiRequest, type ClientConfig } from "@/lib/api/client";
 import { claimEndpoints } from "@/lib/api/claim";
+import { newsletterEndpoints } from "@/lib/api/newsletter";
 import { portalEndpoints } from "@/lib/api/portal";
 import { referrerEndpoints } from "@/lib/api/referrer";
 import { statusEndpoints } from "@/lib/api/status";
@@ -22,6 +23,7 @@ export function createApi(config: ClientConfig = {}) {
   return {
     applications: applicationEndpoints(request),
     waitlist: waitlistEndpoints(request),
+    newsletter: newsletterEndpoints(request),
     status: statusEndpoints(request),
     claim: claimEndpoints(request),
     referrer: referrerEndpoints(request),

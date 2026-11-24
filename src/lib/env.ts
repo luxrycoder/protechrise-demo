@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ApiSeamConfig } from "@/lib/api-proxy";
+import { parseLmsOrigin } from "@/lib/portal";
 
 const RawEnvSchema = z.object({
   API_ORIGIN: z
@@ -12,6 +13,8 @@ const RawEnvSchema = z.object({
   DEV_BASIC_AUTH_USER: z.string().optional(),
   DEV_BASIC_AUTH_PASS: z.string().optional(),
   CSP_REPORT_ONLY: z.string().optional(),
+  PLATFORM_SIGNIN_ORIGIN: z.string().optional(),
+  NODE_ENV: z.string().optional(),
 });
 
 export type AppEnv = {
@@ -20,6 +23,11 @@ export type AppEnv = {
   /** When true the CSP is sent as report-only (the browser logs violations but blocks nothing). */
   readonly cspReportOnly: boolean;
   readonly basicAuth: { readonly user: string; readonly pass: string } | null;
+  /**
+   * W-03: origin of the platform host. When set, /status and /portal redirect to its /sign-in page. Null (unset or
+   * invalid) leaves those routes as they are: the switch fails closed to the current behaviour.
+   */
+  readonly platformSignInOrigin: string | null;
 };
 
 function stripTrailingSlash(origin: string): string {
@@ -64,6 +72,7 @@ export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
     },
     noindex: env.DEV_NOINDEX !== "false",
     cspReportOnly: env.CSP_REPORT_ONLY === "true",
+    platformSignInOrigin: parseLmsOrigin(env.PLATFORM_SIGNIN_ORIGIN, env.NODE_ENV !== "production"),
     basicAuth: hasAuth
       ? { user: env.DEV_BASIC_AUTH_USER as string, pass: env.DEV_BASIC_AUTH_PASS as string }
       : null,
