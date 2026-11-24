@@ -100,6 +100,7 @@ Build from the repository root with the included `Dockerfile` (port `3100`, heal
 - `src/lib/` — Environment parsing, dev gate, CSP, site config, and typed API client
 - `src/styles/tokens.ts` — Design token constants shared with non-CSS consumers (`next/og`, `manifest.ts`, `viewport`)
 - `src/data/` — Country, dial-code, and city data (ODbL / CC BY 4.0 attribution in `geo.json`)
+- `tests/e2e/` — Playwright end-to-end tests (`npm run test:e2e`). Run `npm run build` first; Playwright starts `scripts/e2e-stub-api.mjs` (recorded fixtures from `tests/fixtures/api/`) alongside `next start`. To add a journey, create a `*.spec.ts` under `tests/e2e/` and stub any new API route in `scripts/e2e-stub-api.mjs`.
 - `docs/adr/` — Architecture Decision Records
 - `docs/API_CLIENT.md`, `docs/APPLICATION_FORM.md`, `docs/PORTAL.md`, `docs/DESIGN_TOKENS.md`, `docs/LEGACY_URLS.md`, `docs/DEV_PORTAL_RUNBOOK.md`
 - `reference/` — Gitignored local study material only; never committed or built
