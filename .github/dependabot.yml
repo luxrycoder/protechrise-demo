@@ -13,6 +13,13 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # typescript-eslint (through eslint-config-next) supports TypeScript below 6.1 only (#216). Raise when it does.
+      - dependency-name: typescript
+        versions: [">=6.1"]
+      # Must match the Node version we run (22: Dockerfile and CI). Raise it together with the runtime (#218).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     labels:
       - dependencies
 
