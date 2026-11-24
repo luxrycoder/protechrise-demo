@@ -48,6 +48,7 @@ export function proxy(request: NextRequest) {
     const proxyHeaders = buildProxyHeaders(request.headers, {
       trustCloudflare: env.trustCloudflare,
       proxySharedSecret: env.proxySharedSecret,
+      stripAuthorization: env.basicAuth !== null,
     });
     const rewritten = NextResponse.rewrite(new URL(target), { request: { headers: proxyHeaders } });
     if (decision.noindex) rewritten.headers.set("X-Robots-Tag", ROBOTS_NOINDEX);

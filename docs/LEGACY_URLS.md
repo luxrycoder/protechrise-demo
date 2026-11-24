@@ -58,6 +58,8 @@ a page at the same path.
 
 ## Same-origin, cookies and the cross-site guard
 
+The full review (cookie inventory, the guard, findings, owner checks) is in [`SESSION_COOKIES_AND_CSRF.md`](SESSION_COOKIES_AND_CSRF.md).
+
 - Session cookies set by the API (`admin_session`, applicant and referrer sessions, the referral attribution cookie)
   are host-only. Through the proxy they are set on the front-end's host, so the browser treats the API as same-origin.
   Verified: `Set-Cookie` passes through intact (`HttpOnly; Path=/; SameSite=Strict; Secure`).
