@@ -42,6 +42,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # The image carries the browsers for one Playwright version. Without this, a version bump fails later with the
+      # much less helpful "Executable doesn't exist".
+      - name: Check that the Playwright image matches package-lock.json
+        run: |
+          VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/@playwright/test"].version')
+          EXPECTED="mcr.microsoft.com/playwright:v${VERSION}-noble"
+          if [ "$PLAYWRIGHT_IMAGE" != "$EXPECTED" ]; then
+            echo "::error file=.github/workflows/ci.yml::PLAYWRIGHT_IMAGE is $PLAYWRIGHT_IMAGE but package-lock.json needs $EXPECTED. Update the tag in the e2e job."
+            exit 1
+          fi
       - name: Build and run Playwright E2E tests (as runner user in Playwright image)
         run: |
           E2E_PORT=$((3200 + RANDOM % 700))
