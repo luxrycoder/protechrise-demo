@@ -1,42 +1,45 @@
 # Design tokens (W-02)
 
-## What exists today
+## Where they live
 
-One set of colour/radius/spacing values, declared in exactly two places that have to agree:
+- **`src/styles/tokens.css`** is the source of truth for the colour and radius tokens. It holds nothing but custom
+  properties (`:root`, and `[data-theme="dark"]` for the staff and sponsor dashboards), so another repo can vendor it
+  as is. `src/app/globals.css` imports it and declares no colours of its own.
+- **`src/styles/tokens.ts`** mirrors the values for the few places that cannot read a CSS variable: `next/og` image
+  generation and `viewport.themeColor`.
+- **`tests/design-tokens.test.ts`** keeps the two in step, checks that `tokens.css` is only custom properties, that the
+  approved brand roles are in place, that the bright green is never used as text, and that every pairing meets WCAG AA.
 
-- `src/app/globals.css`'s `:root` block — everything in the DOM reads this.
-- `src/styles/tokens.ts` — the handful of things that run outside the CSS cascade and can't read
-  a custom property: `next/og` image generation (`opengraph-image.tsx`, `tracks/[slug]/
-  opengraph-image.tsx`) and `viewport.themeColor` in `layout.tsx`.
+## The approved brand (X-04, approved 14 Nov 2026)
 
-`tests/design-tokens.test.ts` asserts the two stay in sync; nothing imports a literal hex value
-directly anymore outside those two files. (Two previously-untracked literals, `#374151` and
-`#4b5563` in the track OG image, were folded into `tokens.ts` as `colorOgCategoryLabel`/
-`colorOgMetaText` rather than silently merged into an existing token — they're a slightly
-different shade and changing that would be a visual change this PR isn't making.)
+| Token | Value | Role |
+|---|---|---|
+| `--color-primary` | `#047857` | Canonical primary: buttons, active links, green text (5.48:1 on white) |
+| `--color-primary-bright` | `#059669` | The "Rise" in the wordmark, icons and large graphics only (3.77:1: fails as text) |
+| `--color-primary-pressed` | `#065f46` | Hover and pressed states; badge text on `--color-primary-tint` |
+| `--color-accent-*` | warm, cream, lavender, sky, mint | Decorative and categorical; pair with `--color-ink`, never white |
 
-Values are unchanged from what's live today. This is a structural fix (W-02's "no hard-coded
-colours" and "one tokens file"), not a rebrand — the actual brand decision is tracked separately
-(X-04 / `protechrise-web#29`) and isn't approved yet.
+`--color-primary-deep` is kept (same value as primary) so existing styles keep working. Dark mode uses the approved
+background and text values, with the mint as primary. The status colours (`--color-danger`, `--color-danger-tint`,
+`--color-warning-ink`) and the dark-mode pressed, tint and status values are **additions** for the admin screens: the
+brand proposal did not cover them. They are marked as such in `tokens.css`.
 
-## Open, not decided here
+## How protechrise-platform gets them (decided by the owner, 14 Nov 2026: manual sync with guardrails)
 
-**Cross-repo distribution.** W-02 asks for this to be "published as a package or shared directory
-used by both repos" — `protechrise-platform` (sponsor/admin UI) also needs these values, and
-today it has its own, independently-set token block. This PR does not pick a distribution
-mechanism; that's a real architectural call (a published npm package needs a registry that
-doesn't exist yet for this org; a git submodule or a manual-sync script are the lower-infra
-alternatives) and should be the owner's or whoever leads `lane:infra`'s decision, not assumed
-here. Options, roughly in order of setup cost:
+This repo is the source of truth. `protechrise-platform` vendors `src/styles/tokens.css` into its own repo with a sync
+script, and records the source commit and a checksum in a lock file. Its CI fails if the vendored file no longer matches
+the lock, and a check can compare the lock with this repo's `main`. To change a token:
 
-1. Manual sync: copy `tokens.ts`'s values into `protechrise-platform` by hand when they change,
-   with a comment in both files pointing at the other. Zero infra, but relies on someone
-   remembering.
-2. A tiny private npm package (e.g. `@protechrise/tokens`) published to GitHub Packages, consumed
-   by both repos. Needs registry auth set up in both repos' CI.
-3. A git submodule or subtree shared between the two repos. No registry, but a rougher developer
-   experience (submodules are easy to get into a stale state).
+1. Change `tokens.css` and `tokens.ts` together here (the test fails if only one changes), and merge.
+2. In `protechrise-platform`, run the sync script, review the diff, and commit the file and the lock together.
 
-Recommendation, not a decision: option 2 once there's a reason to add a second shared package
-anyway; option 1 until then, now that there's exactly one file per repo to keep in sync instead of
-values scattered across several.
+Never edit the platform's copy: the next sync would overwrite it and the checksum test would fail first.
+
+A published package (for example `@protechrise/tokens` on GitHub Packages) is the next step if a third consumer appears
+or hand syncing becomes a burden; it needs registry auth in both repos' CI and in the Coolify builds, which two consumers
+do not justify yet.
+
+## Not covered here
+
+The `.module.css` files still carry hard-coded hex values (about 66 outside the token files). Moving them onto tokens
+is a separate clean-up; this change only makes the tokens correct and shared. Fonts (Inter-only) are tracked separately.

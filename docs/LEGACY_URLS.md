@@ -52,7 +52,7 @@ a page at the same path.
 | URL | Issue |
 |---|---|
 | `/sponsored?token=`, `/join?token=` | #25 |
-| `/newsletter-unsubscribe?token=`, `/unsubscribed` | #24 |
+| `/newsletter-unsubscribe?token=`, `/unsubscribed` | #24 (built) |
 | `/thank-you` | #38 |
 | `/login`, `/set-password`, `/reset-password`, `/dashboard/*` (staff) | #48, #49 |
 
