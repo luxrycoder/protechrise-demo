@@ -14,11 +14,11 @@ ProTech Rise Academy's legacy site is served as static HTML pages alongside `wai
 
 `protechrise-web` lives in its own repository and deploys independently (initially at `dev.protechrise.com`, backed by an isolated dev `waitlist-api`). Public and learner routes are rebuilt and verified section by section while the legacy deployment remains untouched until cutover.
 
-To support the parallel backend migration (`W-01`), `src/lib/api-proxy.ts` adds a route-prefix seam (`PLATFORM_API_ORIGIN`, `PLATFORM_API_ROUTES`) with a fail-safe kill switch (`FORCE_LEGACY_API`). Any route can be moved to `protechrise-platform` and reverted to legacy via environment variables alone, without code changes or redeploys.
+To support the parallel backend migration (`W-01`), `src/lib/api-proxy.ts` adds a route-prefix seam (`PLATFORM_API_ORIGIN`, `PLATFORM_API_ROUTES`) with a fail-safe kill switch (`FORCE_LEGACY_API`). Any route can be moved to `protechrise-platform` and reverted to legacy via environment variables and a process restart, without code changes or rebuilding the image (because `src/proxy.ts` parses `process.env` once at module load).
 
-### 2. Proxy `/api/*` at runtime in `src/proxy.ts` (not build-time rewrites)
+### 2. Proxy `/api/*` and legacy server routes at runtime in `src/proxy.ts` (not build-time rewrites)
 
-All browser requests to `/api/*` (except Next.js's own `/api/health`) are rewritten in `src/proxy.ts` to the configured backend origin rather than calling `API_ORIGIN` directly from the browser or baking destinations into `next.config.ts`.
+All browser requests to `/api/*` (except Next.js's own `/api/health`) and the explicit legacy server-side routes in `src/lib/legacy-routes.ts` (`/status/verify`, `/referrer/verify`, `/claim`, `/r/<code>`, `/community`, `/community/pod`) are rewritten in `src/proxy.ts` to the configured backend origin rather than calling `API_ORIGIN` directly from the browser or baking destinations into `next.config.ts`.
 
 **Why:**
 - **Same-origin cookies and CSRF:** Session cookies, `SameSite` attributes, and CSRF checks work on one origin without cross-origin CORS/cookie workarounds.
@@ -38,4 +38,4 @@ The root layout (`src/app/layout.tsx`) forces dynamic rendering on every request
 
 - **Trade-offs:** Pages incur server-render latency on each request instead of serving from a static CDN cache, and `src/proxy.ts` is on the hot path for every request.
 - **Mitigations:** The proxy performs only in-memory header/prefix checks (`parseEnv` runs once at module load), and API fetches use explicit timeouts and typed validation (`src/lib/api/`).
-- **Operational benefit:** Zero build-time secret coupling, instant rollback of backend routes via `FORCE_LEGACY_API`, and uniform security headers across every route.
+- **Operational benefit:** Zero build-time secret coupling, rollback of backend routes via `FORCE_LEGACY_API` and a process restart (no image rebuild), and uniform security headers across every route.

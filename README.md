@@ -13,11 +13,15 @@ Browser
 Next.js Proxy (src/proxy.ts)
   ├── 1. Dev gate (src/lib/dev-gate.ts)
   │      Optional HTTP Basic Auth (skips /api/health) + X-Robots-Tag: noindex
-  ├── 2. Same-origin API proxy (/api/*, except /api/health) via src/lib/api-proxy.ts
+  ├── 2. Platform sign-in redirect (src/lib/platform-signin.ts, W-03)
+  │      When PLATFORM_SIGNIN_ORIGIN is set, 307-redirects /status and /portal to <origin>/sign-in
+  ├── 3. Same-origin proxy via src/lib/api-proxy.ts
+  │      Matches /api/* (except /api/health) and the legacy routes in src/lib/legacy-routes.ts
+  │      (/status/verify, /referrer/verify, /claim, /r/<code>, /community, /community/pod)
   │      ├── Default / fallback ──► API_ORIGIN (legacy waitlist-api)
   │      └── Opt-in prefix match ─► PLATFORM_API_ORIGIN (protechrise-platform, W-01 seam)
-  │                                 (bypassed when FORCE_LEGACY_API !== "false")
-  └── 3. Page requests
+  │                                 (forced back to legacy when FORCE_LEGACY_API is set and !== "false")
+  └── 4. Page requests
          Per-request CSP nonce (src/lib/csp.ts) ──► Next.js App Router (dynamic per request)
 ```
 
@@ -60,9 +64,10 @@ Validation lives in `src/lib/env.ts` (Zod) and fails fast at startup.
 | `API_ORIGIN` | Yes (at runtime) | Base URL of this environment's legacy `waitlist-api`. All proxied `/api/*` routes fall back here. |
 | `PLATFORM_API_ORIGIN` | No | Base URL of `protechrise-platform` for the W-01 route-by-route API seam. Leave unset to keep every route on legacy. |
 | `PLATFORM_API_ROUTES` | No | Comma-separated `/api/*` path prefixes routed to `PLATFORM_API_ORIGIN` (e.g. `/api/tracks,/api/public-fee`). |
-| `FORCE_LEGACY_API` | No | Kill switch. Any value other than `"false"` forces every route back to `API_ORIGIN`. |
+| `FORCE_LEGACY_API` | No | Kill switch. When set to any value other than `"false"`, forces every proxied route back to `API_ORIGIN` (requires a process restart). Unset does not force legacy. |
 | `SITE_URL` | In prod | Public origin of this site (canonical URLs, Open Graph, sitemap, `robots.txt`). Defaults to `http://localhost:3100` in dev; **required and `https`** when `DEV_NOINDEX=false`. |
 | `LMS_ORIGIN` | No | Origin of the LMS for one-time hand-off links on `/portal` and `/status`. Fails closed (hides the button) if missing or invalid. |
+| `PLATFORM_SIGNIN_ORIGIN` | No | W-03: origin of the platform host. When set to a valid origin, `/status` and `/portal` redirect (`307`, `no-store`) to `<origin>/sign-in`. Unset or invalid leaves those routes as-is. |
 | `DEV_NOINDEX` | No | Defaults to `true`: sends `X-Robots-Tag: noindex, nofollow`, disallows crawlers in `robots.txt`, and labels titles/footer `(dev)`. Set to `"false"` only in production. |
 | `DEV_BASIC_AUTH_USER` / `DEV_BASIC_AUTH_PASS` | No | Set both to require HTTP Basic Auth on every route except `/api/health`. |
 | `CSP_REPORT_ONLY` | No | Set to `"true"` to send CSP in report-only mode as an emergency escape hatch. Leave unset to enforce. |
@@ -78,7 +83,7 @@ Tests run with Vitest (`npm test` or `npm run test:coverage`). Coverage enforces
 | Path | What it covers |
 | --- | --- |
 | `tests/*.test.ts` | Core utilities (`env`, `api-proxy`, `dev-gate`, `csp`, `site-config`, `fee`, `tracks`, `portal`, `seo`, `design-tokens`, etc.). |
-| `tests/components/*.test.tsx` | Client/UI component behavior in `jsdom` (`mobile-nav`, `grid-canvas`, `journey-scene`, `error-pages`). |
+| `tests/components/*.test.tsx` | Client/UI component behavior in `jsdom` (`mobile-nav`, `grid-canvas`, `error-pages`, `waitlist-newsletter`). |
 | `tests/features/*.test.ts` | Feature-level logic for `/apply`, `/status`, `/portal`, `/claim/*`, and home views. |
 | `tests/api/*.test.ts` | API client, Zod schemas, endpoint mappings, legacy/platform contract tests, and recorded fixtures (`npm run fixtures:record`). |
 | `tests/api/live.test.ts` | Opt-in smoke tests against a live dev API (`npm run test:live`; skipped during normal `npm test`). |
