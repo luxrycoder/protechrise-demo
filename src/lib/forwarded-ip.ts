@@ -10,6 +10,11 @@ export type ForwardedIpOptions = {
   readonly trustCloudflare: boolean;
   /** Optional shared secret attached as x-protechrise-proxy-secret so the backend verifies proxy origin. */
   readonly proxySharedSecret: string | null;
+  /**
+   * Drop the Authorization header. Set when the dev gate is on: its Basic credential was consumed here, and no backend
+   * reads Authorization from a browser, so forwarding it would only put a shared password into backend logs (#72).
+   */
+  readonly stripAuthorization?: boolean;
 };
 
 const IPV4_PART = "(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)";
@@ -70,6 +75,7 @@ export function buildProxyHeaders(incoming: Headers, options: ForwardedIpOptions
   headers.delete("forwarded");
   headers.delete("cf-connecting-ip");
   headers.delete("x-protechrise-proxy-secret");
+  if (options.stripAuthorization) headers.delete("authorization");
 
   if (clientIp) {
     headers.set("x-forwarded-for", clientIp);
