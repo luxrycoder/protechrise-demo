@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PortalHomeView } from "@/features/portal/portal-home";
 import { SIGN_IN_COPY, SIGN_IN_HREF, gateCopy, screenFromResult, type PortalScreen } from "@/features/portal/portal-screen";
+import { journeyFromGate } from "@/features/journey/journey";
+import { JourneyBar } from "@/features/journey/journey-bar";
 import { createApi } from "@/lib/api";
 import { nextPollSeconds, type SupportView } from "@/lib/portal";
 import styles from "@/features/portal/portal.module.css";
@@ -143,13 +145,17 @@ export function PortalApp({ lmsOrigin }: Props) {
       );
     case "gate": {
       const copy = gateCopy(screen.gate);
+      const journey = journeyFromGate(screen.gate);
       return (
-        <Card center headingRef={heading} title={copy.title} waiting={copy.waiting && !gaveUp}>
-          <p className={styles.lead}>{gaveUp ? "We have stopped checking automatically. Check again when you are ready." : copy.body}</p>
-          {copy.action ? <Link className={styles.primary} href={copy.action.href}>{copy.action.label}</Link> : null}
-          {gaveUp ? <button type="button" className={styles.primary} onClick={checkAgain}>Check again</button> : null}
-          {copy.showSupport ? <Support support={screen.support} /> : null}
-        </Card>
+        <>
+          <JourneyBar stage={journey.stage} />
+          <Card center headingRef={heading} title={copy.title} waiting={copy.waiting && !gaveUp}>
+            <p className={styles.lead}>{gaveUp ? "We have stopped checking automatically. Check again when you are ready." : copy.body}</p>
+            {copy.action ? <Link className={styles.primary} href={copy.action.href}>{copy.action.label}</Link> : null}
+            {gaveUp ? <button type="button" className={styles.primary} onClick={checkAgain}>Check again</button> : null}
+            {copy.showSupport ? <Support support={screen.support} /> : null}
+          </Card>
+        </>
       );
     }
     case "home":

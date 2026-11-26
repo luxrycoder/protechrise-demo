@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { describeStatus, entryMessage, isSafeLocalPath, type EntryMessage, type StatusViewModel } from "@/features/status/status-view";
 import { PortalLink } from "@/features/portal/portal-link-view";
+import { journeyFromStatus } from "@/features/journey/journey";
+import { JourneyBar, NextStepCard } from "@/features/journey/journey-bar";
 import { CohortSwitcher, LmsDoor, TrackChange } from "@/features/status/status-action-panels";
 import { createApi } from "@/lib/api";
 import type { StatusMe } from "@/lib/api/schemas/status";
@@ -66,6 +68,7 @@ export function StatusPortal({ expired, next, lmsOrigin }: Props) {
       return (
         <>
           <h1 className={styles.title}>Thanks for applying</h1>
+          <JourneyBar stage="applied" />
           <div className={styles.card}>
             <div className={styles.name}>{screen.name}</div>
             <p className={styles.lead}>Your application is in the review queue. Check back for your application status on {screen.availableText}.</p>
@@ -122,9 +125,16 @@ type StatusProps = {
 };
 
 function Status({ view, me, onSignOut, onChanged, onSignedOut, lmsOrigin }: StatusProps) {
+  const journey = me ? journeyFromStatus(me) : null;
   return (
     <>
       <h1 className={styles.title}>Your application</h1>
+      {journey ? (
+        <>
+          <JourneyBar stage={journey.stage} />
+          <NextStepCard step={journey.step} />
+        </>
+      ) : null}
       <div className={styles.card}>
         <div className={styles.name}>{view.name}</div>
         <div className={styles.track}>{view.track}</div>
