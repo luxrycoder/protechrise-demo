@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ANALYTICS_BLOCKED_PATHS } from "./src/lib/analytics-blocklist";
 import { LEGACY_REDIRECTS } from "./src/lib/legacy-routes";
 
 // No environment access here on purpose: the build must succeed without any runtime settings.
@@ -24,6 +25,12 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // Keeps tokens and payment references out of `document.referrer` on the next page. Not `no-referrer`: that makes
+      // browsers send `Origin: null` on same-origin POSTs, which the API's cross-site guard may refuse.
+      ...ANALYTICS_BLOCKED_PATHS.map((path) => ({
+        source: `${path}/:rest*`,
+        headers: [{ key: "Referrer-Policy", value: "strict-origin" }],
+      })),
     ];
   },
 };

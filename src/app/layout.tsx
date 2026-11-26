@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { CookieConsent } from "@/components/cookie-consent";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WhatsappButton } from "@/components/whatsapp-button";
+import { PRIVACY_POLICY_UPDATED } from "@/content/policy-versions";
+import { parseMetaPixelIds } from "@/lib/consent";
 import { loadSiteConfig } from "@/lib/site-config";
 import { tokens } from "@/styles/tokens";
 import "./globals.css";
@@ -39,6 +42,8 @@ export const viewport: Viewport = { themeColor: tokens.colorPrimaryDeep };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const { isDevBuild, siteName } = loadSiteConfig();
+  const gaMeasurementId = process.env.GA_MEASUREMENT_ID ?? "";
+  const metaPixelIds = parseMetaPixelIds(process.env.META_PIXEL_IDS);
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
@@ -46,6 +51,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <SiteFooter siteName={siteName} isDevBuild={isDevBuild} />
         <WhatsappButton />
+        <CookieConsent
+          gaMeasurementId={gaMeasurementId}
+          metaPixelIds={metaPixelIds}
+          policyVersion={PRIVACY_POLICY_UPDATED}
+        />
       </body>
     </html>
   );

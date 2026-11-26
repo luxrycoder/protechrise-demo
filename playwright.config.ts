@@ -43,6 +43,9 @@ export default defineConfig({
         API_ORIGIN: STUB_URL,
         SITE_URL: BASE_URL,
         DEV_NOINDEX: "true",
+        // Fake IDs: consent.spec.ts answers every tracker request locally.
+        GA_MEASUREMENT_ID: "G-E2ETEST",
+        META_PIXEL_IDS: "1000000001",
       },
     },
   ],
