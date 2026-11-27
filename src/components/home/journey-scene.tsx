@@ -62,18 +62,27 @@ export function JourneyScene({ theme = "light" }: Props) {
                     <p className={styles.eyebrow}>{HOME.process.label}</p>
                     <h2 id="journey-title" className={styles.heading}>{HOME.process.title}</h2>
                     <p className={styles.sub}>{HOME.process.sub}</p>
-                    <ol className={styles.acc}>
+                    {/* Not `inert`: that would also stop mouse users clicking the visible link. */}
+                    <ol className={styles.acc} aria-hidden="true">
                       {steps.map((s, i) => (
                         <li key={s.id} className={`${styles.accItem} ${i === step ? styles.accOn : ""}`}>
                           <div className={styles.accHead}>
                             <span className={styles.accNum}>{s.n}</span>
                             <span className={styles.accLabel}>{s.title}</span>
                           </div>
-                          <div className={styles.accBody} aria-hidden={i !== step}>
+                          <div className={styles.accBody}>
                             <div className={styles.accInner}>
-                              <InlineHtml as="p" html={s.html} />
+                              <InlineHtml as="p" html={s.html} untabbableLinks />
                             </div>
                           </div>
+                        </li>
+                      ))}
+                    </ol>
+                    <ol className={styles.srList}>
+                      {steps.map((s) => (
+                        <li key={s.id}>
+                          <h3>{s.n} {s.title}</h3>
+                          <InlineHtml as="p" html={s.html} />
                         </li>
                       ))}
                     </ol>
