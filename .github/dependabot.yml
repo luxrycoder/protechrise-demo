@@ -20,6 +20,10 @@ updates:
       # Must match the Node version we run (22: Dockerfile and CI). Raise it together with the runtime (#218).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # ESLint 10: eslint-config-next 16.4 (through eslint-plugin-import) supports ESLint 9 at most (#217, owner 26 Nov).
+      # Lint "passes" under 10 only because npm overrides the peer. Raise together with eslint-config-next.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
     labels:
       - dependencies
 
