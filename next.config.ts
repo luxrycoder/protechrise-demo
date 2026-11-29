@@ -11,8 +11,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async redirects() {
-    // Legacy page URLs that moved (see docs/LEGACY_URLS.md). Permanent, and query strings are kept.
-    return LEGACY_REDIRECTS.map(({ source, destination }) => ({ source, destination, permanent: true }));
+    // Legacy page URLs that moved (see docs/LEGACY_URLS.md), the permanent ones only; query strings are kept.
+    // The temporary ones are sent by src/proxy.ts, because Next does not add headers() to these redirects and they
+    // need Cache-Control: no-store.
+    return LEGACY_REDIRECTS.filter((r) => r.permanent).map(({ source, destination }) => ({ source, destination, permanent: true }));
   },
   async headers() {
     return [

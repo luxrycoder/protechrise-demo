@@ -15,6 +15,8 @@ Next.js Proxy (src/proxy.ts)
   │      Optional HTTP Basic Auth (skips /api/health) + X-Robots-Tag: noindex
   ├── 2. Platform sign-in redirect (src/lib/platform-signin.ts, W-03)
   │      When PLATFORM_SIGNIN_ORIGIN is set, 307-redirects /status and /portal to <origin>/sign-in
+  ├── 2b. Switchover redirects (src/lib/cutover-map.ts, #75; docs/CUTOVER.md)
+  │      Only when CUTOVER_REDIRECTS=true: legacy page URLs -> clean URLs here or the platform (307, no-store)
   ├── 3. Same-origin proxy via src/lib/api-proxy.ts
   │      Matches /api/* (except /api/health) and the legacy routes in src/lib/legacy-routes.ts
   │      (/status/verify, /referrer/verify, /claim, /r/<code>, /community, /community/pod)
@@ -68,6 +70,7 @@ Validation lives in `src/lib/env.ts` (Zod) and fails fast at startup.
 | `SITE_URL` | In prod | Public origin of this site (canonical URLs, Open Graph, sitemap, `robots.txt`). Defaults to `http://localhost:3100` in dev; **required and `https`** when `DEV_NOINDEX=false`. |
 | `LMS_ORIGIN` | No | Origin of the LMS for one-time hand-off links on `/portal` and `/status`. Fails closed (hides the button) if missing or invalid. |
 | `PLATFORM_SIGNIN_ORIGIN` | No | W-03: origin of the platform host. When set to a valid origin, `/status` and `/portal` redirect (`307`, `no-store`) to `<origin>/sign-in`. Unset or invalid leaves those routes as-is. |
+| `CUTOVER_REDIRECTS` | No | #75: set to `"true"` on switchover day to turn on the legacy URL redirects in `src/lib/cutover-map.ts` (see `docs/CUTOVER.md`). The platform ones also need `PLATFORM_SIGNIN_ORIGIN`. Off by default. |
 | `DEV_NOINDEX` | No | Defaults to `true`: sends `X-Robots-Tag: noindex, nofollow`, disallows crawlers in `robots.txt`, and labels titles/footer `(dev)`. Set to `"false"` only in production. |
 | `DEV_BASIC_AUTH_USER` / `DEV_BASIC_AUTH_PASS` | No | Set both to require HTTP Basic Auth on every route except `/api/health`. |
 | `CSP_REPORT_ONLY` | No | Set to `"true"` to send CSP in report-only mode as an emergency escape hatch. Leave unset to enforce. |

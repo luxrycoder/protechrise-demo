@@ -31,22 +31,33 @@ export function isProxiedLegacyPath(pathname: string): boolean {
   return PROXIED_EXACT_PATHS.has(pathname) || REFERRAL_PATH.test(pathname);
 }
 
-export type LegacyRedirect = { readonly source: string; readonly destination: string };
+export type LegacyRedirect = { readonly source: string; readonly destination: string; readonly permanent: boolean };
 
 /**
  * Legacy page URLs whose content now lives elsewhere. The legacy server also redirects to
  * /application (for example after /r/<code>), so /application must land on the new form.
  * Query strings are preserved by Next, so /application?ref=x becomes /apply?ref=x.
+ *
+ * Permanent (308) only where the legacy app sends the same URL to the same place itself (it 301s every
+ * `*.html` to the clean URL), so a browser that cached the redirect still works after a rollback.
+ * The rest are temporary (307, `Cache-Control: no-store`, sent by src/proxy.ts): legacy `/apply` 302s to `/application`, so a cached
+ * permanent `/application` to `/apply` would loop after a rollback (review on #229). Make them permanent
+ * only after hypercare, once a rollback is no longer possible.
  */
 export const LEGACY_REDIRECTS: readonly LegacyRedirect[] = [
-  { source: "/application", destination: "/apply" },
-  { source: "/application.html", destination: "/apply" },
-  { source: "/scholarship", destination: "/apply" },
-  { source: "/index.html", destination: "/" },
-  { source: "/faq.html", destination: "/faq" },
-  { source: "/privacy.html", destination: "/privacy" },
-  { source: "/refund-policy.html", destination: "/refund-policy" },
+  { source: "/application", destination: "/apply", permanent: false },
+  { source: "/application.html", destination: "/apply", permanent: false },
+  { source: "/scholarship", destination: "/apply", permanent: false },
+  { source: "/index.html", destination: "/", permanent: true },
+  { source: "/faq.html", destination: "/faq", permanent: true },
+  { source: "/privacy.html", destination: "/privacy", permanent: true },
+  { source: "/refund-policy.html", destination: "/refund-policy", permanent: true },
 ];
+
+/** The temporary legacy redirect for a path (exact match), or null. src/proxy.ts sends it as 307 with no-store. */
+export function temporaryLegacyRedirect(pathname: string): string | null {
+  return LEGACY_REDIRECTS.find((r) => !r.permanent && r.source === pathname)?.destination ?? null;
+}
 
 /** Paths kept out of search engines: the API, and token-bearing or personal pages. Prefix matches. */
 export const ROBOTS_DISALLOWED_PATHS: readonly string[] = [

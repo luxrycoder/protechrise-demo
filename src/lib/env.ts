@@ -14,6 +14,7 @@ const RawEnvSchema = z.object({
   DEV_BASIC_AUTH_PASS: z.string().optional(),
   CSP_REPORT_ONLY: z.string().optional(),
   PLATFORM_SIGNIN_ORIGIN: z.string().optional(),
+  CUTOVER_REDIRECTS: z.string().optional(),
   TRUST_CLOUDFLARE: z.string().optional(),
   PROXY_SHARED_SECRET: z.string().optional(),
   NODE_ENV: z.string().optional(),
@@ -30,6 +31,11 @@ export type AppEnv = {
    * invalid) leaves those routes as they are: the switch fails closed to the current behaviour.
    */
   readonly platformSignInOrigin: string | null;
+  /**
+   * #75: the switchover redirects in src/lib/cutover-map.ts. Off unless CUTOVER_REDIRECTS is exactly "true"; the
+   * platform ones also need platformSignInOrigin. Read at request time, so it is switched with a restart, not a build.
+   */
+  readonly cutoverRedirects: boolean;
   /**
    * True by default because dev/staging/prod sit behind Cloudflare Tunnel (see docs/DEPLOY_DEV.md).
    * Set TRUST_CLOUDFLARE=false only when the app is NOT fronted by Cloudflare.
@@ -81,6 +87,7 @@ export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
     noindex: env.DEV_NOINDEX !== "false",
     cspReportOnly: env.CSP_REPORT_ONLY === "true",
     platformSignInOrigin: parseLmsOrigin(env.PLATFORM_SIGNIN_ORIGIN, env.NODE_ENV !== "production"),
+    cutoverRedirects: env.CUTOVER_REDIRECTS === "true",
     basicAuth: hasAuth
       ? { user: env.DEV_BASIC_AUTH_USER as string, pass: env.DEV_BASIC_AUTH_PASS as string }
       : null,

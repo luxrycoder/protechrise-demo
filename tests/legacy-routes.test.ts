@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import nextConfig from "../next.config";
-import { LEGACY_REDIRECTS, ROBOTS_DISALLOWED_PATHS, isProxiedLegacyPath } from "@/lib/legacy-routes";
+import { LEGACY_REDIRECTS, ROBOTS_DISALLOWED_PATHS, isProxiedLegacyPath, temporaryLegacyRedirect } from "@/lib/legacy-routes";
 
 describe("isProxiedLegacyPath", () => {
   test.each([
@@ -84,9 +84,23 @@ describe("LEGACY_REDIRECTS", () => {
     }
   });
 
-  test("next.config serves exactly these as permanent redirects", async () => {
+  test("next.config serves exactly the permanent ones", async () => {
     const redirects = await nextConfig.redirects?.();
-    expect(redirects).toEqual(LEGACY_REDIRECTS.map((r) => ({ source: r.source, destination: r.destination, permanent: true })));
+    expect(redirects).toEqual(
+      LEGACY_REDIRECTS.filter((r) => r.permanent).map((r) => ({ source: r.source, destination: r.destination, permanent: true })),
+    );
+  });
+
+  test("only *.html to its own clean URL is permanent, so a rollback cannot loop (#229)", () => {
+    for (const r of LEGACY_REDIRECTS) {
+      const htmlToClean = r.source.endsWith(".html") && r.source.replace(/\.html$/, "").replace(/^\/index$/, "/") === r.destination;
+      expect(r.permanent, r.source).toBe(htmlToClean);
+    }
+  });
+
+  test("the proxy finds exactly the temporary ones", () => {
+    for (const r of LEGACY_REDIRECTS) expect(temporaryLegacyRedirect(r.source), r.source).toBe(r.permanent ? null : r.destination);
+    expect(temporaryLegacyRedirect("/apply")).toBeNull();
   });
 });
 
