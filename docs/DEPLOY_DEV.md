@@ -42,3 +42,7 @@ Coolify API token, the account owner can add a Cloudflare Access **service token
 policy to the Coolify application (Zero Trust, Access, Service Auth). Send the resulting
 `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers with each request, and keep both in the keychain.
 Scope the policy to the Coolify application only, and rotate the token if it is ever exposed.
+
+## Dev auto-deploy smoke test (30 Nov 2026)
+This commit is the step 5 check from #227's GitHub-webhook auto-deploy: a push to `main` should produce a new
+Coolify deployment for `protechrise-web-dev`, visible at `https://dev.protechrise.com` once it finishes.
