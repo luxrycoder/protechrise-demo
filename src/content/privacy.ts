@@ -12,7 +12,7 @@ export const PRIVACY_BLOCKS: readonly PolicyBlock[] = [
   },
   {
     "type": "updated",
-    "html": "Last updated August 23, 2026"
+    "html": "Last updated November 28, 2026"
   },
   {
     "type": "p",
@@ -84,7 +84,8 @@ export const PRIVACY_BLOCKS: readonly PolicyBlock[] = [
     "items": [
       "To process your application and payment and confirm your place.",
       "To email you — a confirmation when you apply, and updates about your application status. We use Mailgun to send these emails; they process the email address and message content solely to deliver mail on our behalf.",
-      "To understand aggregate site usage, if you've consented to analytics.",
+      "To understand aggregate site usage with Google Analytics, if you've consented to analytics.",
+      "To count page views. Cloudflare, which delivers and protects this site, counts visits for us with Cloudflare Web Analytics. It sets no cookies, and the reports we see show only totals (such as pages viewed and countries), never who you are, so it runs whether or not you accept analytics cookies.",
       "To find and fix errors on this site. We use Sentry for error monitoring: when something breaks, it receives technical details (the page address without any link codes, your browser type, and what went wrong) — never your application answers, name, email or phone. If you've accepted analytics cookies, it may also keep a short recording of the page at the moment of the error, with all text and form fields hidden. Sentry sets no cookies.",
       "To prevent abuse of the forms (e.g. blocking repeated automated submissions) — this may use your IP address briefly, but it is never stored in our database."
     ]
@@ -107,7 +108,7 @@ export const PRIVACY_BLOCKS: readonly PolicyBlock[] = [
   },
   {
     "type": "p",
-    "html": "Application and waitlist data is stored in a database operated by us, on infrastructure we control. It is not shared with third parties beyond the service providers named on this page (Mailgun for email delivery, and — only if you've consented to analytics — Google Analytics and the Meta Pixel)."
+    "html": "Application and waitlist data is stored in a database operated by us, on infrastructure we control. It is not shared with third parties beyond the service providers named on this page (Mailgun for email delivery, Cloudflare for delivering and protecting the site and counting page views, and — only if you've consented to analytics — Google Analytics and the Meta Pixel)."
   },
   {
     "type": "h2",
@@ -115,7 +116,7 @@ export const PRIVACY_BLOCKS: readonly PolicyBlock[] = [
   },
   {
     "type": "p",
-    "html": "Some of the service providers we use — including Mailgun, Sentry, Google Analytics, and Meta (the Facebook Pixel) — may process data on servers located outside your country, including in the United States. Where that happens, we rely on those providers' own safeguards for handling data responsibly across borders."
+    "html": "Some of the service providers we use — including Mailgun, Sentry, Cloudflare, Google Analytics, and Meta (the Facebook Pixel) — may process data on servers located outside your country, including in the United States. Where that happens, we rely on those providers' own safeguards for handling data responsibly across borders."
   },
   {
     "type": "h2",
