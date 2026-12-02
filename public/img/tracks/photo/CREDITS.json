@@ -1,0 +1,67 @@
+{
+ "frontend": {
+  "photo": "https://www.pexels.com/photo/12903294/",
+  "by": "Mizuno K",
+  "licence": "Pexels licence (free to use)"
+ },
+ "backend": {
+  "photo": "https://www.pexels.com/photo/12902862/",
+  "by": "Mizuno K",
+  "licence": "Pexels licence (free to use)"
+ },
+ "cloud": {
+  "photo": "https://www.pexels.com/photo/1181314/",
+  "by": "Christina Morillo",
+  "licence": "Pexels licence (free to use)"
+ },
+ "mobile": {
+  "photo": "https://www.pexels.com/photo/6612162/",
+  "by": "Tima Miroshnichenko",
+  "licence": "Pexels licence (free to use)"
+ },
+ "data": {
+  "photo": "https://www.pexels.com/photo/7876450/",
+  "by": "kaboompics",
+  "licence": "Pexels licence (free to use)"
+ },
+ "ai-prompt": {
+  "photo": "https://www.pexels.com/photo/5905748/",
+  "by": "Katerina Holmes",
+  "licence": "Pexels licence (free to use)"
+ },
+ "ai-auto": {
+  "photo": "https://www.pexels.com/photo/9301752/",
+  "by": "Mikhail Nilov",
+  "licence": "Pexels licence (free to use)"
+ },
+ "product": {
+  "photo": "https://www.pexels.com/photo/5257577/",
+  "by": "Thirdman",
+  "licence": "Pexels licence (free to use)"
+ },
+ "project": {
+  "photo": "https://www.pexels.com/photo/9301248/",
+  "by": "Mikhail Nilov",
+  "licence": "Pexels licence (free to use)"
+ },
+ "virtual": {
+  "photo": "https://www.pexels.com/photo/7229076/",
+  "by": "Anna Tarazevich",
+  "licence": "Pexels licence (free to use)"
+ },
+ "marketing": {
+  "photo": "https://www.pexels.com/photo/7594316/",
+  "by": "Mikhail Nilov",
+  "licence": "Pexels licence (free to use)"
+ },
+ "cyber": {
+  "photo": "https://www.pexels.com/photo/5926390/",
+  "by": "Sora Shimazaki",
+  "licence": "Pexels licence (free to use)"
+ },
+ "design": {
+  "photo": "https://www.pexels.com/photo/6322357/",
+  "by": "Antoni Shkraba",
+  "licence": "Pexels licence (free to use)"
+ }
+}
