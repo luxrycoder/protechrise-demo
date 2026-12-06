@@ -420,8 +420,8 @@
 .new-home .td-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
 .new-home .td-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .new-home .td-art { width: 100%; max-height: 460px; object-fit: cover; border: 2.5px solid var(--edge); border-radius: var(--radius); box-shadow: 6px 6px 0 var(--c); }
-.new-home .td-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 0 0 32px; }
-.new-home .td-facts > div { padding: 16px 18px; border: 2.5px solid var(--edge); border-radius: 14px; background: var(--card); box-shadow: var(--shadow-sm); }
+.new-home .td-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; margin: 0 0 32px; overflow: hidden; border: 2.5px solid var(--edge); border-radius: 14px; background: var(--edge); box-shadow: var(--shadow-sm); }
+.new-home .td-facts > div { padding: 16px 18px; background: var(--card); }
 .new-home .td-facts dt { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .new-home .td-facts dd { margin: 6px 0 0; font-weight: 700; }
 .new-home .td-pitch { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
