@@ -42,7 +42,8 @@ Built on top of `feat/new-home-3d`. Committed locally on this branch; not pushed
 - Nav: "How It Works" is now "Process" and is the first item, then Tracks.
 - FAQ page: rebuilt in the new design system (outlined cards, hard shadow, plus-button accordion).
 - Tracks page: now uses the same cards as the home page in a grid, with the category filter (the nav dropdown's `?category=` still works). Shows the bundled tracks if the API is down.
-- Still to do: track detail pages, Apply, Status, Find my track, Sponsor, policy pages, footer, and the old home page at `/`.
+- Track detail pages: rebuilt in the new design system (hero with photo, fact cards, about/who it is for, curriculum by stage, reviews, what is included, related tracks, apply banner). They now use the bundled track data when the API is down, so "This track is temporarily unavailable" no longer shows for a known track.
+- Still to do: Apply, Status, Find my track, Sponsor, policy pages, footer, and the old home page at `/`.
 
 ### Not done yet
 - A better-looking student model. Waiting on your choice of source.

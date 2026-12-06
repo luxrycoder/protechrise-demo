@@ -55,7 +55,7 @@ export function StickyApplyBar({ trackSlug, trackName }: Props) {
   if (!visible) return null;
 
   return (
-    <div className={styles.bar} role="region" aria-label="Apply for this track">
+    <div className={`${styles.bar} nh-sticky`} role="region" aria-label="Apply for this track">
       <span className={styles.name}>{trackName}</span>
       <Link href={`/apply?track=${encodeURIComponent(trackSlug)}`} className={`btn btn-primary ${styles.button}`}>
         Apply for this track →

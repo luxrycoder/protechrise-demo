@@ -2,20 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
-import { CtaBand } from "@/components/home/cta-band";
-import { ProcessSteps } from "@/components/home/process-steps";
-import { SectionHeader } from "@/components/home/section-header";
+import { NhShell } from "@/components/new-home/shell";
+import { DemoBadge } from "@/components/track/demo-badge";
 import { StickyApplyBar } from "@/components/track/sticky-apply-bar";
-import { CurriculumList } from "@/components/track/curriculum-list";
-import { FeatureList } from "@/components/track/feature-list";
-import { PitchBlock } from "@/components/track/pitch-block";
-import { Reviews } from "@/components/track/reviews";
-import { TutorList } from "@/components/track/tutor-list";
-import { QuickFacts } from "@/components/track/quick-facts";
-import { curriculumFor } from "@/content/curricula";
 import { DEMO_REVIEWS } from "@/content/demo/reviews";
 import { DEMO_TUTORS } from "@/content/demo/tutors";
-import { HOME } from "@/content/home";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { pitchFor } from "@/content/track-pitches";
 import { demoContentEnabled, reviewsFor } from "@/lib/demo";
@@ -23,9 +14,10 @@ import { parseEnv } from "@/lib/env";
 import { loadPublicFee } from "@/lib/fee";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/json-ld";
+import { loadTracks } from "@/lib/new-home/data";
+import { STAGES, safeColor, trackPhoto, weekSpan } from "@/lib/new-home/tracks";
 import { absoluteUrl, loadSiteConfig } from "@/lib/site-config";
-import { findTrack, loadTracks, relatedTracks, trackAccent, trackStats } from "@/lib/tracks";
-import styles from "./track-page.module.css";
+import { initialsOf } from "@/lib/track-filters";
 
 // Tracks, the fee and whether applications are open are live server data, so this renders per request.
 export const dynamic = "force-dynamic";
@@ -47,44 +39,27 @@ type Params = { readonly params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const track = findTrack((await loadTracks())?.tracks ?? [], slug);
+  const track = (await loadTracks()).tracks.find((t) => t.slug === slug);
   if (!track) return { title: "Track" };
   return {
     title: track.name,
-    description: track.blurb ?? `${track.name}: a 3-month, live online track at ${PROVIDER_NAME}.`,
+    description: track.blurb || `${track.name}: a 3-month, live online track at ${PROVIDER_NAME}.`,
   };
 }
 
 export default async function TrackPage({ params }: Params) {
   const { slug } = await params;
   const [data, fee] = await Promise.all([loadTracks(), loadPublicFee()]);
-
-  // API unreachable: say so honestly instead of pretending the track does not exist.
-  if (data === null) {
-    return (
-      <section className="sec">
-        <div className="container">
-          <h1 className="sec-title">This track is temporarily unavailable</h1>
-          <p className={styles.lede}>We could not load the track details just now. Please try again in a moment.</p>
-          <Link href="/#tracks" className="btn btn-ghost">
-            Back to all tracks
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  const track = findTrack(data.tracks, slug);
+  const track = data.tracks.find((t) => t.slug === slug);
   if (!track) notFound();
 
   const { siteUrl } = loadSiteConfig();
-  const related = relatedTracks(data.tracks, slug, RELATED_LIMIT);
-  const stats = trackStats(track);
-  const curriculum = curriculumFor(track.slug);
+  const related = data.tracks.filter((t) => t.slug !== slug && t.category === track.category).slice(0, RELATED_LIMIT);
   const pitch = pitchFor(track.slug);
   const demo = demoContentEnabled(parseEnv(process.env).noindex);
   const tutors = demo ? DEMO_TUTORS.filter((t) => t.trackSlug === track.slug) : [];
   const reviews = reviewsFor(track.slug, TESTIMONIALS, DEMO_REVIEWS, demo);
+  const climb = STAGES.map((st, k) => ({ ...st, k, modules: track.modules.filter((m, j) => weekSpan(m, j).stage === k) })).filter((x) => x.modules.length);
   const facts: { label: string; value: string }[] = [
     ...(track.category ? [{ label: "Category", value: track.category }] : []),
     { label: "Level", value: "Beginner" },
@@ -93,112 +68,86 @@ export default async function TrackPage({ params }: Params) {
     { label: "Tuition", value: "Funded by the scholarship" },
     ...(fee ? [{ label: "Onboarding/certification fee", value: fee }] : []),
   ];
+  const apply = `/apply?track=${encodeURIComponent(track.slug)}`;
+  const jsonTrack = { name: track.name, slug: track.slug, category: track.category || null, blurb: track.blurb || null, color: null, sortOrder: 0 };
 
   return (
-    <>
+    <NhShell>
       <StickyApplyBar trackSlug={track.slug} trackName={track.name} />
-      <section
-        className={styles.hero}
-        style={{ "--accent": trackAccent(track.color) } as CSSProperties}
-        aria-labelledby="track-title"
-      >
-        <div className={`container ${styles.heroGrid}`}>
-          <div className={styles.heroText}>
-            <p className={styles.category}>{track.category ?? "Career track"}</p>
-            <h1 id="track-title" className={styles.title}>
-              {track.name}
-            </h1>
-            {track.blurb ? <p className={styles.lede}>{track.blurb}</p> : null}
-            {stats.length > 0 ? (
-              <ul className={styles.stats} aria-label="Track level and enrolment">
-                {stats.map((stat) => (
-                  <li key={stat}>{stat}</li>
-                ))}
-              </ul>
-            ) : null}
-            <div className={styles.actions}>
-              <Link href={`/apply?track=${encodeURIComponent(track.slug)}`} className="btn btn-primary">
-                Apply for this track →
-              </Link>
-              <Link href="/#tracks" className="btn btn-ghost">
-                All tracks
-              </Link>
+      <section className="page-sec td-hero" style={{ "--c": safeColor(track.color) } as CSSProperties} aria-labelledby="track-title">
+        <div className="wrap td-grid">
+          <div>
+            <span className="td-tag">{track.category || "Career track"}</span>
+            <h1 id="track-title">{track.name}</h1>
+            {track.blurb ? <p className="td-lede">{track.blurb}</p> : null}
+            <p className="td-meta">
+              <span>12 weeks</span>
+              {track.modules.length ? <span>{track.modules.length} modules</span> : null}
+              <span>Beginner friendly</span>
+            </p>
+            <div className="td-actions">
+              <Link href={apply} className="btn btn-primary">Apply for this track →</Link>
+              <Link href="/tracks" className="btn">All tracks</Link>
             </div>
           </div>
-          <div className={styles.art} aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- cover art sized by CSS */}
+          <img className="td-art" src={trackPhoto(track.slug)} alt="" width={900} height={1200} />
         </div>
       </section>
 
       <section className="sec" aria-label="Track details">
-        <div className="container">
-          <QuickFacts facts={facts} />
-          <p className={styles.note}>{HOME.tracks.note}</p>
-          <PitchBlock pitch={pitch} />
+        <div className="wrap">
+          <dl className="td-facts">
+            {facts.map((f) => (
+              <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>
+            ))}
+          </dl>
+          {pitch ? (
+            <div className="td-pitch">
+              <div><h2>About this track</h2><p>{pitch.learn}</p></div>
+              <div><h2>Who it&apos;s for</h2><p>{pitch.who}</p></div>
+            </div>
+          ) : null}
         </div>
       </section>
 
-      {curriculum ? (
+      {climb.length ? (
         <section className="sec" aria-labelledby="curriculum-title">
-          <div className="container">
-            <h2 id="curriculum-title" className="sec-title">
-              What You&apos;ll Learn
-            </h2>
-            <CurriculumList modules={curriculum.modules} />
+          <div className="wrap faq-wrap">
+            <header className="sec-head">
+              <span className="label">Curriculum</span>
+              <h2 id="curriculum-title">What You&apos;ll Learn</h2>
+              <p>From beginner to expert in 12 weeks.</p>
+            </header>
+            {climb.map((st) => (
+              <div key={st.k} className="td-stage">
+                <p className="td-stage-hd"><b>{st.name}</b><small>{st.weeks}</small></p>
+                <div className="faq-list">
+                  {st.modules.map((m) => (
+                    <details key={m.title} className="faq-item">
+                      <summary className="faq-q">{m.title}</summary>
+                      <div className="faq-a">
+                        {m.summary ? <p>{m.summary}</p> : null}
+                        {m.topics?.length ? <ul>{m.topics.map((x) => <li key={x}>{x}</li>)}</ul> : null}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       ) : null}
 
       {tutors.length > 0 ? (
         <section className="sec" aria-labelledby="tutors-title">
-          <div className="container">
-            <h2 id="tutors-title" className="sec-title">
-              Meet your {tutors.length > 1 ? "tutors" : "tutor"}
-            </h2>
-            <TutorList tutors={tutors} demo />
-          </div>
-        </section>
-      ) : null}
-
-      {reviews.length > 0 ? (
-        <section className="sec" aria-labelledby="reviews-title">
-          <div className="container">
-            <h2 id="reviews-title" className="sec-title">
-              What students say
-            </h2>
-            <Reviews reviews={reviews} />
-          </div>
-        </section>
-      ) : null}
-
-      <section className="sec" aria-labelledby="included-title">
-        <div className="container">
-          <h2 id="included-title" className="sec-title">
-            What&apos;s included
-          </h2>
-          <FeatureList features={FEATURES} />
-        </div>
-      </section>
-
-      <section className="sec" aria-labelledby="process-title" style={{ background: "var(--color-bg-wash)" }}>
-        <div className="container">
-          <SectionHeader id="process-title" {...HOME.process} />
-          <ProcessSteps />
-        </div>
-      </section>
-
-      {related.length > 0 ? (
-        <section className="sec" aria-labelledby="related-title">
-          <div className="container">
-            <h2 id="related-title" className="sec-title">
-              More in {track.category}
-            </h2>
-            <ul className={styles.related}>
-              {related.map((t) => (
-                <li key={t.slug}>
-                  <Link href={`/tracks/${encodeURIComponent(t.slug)}`}>
-                    <strong>{t.name}</strong>
-                    {t.blurb ? <span>{t.blurb}</span> : null}
-                  </Link>
+          <div className="wrap">
+            <header className="sec-head"><h2 id="tutors-title">Meet your {tutors.length > 1 ? "tutors" : "tutor"}</h2></header>
+            <ul className="td-cards">
+              {tutors.map((t) => (
+                <li key={t.name} className="td-card">
+                  <span className="td-avatar" aria-hidden="true">{initialsOf(t.name)}</span>
+                  <div><b>{t.name} <DemoBadge /></b><small>{t.role}</small><p>{t.bio}</p></div>
                 </li>
               ))}
             </ul>
@@ -206,16 +155,68 @@ export default async function TrackPage({ params }: Params) {
         </section>
       ) : null}
 
-      <CtaBand isOpen={data.isOpen} />
+      {reviews.length > 0 ? (
+        <section className="sec" aria-labelledby="reviews-title">
+          <div className="wrap">
+            <header className="sec-head"><h2 id="reviews-title">What students say</h2></header>
+            <ul className="td-cards">
+              {reviews.map((r) => (
+                <li key={`${r.name}-${r.quote}`} className="td-card">
+                  <figure>
+                    {r.demo ? <p role="img" aria-label="5 out of 5 stars (demo)">★★★★★</p> : null}
+                    <blockquote>“{r.quote}”</blockquote>
+                    <figcaption>
+                      <b>{r.name}</b> <small>{r.role}</small> {r.demo ? <DemoBadge /> : null}
+                      {r.source ? <> <a href={r.source.url} rel="noopener noreferrer" target="_blank">View post</a></> : null}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
-      <JsonLd data={courseJsonLd(track, PROVIDER_NAME)} />
+      <section className="sec" aria-labelledby="included-title">
+        <div className="wrap">
+          <header className="sec-head"><h2 id="included-title">What&apos;s included</h2></header>
+          <ul className="td-incl">
+            {FEATURES.map((f) => (<li key={f}><span aria-hidden="true">✓</span>{f}</li>))}
+          </ul>
+        </div>
+      </section>
+
+      {related.length > 0 ? (
+        <section className="sec" aria-labelledby="related-title">
+          <div className="wrap">
+            <header className="sec-head"><h2 id="related-title">More in {track.category}</h2></header>
+            <ul className="td-cards">
+              {related.map((t) => (
+                <li key={t.slug} className="td-card">
+                  <Link href={`/tracks/${encodeURIComponent(t.slug)}`}><b>{t.name}</b>{t.blurb ? <p>{t.blurb}</p> : null}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="sec" aria-labelledby="cta-title">
+        <div className="wrap td-cta">
+          <h2 id="cta-title">Ready to start {track.name}?</h2>
+          <p>{data.isOpen ? "Applications are open for the next cohort." : "Apply and we will keep you posted on the next cohort."}</p>
+          <Link href={apply} className="btn btn-primary">Apply for this track →</Link>
+        </div>
+      </section>
+
+      <JsonLd data={courseJsonLd(jsonTrack, PROVIDER_NAME)} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", url: absoluteUrl(siteUrl, "/") },
-          { name: "Tracks", url: absoluteUrl(siteUrl, "/#tracks") },
+          { name: "Tracks", url: absoluteUrl(siteUrl, "/tracks") },
           { name: track.name, url: absoluteUrl(siteUrl, `/tracks/${encodeURIComponent(track.slug)}`) },
         ])}
       />
-    </>
+    </NhShell>
   );
 }
