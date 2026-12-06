@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Track } from "@/content/new-home/types";
-import { CODES, STAGES, fmt, safeColor, trackPhoto, two, weekSpan } from "@/lib/new-home/tracks";
+import { STAGES, fmt, safeColor, trackPhoto, weekSpan } from "@/lib/new-home/tracks";
 
 type Mode = "rail" | "grid";
 const DRIFT = 38;   // px per second for the home rail's glide (the 3D rail moves faster)
 
 /* One track card: a cover with the title; "What you'll learn" slides up a details card with the beginner → expert climb. */
-function Card({ t, index, count, open, onToggle, depth }: { t: Track; index: number; count: number; open: boolean; onToggle: () => void; depth: boolean }) {
+function Card({ t, open, onToggle, depth }: { t: Track; open: boolean; onToggle: () => void; depth: boolean }) {
   const climb = STAGES.map((st, k) => ({ ...st, k, names: t.modules.filter((m, j) => weekSpan(m, j).stage === k).map((m) => m.title) })).filter((s) => s.names.length);
   return (
     <li className={`tc${open ? " is-open" : ""}`} style={{ "--c": safeColor(t.color) } as React.CSSProperties}>
@@ -32,11 +32,9 @@ function Card({ t, index, count, open, onToggle, depth }: { t: Track; index: num
         <span className="tc-shade" />
         <span className="tc-glow" />
         <div className="tc-top">
-          <span className="tc-tag"><i />{t.category || "Track"}</span>
-          <span className="tc-code" aria-hidden="true">{CODES[t.slug] ?? t.name.slice(0, 2).toUpperCase()}</span>
+          <span className="tc-tag">{t.category || "Track"}</span>
         </div>
         <div className="tc-head">
-          <span className="tc-idx">{two(index + 1)} / {two(count)}</span>
           <h3 id={`tc-${t.slug}`}>{t.name}</h3>
           {t.blurb ? <p className="tc-blurb">{t.blurb}</p> : null}
           <p className="tc-meta">
@@ -232,7 +230,7 @@ export function TrackCards({ tracks, all, mode, filters = true, glide = false, s
       <p className="sr-only" aria-live="polite">Showing {shown.length} of {tracks.length} tracks</p>
       <ul className={`tcs tcs-${mode}${depth ? " tcs-depth" : ""}`} aria-label={label} ref={list} onScroll={(e) => setAtStart(e.currentTarget.scrollLeft < 8)}>
         {shown.map((t) => (
-          <Card key={t.slug} t={t} index={all.indexOf(t)} count={all.length} open={open.includes(t.slug)} onToggle={() => toggle(t.slug)} depth={depth} />
+          <Card key={t.slug} t={t} open={open.includes(t.slug)} onToggle={() => toggle(t.slug)} depth={depth} />
         ))}
         {seeAll ? (
           <Link className="tc-all" href="/tracks">

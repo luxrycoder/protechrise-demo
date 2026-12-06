@@ -41,7 +41,7 @@ export function CtaPhone({ fee, isOpen }: { fee: string; isOpen: boolean }) {
             </a>
             <a className="btn btn-ghost btn-lg" href="/sponsor">Become a Sponsor</a>
           </div>
-          <p className="mono cp-meta">Scholarship-funded tuition · {Number(spots).toLocaleString("en-US")} spots · {cohortLabel}</p>
+          <p className="cp-meta">Scholarship-funded tuition · {Number(spots).toLocaleString("en-US")} spots · {cohortLabel}</p>
         </div>
         <div className="cp-stage" onPointerMove={tilt} onPointerLeave={rest}>
           <span className="cp-shadow" aria-hidden="true" />

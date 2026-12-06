@@ -9,7 +9,7 @@ const NAME = "Ada Okafor", TRACK = "Frontend Development";
 
 type C = CanvasRenderingContext2D;
 type Fam = "body" | "disp" | "mono";
-const FAM: Record<Fam, string> = { body: "system-ui, sans-serif", disp: "system-ui, sans-serif", mono: "ui-monospace, monospace" };
+const FAM: Record<Fam, string> = { body: "system-ui, sans-serif", disp: "system-ui, sans-serif", mono: "system-ui, sans-serif" };
 const IMG: Record<string, HTMLImageElement> = {};
 const PHOTOS = { logo: "/img/logo.png", tutor: "/img/hero/f1.webp", a: "/img/hero/f2.webp", b: "/img/hero/f3.webp", c: "/img/hero/f4.webp", d: "/img/hero/f5.webp" };
 

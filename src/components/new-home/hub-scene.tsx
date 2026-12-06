@@ -3,8 +3,8 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { flagFor } from "./geo";
-import { isDark, loadImage, pageRoot, paint, siteFont, slab, Studio } from "./kit";
+import { flagSrc } from "./geo";
+import { cover, isDark, loadImage, pageRoot, paint, siteFont, Studio } from "./kit";
 
 /** Where applicants come from, after protechrise.com's own section (a ticker of countries with lines flowing into a
  *  hub), in 3D: country tokens glide and bob along a curved track, and fine tubes fanning in from the whole width of
@@ -13,48 +13,58 @@ export type HubCountry = { name: string; count: number };
 
 const R = 5.2;              // the track's curve: tokens ride round a cylinder this far behind the centre
 const TOKEN: [number, number] = [0.86, 0.3];
-const TRACK_Y = 1.15, HUB_Z = 0.55;
+const TRACK_Y = 1.15, HUB_Z = 0.55, RAIL_Z = 0.4;
 
-/** A token's face: the flag, the name and how many applied; painted for the light or the dark page. */
+/** A token's face: the country's flag as the pill's background, with a dark overlay carrying the name. Painted plain first, then again once the flag has loaded. */
 const faces = new Map<string, THREE.CanvasTexture>();
 function tokenFace(c: HubCountry, dark: boolean) {
   const key = `${c.name}|${dark}`;
   if (faces.has(key)) return faces.get(key)!;
   const { ctx, tex } = paint(860, 300);
-  ctx.fillStyle = dark ? "#121b17" : "#ffffff";
-  ctx.beginPath();
-  ctx.roundRect(0, 0, 860, 300, 150);
-  ctx.fill();
-  ctx.font = "120px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'";
-  ctx.fillText(flagFor(c.name), 54, 192);
-  ctx.fillStyle = dark ? "#eef2f0" : "#0f1a14";
-  let size = 74;
-  do ctx.font = `700 ${size}px ${siteFont("--font-body")}`; while (ctx.measureText(c.name).width > 440 && (size -= 4) > 34);
-  ctx.fillText(c.name, 230, 140);
-  ctx.fillStyle = dark ? "#5cb893" : "#0e9f6e";
-  ctx.font = `800 52px ${siteFont("--font-mono", "monospace")}`;
-  ctx.fillText(c.count.toLocaleString("en-US"), 232, 220);
+  const draw = (flag?: HTMLImageElement) => {
+    ctx.clearRect(0, 0, 860, 300);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 860, 300, 150);
+    ctx.clip();
+    ctx.fillStyle = dark ? "#121b17" : "#ffffff";
+    ctx.fillRect(0, 0, 860, 300);
+    if (flag) cover(ctx, flag, 0, 0, 860, 300);
+    // the overlay: darker on the left where the text sits, so it reads on any flag
+    const g = ctx.createLinearGradient(0, 0, 860, 0);
+    g.addColorStop(0, "rgba(6,12,9,0.82)");
+    g.addColorStop(0.6, "rgba(6,12,9,0.55)");
+    g.addColorStop(1, "rgba(6,12,9,0.2)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 860, 300);
+    ctx.restore();
+    ctx.fillStyle = "#ffffff";
+    ctx.textBaseline = "alphabetic";
+    let size = 84;
+    do ctx.font = `700 ${size}px ${siteFont("--font-body")}`; while (ctx.measureText(c.name).width > 640 && (size -= 4) > 34);
+    ctx.textBaseline = "middle";
+    ctx.fillText(c.name, 90, 150);
+    tex.needsUpdate = true;
+  };
+  draw();
+  const src = flagSrc(c.name);
+  if (src) loadImage(src).then(draw).catch(() => {});
   faces.set(key, tex);
   return tex;
 }
 
-/** The tokens riding round the curved track, repeated so the track is always full. */
+/** The tokens gliding along a straight, flat line (a ticker), repeated so the line is always full. */
+const PITCH = TOKEN[0] + 0.14, COUNT = 26, LOOP = PITCH * COUNT;
 function Track({ countries }: { countries: HubCountry[] }) {
-  // tokens all the way round the circle (the countries repeated), so it can turn for ever without a jump
-  const count = Math.floor((2 * Math.PI * R) / (TOKEN[0] + 0.14)), step = (2 * Math.PI) / count;
-  const list = useMemo(() => Array.from({ length: count }, (_, i) => countries[i % countries.length]!), [countries, count]);
-  const group = useRef<THREE.Group>(null);
+  const list = useMemo(() => Array.from({ length: COUNT }, (_, i) => countries[i % countries.length]!), [countries]);
   const tokens = useRef<(THREE.Group | null)[]>([]);
   const faceMats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const shown = useRef<boolean | null>(null);
-  useFrame((state, dt) => {
-    const g = group.current;
-    if (!g) return;
-    g.rotation.y = (g.rotation.y + Math.min(dt, 0.05) * 0.05) % (Math.PI * 2);   // slides along, like the ticker
+  const shift = useRef(0);
+  useFrame((_, dt) => {
+    shift.current = (shift.current + Math.min(dt, 0.05) * 0.26) % LOOP;   // slides along, like the ticker
     tokens.current.forEach((o, i) => {
-      if (!o) return;
-      o.visible = Math.cos(i * step + g.rotation.y) > 0.55;   // only the stretch facing you
-      o.position.y = Math.sin(state.clock.elapsedTime * 1.2 + i * 0.9) * 0.025;   // each one bobbing gently
+      if (o) o.position.x = ((((i * PITCH - shift.current) % LOOP) + LOOP) % LOOP) - LOOP / 2;
     });
     const dark = isDark();
     if (shown.current !== dark) {
@@ -63,30 +73,23 @@ function Track({ countries }: { countries: HubCountry[] }) {
     }
   });
   return (
-    <group position={[0, TRACK_Y, -R + 0.4]}>
-      <group ref={group}>
-        {list.map((c, i) => {
-          const a = i * step;
-          return (
-            <group key={i} ref={(o) => { tokens.current[i] = o; }} position={[Math.sin(a) * R, 0, Math.cos(a) * R]} rotation-y={a}>
-              <mesh geometry={slab(TOKEN[0], TOKEN[1], 0.05, 0.15)}>
-                <meshStandardMaterial color="#e9eeeb" roughness={0.25} metalness={0.2} />
-              </mesh>
-              <mesh position-z={0.0262}>
-                <planeGeometry args={TOKEN} />
-                <meshBasicMaterial ref={(m) => { faceMats.current[i] = m; }} transparent toneMapped={false} />
-              </mesh>
-            </group>
-          );
-        })}
-      </group>
+    <group position={[0, TRACK_Y, RAIL_Z]}>
+      {list.map((c, i) => (
+        <group key={i} ref={(o) => { tokens.current[i] = o; }}>
+          <mesh>
+            <planeGeometry args={TOKEN} />
+            <meshBasicMaterial ref={(m) => { faceMats.current[i] = m; }} transparent toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }
 
 const RAIL_Y = TRACK_Y - TOKEN[1] / 2 - 0.035;   // the rail the tokens ride on, just under them
 /** Where the track's curve is at a point across the screen (the tokens ride round a cylinder behind the centre). */
-const railZ = (x: number) => -R + 0.4 + Math.sqrt(R * R - x * x);
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const railZ = (_x: number) => RAIL_Z;   // the rail is straight now
 
 /** The support line under the tokens, with a socket for each line: pulses leave from the sockets (which light up as one
  *  goes) and run down the lines into the hub, so it reads as the countries on the rail sending applications in. The

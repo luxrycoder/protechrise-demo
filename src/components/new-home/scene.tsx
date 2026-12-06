@@ -18,7 +18,7 @@ const MODEL = "/models/process.glb";
 const SCREEN_Z = 0.0413;  // the screen's surface, in the phone's own space
 
 // The student, in metres.
-const STUDENT = "/models/student-v3.glb";
+const STUDENT = "/models/student-v4.glb";
 const STUDENT_H = 1.74;
 const PHONE_M = 0.163 / 1.508;   // the phone model is 1.508 units tall; a real 18 Pro Max is 16.3 cm
 // The models' textures decode through <img> (img-src allows blob:), not by fetching their blob: URLs, which the site's

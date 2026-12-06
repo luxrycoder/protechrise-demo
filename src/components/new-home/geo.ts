@@ -156,6 +156,8 @@ const ISO: Record<string, string> = {
   Australia: "AU",
   "New Zealand": "NZ",
 };
+/** The country's flag image (self-hosted SVG in /flags), or null when it isn't known. */
+export const flagSrc = (name: string) => { const c = ISO[name]; return c ? `/flags/${c.toLowerCase()}.svg` : null; };
 /** The country's flag emoji, or a globe when it isn't known. */
 export const flagFor = (name: string) => { const c = ISO[name]; return c ? String.fromCodePoint(...[...c].map((ch) => ch.charCodeAt(0) + 127397)) : "🌍"; };
 
