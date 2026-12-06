@@ -7,6 +7,7 @@ Built on top of `feat/new-home-3d`. Nothing here is committed or pushed yet.
 ### Header
 - The site header is now fixed at the top and stays visible while scrolling (it used to scroll away). Applies to every page, since it is the shared site header.
 - Its background is nearly opaque (96%) so page text no longer shows through it.
+- On `/new-home` the header now follows that page's design system: solid ink outline, hard offset shadow, 18px corners, no blur, mint hover. Other pages keep the old look.
 - Anchored links (for example `#tracks`) now stop below the header (`scroll-padding-top`).
 
 ### 3D hero and Process

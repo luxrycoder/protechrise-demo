@@ -257,3 +257,32 @@
     display: block;
   }
 }
+
+/* /new-home preview: match that page's design system (solid ink outline, hard offset shadow, 18px corners, no blur). */
+:global(body:has(.new-home)) .inner {
+  border: 2.5px solid #0f1a14;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 4px 4px 0 #0f1a14;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:global(body:has(.new-home)) .nav a,
+:global(body:has(.new-home)) .dropdownBtn {
+  border-radius: 12px;
+  font-weight: 600;
+  color: #26332c;
+}
+
+:global(body:has(.new-home)) .nav a:hover,
+:global(body:has(.new-home)) .dropdownBtn:hover {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+:global(body:has(.new-home)) .actions :global(.btn) {
+  border: 2.5px solid #0f1a14;
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 #0f1a14;
+}
