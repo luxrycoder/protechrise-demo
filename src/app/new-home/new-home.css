@@ -395,3 +395,19 @@
 @media (max-width: 820px) {
   .new-home .rh-stage { height: min(54svh, 420px); }
 }
+
+/* ---- Inner pages (FAQ, Tracks) in the same system ---- */
+.new-home .page-sec { padding-block: clamp(28px, 5vw, 56px) clamp(56px, 8vw, 96px); }
+.new-home .faq-wrap { max-width: 820px; }
+.new-home .faq-list { display: grid; gap: 14px; }
+.new-home .faq-item { border: 2.5px solid var(--edge); border-radius: 14px; background: var(--card); box-shadow: var(--shadow-sm); transition: box-shadow .18s var(--ease), transform .18s var(--ease); }
+.new-home .faq-item[open] { box-shadow: var(--shadow); }
+.new-home .faq-q { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; font: 700 17px/1.35 var(--body); cursor: pointer; list-style: none; }
+.new-home .faq-q::-webkit-details-marker { display: none; }
+.new-home .faq-q::after { content: "+"; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--edge); border-radius: 10px; background: var(--mint-50); font: 800 20px/1 var(--body); transition: rotate .2s var(--ease), background-color .2s; }
+.new-home .faq-item[open] .faq-q::after { rotate: 45deg; background: var(--green); color: #fff; }
+.new-home .faq-a { padding: 0 20px 18px; color: var(--ink-2); }
+.new-home .faq-a p { margin: 0 0 12px; }
+.new-home .faq-a a { color: var(--green-deep); text-decoration: underline; text-underline-offset: 3px; }
+.new-home .faq-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 36px; font-weight: 600; }
+.new-home .faq-cta a:not(.btn) { color: var(--green-deep); }

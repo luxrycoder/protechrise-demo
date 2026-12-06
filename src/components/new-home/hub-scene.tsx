@@ -4,7 +4,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { flagSrc } from "./geo";
-import { cover, isDark, loadImage, pageRoot, paint, siteFont, Studio } from "./kit";
+import { cover, isDark, loadImage, pageRoot, paint, Studio } from "./kit";
 
 /** Where applicants come from, after protechrise.com's own section (a ticker of countries with lines flowing into a
  *  hub), in 3D: country tokens glide and bob along a curved track, and fine tubes fanning in from the whole width of
@@ -30,20 +30,7 @@ function tokenFace(c: HubCountry, dark: boolean) {
     ctx.fillStyle = dark ? "#121b17" : "#ffffff";
     ctx.fillRect(0, 0, 860, 300);
     if (flag) cover(ctx, flag, 0, 0, 860, 300);
-    // the overlay: darker on the left where the text sits, so it reads on any flag
-    const g = ctx.createLinearGradient(0, 0, 860, 0);
-    g.addColorStop(0, "rgba(6,12,9,0.82)");
-    g.addColorStop(0.6, "rgba(6,12,9,0.55)");
-    g.addColorStop(1, "rgba(6,12,9,0.2)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 860, 300);
     ctx.restore();
-    ctx.fillStyle = "#ffffff";
-    ctx.textBaseline = "alphabetic";
-    let size = 84;
-    do ctx.font = `700 ${size}px ${siteFont("--font-body")}`; while (ctx.measureText(c.name).width > 640 && (size -= 4) > 34);
-    ctx.textBaseline = "middle";
-    ctx.fillText(c.name, 90, 150);
     tex.needsUpdate = true;
   };
   draw();

@@ -2,7 +2,7 @@
 
 ## Unreleased: new home preview (`/new-home`), branch `luxry/new-home-flags-footer-font`
 
-Built on top of `feat/new-home-3d`. Nothing here is committed or pushed yet.
+Built on top of `feat/new-home-3d`. Committed locally on this branch; not pushed.
 
 ### Header
 - The site header is now fixed at the top and stays visible while scrolling (it used to scroll away). Applies to every page, since it is the shared site header.
@@ -22,7 +22,7 @@ Built on top of `feat/new-home-3d`. Nothing here is committed or pushed yet.
 
 ### Country pills (Global Reach)
 - Pills are flat and slide along a straight line like a ticker: no thickness, no curve, no turning. (The old circular track turned, so pills eventually left the view.)
-- Each pill shows the country's real flag as the background, with the country name over it. The applicant counts are removed. Flags are self-hosted SVGs in `public/flags/` (114 files, from the MIT-licensed flag-icons package; licence file included).
+- Each pill shows the country's real flag as the background, with no name and no dark overlay. The applicant counts are removed. Flags are self-hosted SVGs in `public/flags/` (114 files, from the MIT-licensed flag-icons package; licence file included).
 
 ### Learner stories
 - Hovering a card now brings it forward as the active one: it squares up to you with a small lift (about 2.5% larger) and a slightly deeper shadow. Before, the wall only paused. The card in the middle gets the same, gentler, effect.
@@ -37,6 +37,12 @@ Built on top of `feat/new-home-3d`. Nothing here is committed or pushed yet.
 - Compressed: `student-v4.glb` is 1.5 MB (was 2.7 MB), about 0.8 MB over the network with gzip (was 1.5 MB). Same four animations (text, present, walk, stop) and the same skeleton. Method: smaller number storage for the mesh, and fewer animation keyframes.
 - Not used: Meshopt compression, which would reach about 0.75 MB but needs the Content Security Policy to allow WebAssembly (`wasm-unsafe-eval`). That is a security-policy change for the owner to decide.
 - `student-v3.glb` removed.
+
+### Site-wide revamp (started)
+- Nav: "How It Works" is now "Process" and is the first item, then Tracks.
+- FAQ page: rebuilt in the new design system (outlined cards, hard shadow, plus-button accordion).
+- Tracks page: now uses the same cards as the home page in a grid, with the category filter (the nav dropdown's `?category=` still works). Shows the bundled tracks if the API is down.
+- Still to do: track detail pages, Apply, Status, Find my track, Sponsor, policy pages, footer, and the old home page at `/`.
 
 ### Not done yet
 - A better-looking student model. Waiting on your choice of source.
