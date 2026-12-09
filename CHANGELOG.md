@@ -45,6 +45,7 @@ Built on top of `feat/new-home-3d`. Committed locally on this branch; not pushed
 - Track detail pages: rebuilt in the new design system (hero with photo, fact cards, about/who it is for, curriculum by stage, reviews, what is included, related tracks, apply banner). They now use the bundled track data when the API is down, so "This track is temporarily unavailable" no longer shows for a known track.
 - Nav "Process" now opens the new home's Process section (`/new-home#how-it-works`). The header is slimmer (about 66px instead of 96px).
 - Track detail hero redesigned: big photo on the left with a highlights strip, and on the right the category, title, short facts, scholarship line, a full-width Apply button and a scholarship box.
+- Track detail: fixed the black empty space in the facts card; the teacher intro is now a large centred "Meet the teacher" section (big name, role, large bio); "More in ..." uses the full track cards.
 - Still to do: Apply, Status, Find my track, Sponsor, policy pages, footer, and the old home page at `/`.
 
 ### Not done yet

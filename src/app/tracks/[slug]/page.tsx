@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { NhShell } from "@/components/new-home/shell";
+import { TrackCards } from "@/components/new-home/track-cards";
 import { DemoBadge } from "@/components/track/demo-badge";
 import { StickyApplyBar } from "@/components/track/sticky-apply-bar";
 import { DEMO_REVIEWS } from "@/content/demo/reviews";
@@ -17,7 +18,6 @@ import { breadcrumbJsonLd, courseJsonLd } from "@/lib/json-ld";
 import { loadTracks } from "@/lib/new-home/data";
 import { STAGES, safeColor, trackPhoto, weekSpan } from "@/lib/new-home/tracks";
 import { absoluteUrl, loadSiteConfig } from "@/lib/site-config";
-import { initialsOf } from "@/lib/track-filters";
 
 // Tracks, the fee and whether applications are open are live server data, so this renders per request.
 export const dynamic = "force-dynamic";
@@ -153,21 +153,16 @@ export default async function TrackPage({ params }: Params) {
         </section>
       ) : null}
 
-      {tutors.length > 0 ? (
-        <section className="sec" aria-labelledby="tutors-title">
+      {tutors.map((t) => (
+        <section key={t.name} className="sec td-teacher" aria-label={`Meet the ${tutors.length > 1 ? "tutor" : "teacher"}`}>
           <div className="wrap">
-            <header className="sec-head"><h2 id="tutors-title">Meet your {tutors.length > 1 ? "tutors" : "tutor"}</h2></header>
-            <ul className="td-cards">
-              {tutors.map((t) => (
-                <li key={t.name} className="td-card">
-                  <span className="td-avatar" aria-hidden="true">{initialsOf(t.name)}</span>
-                  <div><b>{t.name} <DemoBadge /></b><small>{t.role}</small><p>{t.bio}</p></div>
-                </li>
-              ))}
-            </ul>
+            <p className="td-teacher-eyebrow">Meet the {tutors.length > 1 ? "tutor" : "teacher"} <DemoBadge /></p>
+            <h2>{t.name}</h2>
+            <p className="td-teacher-role">{t.role}</p>
+            <p className="td-teacher-bio">{t.bio}</p>
           </div>
         </section>
-      ) : null}
+      ))}
 
       {reviews.length > 0 ? (
         <section className="sec" aria-labelledby="reviews-title">
@@ -204,13 +199,7 @@ export default async function TrackPage({ params }: Params) {
         <section className="sec" aria-labelledby="related-title">
           <div className="wrap">
             <header className="sec-head"><h2 id="related-title">More in {track.category}</h2></header>
-            <ul className="td-cards">
-              {related.map((t) => (
-                <li key={t.slug} className="td-card">
-                  <Link href={`/tracks/${encodeURIComponent(t.slug)}`}><b>{t.name}</b>{t.blurb ? <p>{t.blurb}</p> : null}</Link>
-                </li>
-              ))}
-            </ul>
+            <TrackCards tracks={related} all={data.tracks} mode="grid" filters={false} label={`More in ${track.category}`} />
           </div>
         </section>
       ) : null}
