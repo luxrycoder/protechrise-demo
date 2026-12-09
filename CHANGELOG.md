@@ -43,6 +43,8 @@ Built on top of `feat/new-home-3d`. Committed locally on this branch; not pushed
 - FAQ page: rebuilt in the new design system (outlined cards, hard shadow, plus-button accordion).
 - Tracks page: now uses the same cards as the home page in a grid, with the category filter (the nav dropdown's `?category=` still works). Shows the bundled tracks if the API is down.
 - Track detail pages: rebuilt in the new design system (hero with photo, fact cards, about/who it is for, curriculum by stage, reviews, what is included, related tracks, apply banner). They now use the bundled track data when the API is down, so "This track is temporarily unavailable" no longer shows for a known track.
+- Nav "Process" now opens the new home's Process section (`/new-home#how-it-works`). The header is slimmer (about 66px instead of 96px).
+- Track detail hero redesigned: big photo on the left with a highlights strip, and on the right the category, title, short facts, scholarship line, a full-width Apply button and a scholarship box.
 - Still to do: Apply, Status, Find my track, Sponsor, policy pages, footer, and the old home page at `/`.
 
 ### Not done yet

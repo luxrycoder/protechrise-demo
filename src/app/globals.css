@@ -90,7 +90,7 @@ a {
 
 /* The header floats over the page; pages below it start clear of it, and the home hero opts out. */
 :root {
-  --header-h: 96px;
+  --header-h: 72px;
 }
 
 main {

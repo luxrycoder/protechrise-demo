@@ -75,23 +75,37 @@ export default async function TrackPage({ params }: Params) {
     <NhShell>
       <StickyApplyBar trackSlug={track.slug} trackName={track.name} />
       <section className="page-sec td-hero" style={{ "--c": safeColor(track.color) } as CSSProperties} aria-labelledby="track-title">
-        <div className="wrap td-grid">
-          <div>
-            <span className="td-tag">{track.category || "Career track"}</span>
-            <h1 id="track-title">{track.name}</h1>
-            {track.blurb ? <p className="td-lede">{track.blurb}</p> : null}
-            <p className="td-meta">
-              <span>12 weeks</span>
-              {track.modules.length ? <span>{track.modules.length} modules</span> : null}
-              <span>Beginner friendly</span>
-            </p>
-            <div className="td-actions">
-              <Link href={apply} className="btn btn-primary">Apply for this track →</Link>
-              <Link href="/tracks" className="btn">All tracks</Link>
+        <div className="wrap">
+          <Link href="/tracks" className="td-back">← Back to tracks</Link>
+          <div className="td-grid">
+            <div className="td-left">
+              {/* eslint-disable-next-line @next/next/no-img-element -- cover art sized by CSS */}
+              <img className="td-art" src={trackPhoto(track.slug)} alt="" width={900} height={1200} />
+              <ul className="td-strip" aria-label="Track highlights">
+                <li>Certificate of completion</li>
+                <li>12 weeks{track.modules.length ? ` · ${track.modules.length} modules` : ""}</li>
+                <li>100% online · live evenings</li>
+              </ul>
+            </div>
+            <div className="td-side">
+              <span className="td-tag">{track.category || "Career track"}</span>
+              <h1 id="track-title">{track.name}</h1>
+              {track.blurb ? <p className="td-lede">{track.blurb}</p> : null}
+              <p className="td-meta">
+                <span>12 weeks</span>
+                {track.modules.length ? <span>{track.modules.length} modules</span> : null}
+                <span>Beginner friendly</span>
+              </p>
+              <p className="td-price"><b>Scholarship-funded</b>{fee ? <span>+ {fee} onboarding fee</span> : null}</p>
+              <Link href={apply} className="btn btn-primary td-buy">Apply for this track →</Link>
+              <div className="td-box">
+                <span className="td-tag td-tag-sm">The scholarship</span>
+                <p>Your tuition is covered. No experience needed: every track starts from the fundamentals.</p>
+                <Link href="/new-home#how-it-works" className="td-link">How it works</Link>
+                <Link href="/tracks" className="btn td-alt">Compare all tracks</Link>
+              </div>
             </div>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- cover art sized by CSS */}
-          <img className="td-art" src={trackPhoto(track.slug)} alt="" width={900} height={1200} />
         </div>
       </section>
 
