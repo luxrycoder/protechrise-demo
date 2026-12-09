@@ -3,12 +3,15 @@
 Emails already sent, ads and bookmarks contain URLs that the legacy `waitlist-api` serves. When this front-end
 serves the same hostname, every one of them must keep working. This file is the map; the code that enforces it is
 `src/lib/legacy-routes.ts` (proxy allow-list, redirects, robots), with tests in `tests/legacy-routes.test.ts` and
-`tests/api-proxy.test.ts`. It also feeds the cutover plan (#75).
+`tests/api-proxy.test.ts`. It also feeds the cutover plan (#75): the full map of every legacy public path, with the switchover redirects,
+is `src/lib/cutover-map.ts`, and the runbook is [`CUTOVER.md`](CUTOVER.md).
 
 How a legacy URL is handled here:
 
 - **proxied**: forwarded unchanged (any method, query string and cookies intact) to the API, which answers it.
-- **redirect**: permanent (308) redirect to the new URL; query strings are kept.
+- **redirect**: redirect to the new URL; query strings are kept. Permanent (308) for `*.html` → its clean URL;
+  temporary (307, `no-store`) for `/application`, `/application.html` and `/scholarship` until after the cutover's
+  hypercare, so a rollback cannot loop (`docs/CUTOVER.md`).
 - **page**: the new front-end must serve a page at exactly this path. The API's redirects send browsers there.
 
 ## Server-side routes (answered by the API)
@@ -52,11 +55,13 @@ a page at the same path.
 | URL | Issue |
 |---|---|
 | `/sponsored?token=`, `/join?token=` | #25 |
-| `/newsletter-unsubscribe?token=`, `/unsubscribed` | #24 |
+| `/newsletter-unsubscribe?token=`, `/unsubscribed` | #24 (built) |
 | `/thank-you` | #38 |
 | `/login`, `/set-password`, `/reset-password`, `/dashboard/*` (staff) | #48, #49 |
 
 ## Same-origin, cookies and the cross-site guard
+
+The full review (cookie inventory, the guard, findings, owner checks) is in [`SESSION_COOKIES_AND_CSRF.md`](SESSION_COOKIES_AND_CSRF.md).
 
 - Session cookies set by the API (`admin_session`, applicant and referrer sessions, the referral attribution cookie)
   are host-only. Through the proxy they are set on the front-end's host, so the browser treats the API as same-origin.

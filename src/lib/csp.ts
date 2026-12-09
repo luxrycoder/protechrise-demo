@@ -16,8 +16,22 @@ export const CSP_REPORT_ONLY_HEADER = "Content-Security-Policy-Report-Only";
 
 type Extra = { readonly [directive: string]: readonly string[] };
 
-/** Third-party origins by directive. Empty on purpose: see the note above. */
-export const EXTRA_SOURCES: Extra = {};
+/**
+ * Third-party origins by directive. Only vetted consent-gated analytics origins (#21).
+ *
+ * Google: the list for Analytics without Ads features, from
+ * https://developers.google.com/tag-platform/security/guides/csp. Ads features need more origins.
+ */
+export const EXTRA_SOURCES: Extra = {
+  "script-src": ["https://www.googletagmanager.com", "https://connect.facebook.net"],
+  "connect-src": [
+    "https://www.googletagmanager.com",
+    "https://*.google-analytics.com",
+    "https://*.google.com",
+    "https://www.facebook.com",
+  ],
+  "img-src": ["https://www.googletagmanager.com", "https://*.google-analytics.com", "https://www.facebook.com"],
+};
 
 /** A fresh, unguessable nonce for one request (base64 of a random UUID, as the Next.js guide does). */
 export function generateNonce(): string {

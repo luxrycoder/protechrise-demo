@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { DEMO_PAYLOADS, demoDataEnabled } from "@/lib/demo-data";
 import { apiOriginFromEnv, fetchApiJson, type FetchLike } from "@/lib/api-fetch";
 
 const CountryEntrySchema = z.object({
@@ -37,7 +36,6 @@ export async function getApplicantCountries(
 }
 
 export async function loadApplicantCountries(): Promise<ApplicantCountriesData | null> {
-  if (demoDataEnabled()) return parseApplicantCountriesResponse(DEMO_PAYLOADS.countries);
   const origin = apiOriginFromEnv();
   return origin ? getApplicantCountries(origin) : null;
 }

@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { buildHomeView, type DetailRow } from "@/features/portal/home-view";
 import { TASK_CHANGED_NOTICE, TASK_FAILED_NOTICE, announcementsView, checklistView, completeOutcome, eventsView, type TaskView } from "@/features/portal/items-view";
 import { LMS_FAILED, LMS_READY_NOTE, lmsCardView, lmsOpenOutcome, type LmsCardView } from "@/features/portal/lms-card";
+import { journeyFromHome } from "@/features/journey/journey";
+import { JourneyBar, NextStepCard } from "@/features/journey/journey-bar";
 import { createApi } from "@/lib/api";
 import type { PortalTask } from "@/lib/api/schemas/portal";
 import { completionInput, replaceTask, type SupportView } from "@/lib/portal";
@@ -49,6 +51,7 @@ type Props = {
 
 export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded, onReload, lmsOrigin }: Props) {
   const view = buildHomeView(home);
+  const journey = journeyFromHome(home);
   const zone = home.schedule?.cohortTimezone;
   const lms = lmsCardView(home.lms, zone, lmsOrigin);
   const announcements = announcementsView(home.items?.announcements ?? [], zone);
@@ -71,6 +74,10 @@ export function PortalHomeView({ home, headingRef, onSignOut, onSessionEnded, on
 
   return (
     <div className={styles.stack}>
+      <div className={styles.noPrint}>
+        <JourneyBar stage={journey.stage} />
+        <NextStepCard step={journey.step} />
+      </div>
       <section className={`${styles.card} ${styles.hero} ${styles.noPrint}`} aria-labelledby="portal-welcome">
         {view.eyebrow ? <p className={styles.eyebrow}>{view.eyebrow}</p> : null}
         <h1 id="portal-welcome" className={styles.title} ref={headingRef} tabIndex={-1}>{view.welcome}</h1>

@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: [self-hosted, linux, ptr-ci]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:coverage
+        env:
+          API_ORIGIN: http://localhost:3000
+      # The image must build with no runtime settings (API_ORIGIN is read at runtime).
+      - run: npm run build
+      # Gate on what ships. Dev tooling is audited too, but only reported: picomatch (ReDoS, GHSA-fc5q-39xc-vjpf) has no
+      # patched release yet and fails every PR through vite, vitest and eslint. Restore the full gate once it is patched.
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=high || echo "::warning::dev-dependency advisories remain (see the audit output)"
+
+  e2e:
+    runs-on: [self-hosted, linux, ptr-ci]
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # The image carries the browsers for one Playwright version. Without this, a version bump fails later with the
+      # much less helpful "Executable doesn't exist".
+      - name: Check that the Playwright image matches package-lock.json
+        run: |
+          VERSION=$(node -p 'require("./package-lock.json").packages["node_modules/@playwright/test"].version')
+          EXPECTED="mcr.microsoft.com/playwright:v${VERSION}-noble"
+          if [ "$PLAYWRIGHT_IMAGE" != "$EXPECTED" ]; then
+            echo "::error file=.github/workflows/ci.yml::PLAYWRIGHT_IMAGE is $PLAYWRIGHT_IMAGE but package-lock.json needs $EXPECTED. Update the tag in the e2e job."
+            exit 1
+          fi
+      - name: Build and run Playwright E2E tests (as runner user in Playwright image)
+        run: |
+          E2E_PORT=$((3200 + RANDOM % 700))
+          STUB_API_PORT=$((4200 + RANDOM % 700))
+          NODE_DIR="$(dirname "$(dirname "$(command -v node)")")"
+          mkdir -p "$RUNNER_TEMP/e2e-home"
+          docker run --rm --init --ipc=host --network host \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp/e2e-home \
+            -v "$GITHUB_WORKSPACE:/work" -v "$RUNNER_TEMP/e2e-home:/tmp/e2e-home" -v "$NODE_DIR:/opt/node:ro" -w /work \
+            -e PATH=/opt/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+            -e CI=true -e E2E_PORT="$E2E_PORT" -e STUB_API_PORT="$STUB_API_PORT" -e PLAYWRIGHT_IMAGE \
+            "$PLAYWRIGHT_IMAGE" bash -euo pipefail -c '
+              npm ci --no-audit --no-fund
+              npm run build
+              npm run test:e2e
+            '
+      - name: Fail if anything in the workspace is owned by root
+        if: always()
+        run: |
+          ROOT_OWNED=$(find "$GITHUB_WORKSPACE" "$RUNNER_TEMP/e2e-home" -uid 0 -print 2>/dev/null | head -5)
+          if [ -n "$ROOT_OWNED" ]; then echo "Root-owned files would break the next job:"; echo "$ROOT_OWNED"; exit 1; fi
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 7

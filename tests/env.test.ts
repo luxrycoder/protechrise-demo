@@ -6,7 +6,7 @@ describe("parseEnv", () => {
     const env = parseEnv({ API_ORIGIN: "http://localhost:3000" });
     expect(env.noindex).toBe(true);
     expect(env.basicAuth).toBeNull();
-    expect(env.apiOrigin).toBe("http://localhost:3000");
+    expect(env.apiSeam.legacyOrigin).toBe("http://localhost:3000");
   });
 
   test("only turns noindex off when explicitly set to false", () => {
@@ -29,11 +29,46 @@ describe("parseEnv", () => {
   });
 
   test("strips a trailing slash from the API origin", () => {
-    expect(parseEnv({ API_ORIGIN: "https://api.test/" }).apiOrigin).toBe("https://api.test");
+    expect(parseEnv({ API_ORIGIN: "https://api.test/" }).apiSeam.legacyOrigin).toBe("https://api.test");
   });
 
   test("throws a clear error when API_ORIGIN is missing or not a URL", () => {
     expect(() => parseEnv({})).toThrow(/API_ORIGIN is required/);
     expect(() => parseEnv({ API_ORIGIN: "not a url" })).toThrow(/API_ORIGIN must be an absolute URL/);
+  });
+
+  describe("API seam (W-01)", () => {
+    test("defaults to no platform: null origin, no routes, kill switch off", () => {
+      const seam = parseEnv({ API_ORIGIN: "http://x.test" }).apiSeam;
+      expect(seam.platformOrigin).toBeNull();
+      expect(seam.platformRoutes).toEqual([]);
+      expect(seam.forceLegacy).toBe(false);
+    });
+
+    test("strips a trailing slash from the platform origin", () => {
+      const seam = parseEnv({ API_ORIGIN: "http://x.test", PLATFORM_API_ORIGIN: "https://platform.test/" }).apiSeam;
+      expect(seam.platformOrigin).toBe("https://platform.test");
+    });
+
+    test("parses a comma-separated route list, trimming blanks", () => {
+      const seam = parseEnv({
+        API_ORIGIN: "http://x.test",
+        PLATFORM_API_ROUTES: " /api/tracks , /api/public-fee,, ",
+      }).apiSeam;
+      expect(seam.platformRoutes).toEqual(["/api/tracks", "/api/public-fee"]);
+    });
+
+    test("rejects a malformed platform origin", () => {
+      expect(() => parseEnv({ API_ORIGIN: "http://x.test", PLATFORM_API_ORIGIN: "not a url" })).toThrow(
+        /PLATFORM_API_ORIGIN must be an absolute URL/,
+      );
+    });
+
+    test("the kill switch is on for any value except the literal string false", () => {
+      expect(parseEnv({ API_ORIGIN: "http://x.test", FORCE_LEGACY_API: "true" }).apiSeam.forceLegacy).toBe(true);
+      expect(parseEnv({ API_ORIGIN: "http://x.test", FORCE_LEGACY_API: "1" }).apiSeam.forceLegacy).toBe(true);
+      expect(parseEnv({ API_ORIGIN: "http://x.test", FORCE_LEGACY_API: "false" }).apiSeam.forceLegacy).toBe(false);
+      expect(parseEnv({ API_ORIGIN: "http://x.test" }).apiSeam.forceLegacy).toBe(false);
+    });
   });
 });

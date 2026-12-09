@@ -1,4 +1,5 @@
 node_modules/
+.build/
 .next/
 out/
 coverage/
@@ -13,3 +14,7 @@ next-env.d.ts
 
 # Local reference mirrors of third-party sites (study only, never committed or built)
 reference/
+
+# Playwright E2E artifacts
+playwright-report/
+test-results/

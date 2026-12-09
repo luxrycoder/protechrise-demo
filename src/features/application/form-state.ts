@@ -54,7 +54,8 @@ export type FormAction =
   | { readonly type: "next" }
   | { readonly type: "back" }
   | { readonly type: "goto"; readonly step: StepNumber }
-  | { readonly type: "submitAttempt" };
+  | { readonly type: "submitAttempt" }
+  | { readonly type: "restore"; readonly values: FormValues };
 
 export function initialState(values: FormValues = emptyValues(), flow: FlowId = "award"): FormState {
   return { flow, values, errors: {}, step: 1, maxStep: 1, summary: "", summaryField: null, focusField: null, emailCheck: NO_EMAIL_CHECK };
@@ -213,6 +214,10 @@ export function formReducer(state: FormState, action: FormAction): FormState {
     case "goto":
       if (action.step > state.maxStep) return state;
       return { ...state, step: action.step, ...NO_SUMMARY, focusField: null };
+
+    case "restore":
+      // Sent once, right after the page loads, with a saved draft laid over an empty form.
+      return { ...state, values: action.values };
 
     case "submitAttempt": {
       const step = firstBlockedStep(state);

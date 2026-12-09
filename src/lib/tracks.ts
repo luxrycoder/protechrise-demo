@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { apiOriginFromEnv, fetchApiJson, type FetchLike } from "@/lib/api-fetch";
-import { DEMO_PAYLOADS, demoDataEnabled } from "@/lib/demo-data";
 import { DIFFICULTIES, type Track } from "@/lib/track-filters";
 
 // Browser-safe helpers live in track-filters.ts; re-exported here so server code has one import.
@@ -59,7 +58,6 @@ export async function getTracks(apiOrigin: string, fetchImpl?: FetchLike): Promi
 }
 
 export async function loadTracks(): Promise<TracksData | null> {
-  if (demoDataEnabled()) return parseTracksResponse(DEMO_PAYLOADS.tracks);
   const origin = apiOriginFromEnv();
   return origin ? getTracks(origin) : null;
 }

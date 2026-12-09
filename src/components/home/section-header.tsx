@@ -5,13 +5,11 @@ type Props = {
   readonly title: string;
   readonly sub?: string;
   readonly id?: string;
-  /** Light text for headers that sit on an ink band. */
-  readonly onDark?: boolean;
 };
 
-export function SectionHeader({ label, title, sub, id, onDark }: Props) {
+export function SectionHeader({ label, title, sub, id }: Props) {
   return (
-    <header className={`${styles.sectionHeader} ${onDark ? styles.onDark : ""}`}>
+    <header className={styles.sectionHeader}>
       <span className={styles.label}>{label}</span>
       <h2 id={id} className="sec-title">
         {title}

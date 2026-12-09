@@ -8,6 +8,13 @@ export type GateDecision = { readonly allow: boolean; readonly noindex: boolean 
 /** Paths that must stay reachable so the platform health probe works. */
 const UNGATED_PATHS: readonly string[] = ["/api/health"];
 
+/**
+ * Public photos under /images/ stay reachable too. next/image fetches them itself to resize them, and that internal
+ * request does not carry the visitor's login, so a gated /images/ would turn every optimised photo (the hero
+ * faces, the track cards) into a broken image. They are marketing photos, and the noindex header still applies.
+ */
+const UNGATED_PREFIXES: readonly string[] = ["/images/"];
+
 export function parseBasicAuth(header: string | null): { user: string; pass: string } | null {
   if (!header || !header.startsWith("Basic ")) return null;
   const encoded = header.slice("Basic ".length).trim();
@@ -43,7 +50,7 @@ export function evaluateGate(
   pathname: string,
 ): GateDecision {
   const { noindex, basicAuth } = config;
-  if (!basicAuth || UNGATED_PATHS.includes(pathname)) return { allow: true, noindex };
+  if (!basicAuth || UNGATED_PATHS.includes(pathname) || UNGATED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return { allow: true, noindex };
   const supplied = parseBasicAuth(authorization);
   const ok =
     supplied !== null &&

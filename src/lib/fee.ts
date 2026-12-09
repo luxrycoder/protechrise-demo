@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { DEMO_PAYLOADS, demoDataEnabled } from "@/lib/demo-data";
 import { apiOriginFromEnv, fetchApiJson, type FetchLike } from "@/lib/api-fetch";
 
 export const FEE_TOKEN = "{{ONBOARDING_FEE}}";
@@ -33,7 +32,6 @@ export async function getPublicFee(apiOrigin: string, fetchImpl?: FetchLike): Pr
 
 /** Server-side convenience for pages: reads API_ORIGIN at request time. */
 export async function loadPublicFee(): Promise<string | null> {
-  if (demoDataEnabled()) return parseFeeResponse(DEMO_PAYLOADS.terms);
   const origin = apiOriginFromEnv();
   return origin ? getPublicFee(origin) : null;
 }
@@ -68,7 +66,6 @@ export async function getPublicTerms(apiOrigin: string, fetchImpl?: FetchLike): 
 
 /** Server-side convenience for pages: reads API_ORIGIN at request time. */
 export async function loadPublicTerms(): Promise<PublicTerms> {
-  if (demoDataEnabled()) return parseTermsResponse(DEMO_PAYLOADS.terms);
   const origin = apiOriginFromEnv();
   return origin ? getPublicTerms(origin) : NO_TERMS;
 }

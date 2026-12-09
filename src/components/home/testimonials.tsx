@@ -5,7 +5,7 @@ import type { Testimonial } from "@/content/types";
 import { initialsOf } from "@/lib/track-filters";
 import { ALL_SEGMENT, fillRow, segmentsOf } from "@/lib/testimonial-segments";
 import { PlatformIcon, platformLabel } from "./platform-icon";
-import styles from "./testimonials.module.css";
+import styles from "./home.module.css";
 
 /** A single story has nothing to loop past; two or more scroll. */
 const MIN_CARDS_TO_SCROLL = 2;

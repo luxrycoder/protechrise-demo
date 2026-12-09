@@ -1,0 +1,158 @@
+.section {
+  --j-bg: #f8fafc; --j-fg: #0f172a; --j-muted: #475569; --j-dim: #94a3b8; --j-accent: #10b981; --j-accent-2: #059669;
+  --j-top: #ffffff; --j-left: #e8edf3; --j-right: #d5dde7; --j-screen: #f1f5f9; --j-bar: #dfe6ee; --j-key: #ffffff;
+  --j-grid: rgb(15 23 42 / 0.09); --j-glow: rgb(15 23 42 / 0.18);
+  background: var(--j-bg); color: var(--j-fg);
+}
+/* Dark styling is kept for a future dark site; set data-theme="dark" on the section to use it. */
+.section[data-theme="dark"] {
+  --j-bg: #090a0f; --j-fg: #ffffff; --j-muted: #9ca3af; --j-dim: #5b6478;
+  --j-top: #161a26; --j-left: #10131c; --j-right: #0b0d14; --j-screen: #0a0c12; --j-bar: #1c2233; --j-key: #0e111a;
+  --j-grid: rgb(255 255 255 / 0.08); --j-glow: color-mix(in srgb, #10b981 50%, transparent); --j-accent-2: #34d399;
+}
+.track { position: relative; min-height: 420vh; }
+.sentinels { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(4, 1fr); pointer-events: none; }
+.stage {
+  height: 100%; max-width: 1440px; margin: 0 auto; padding: 88px clamp(16px, 4vw, 40px) 16px;
+  display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: clamp(16px, 4vw, 56px);
+}
+.eyebrow { margin: 0 0 14px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--j-accent-2); }
+.heading { margin: 0 0 12px; font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1; letter-spacing: -0.03em; color: var(--j-fg); }
+.sub { margin: 0 0 24px; max-width: 44ch; color: var(--j-muted); font-size: 1.05rem; }
+.left { position: relative; min-width: 0; }
+.right { min-width: 0; }
+.svg { display: block; width: 100%; max-height: min(calc(100vh - 120px), 730px); }
+
+.gridHost { position: sticky; top: 0; height: min(100vh, 850px); height: min(100dvh, 850px); max-height: 850px; width: 100%; margin: 0 auto; }
+.gridCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+
+.jObj { transition: filter 0.5s; }
+.jOn { filter: drop-shadow(0 14px 26px var(--j-glow)); }
+.jShadow { fill: #000; opacity: 0.18; }
+.jObj .boxT { fill: var(--j-top); stroke: color-mix(in srgb, var(--j-accent) 55%, transparent); }
+.jObj .boxL { fill: var(--j-left); stroke: color-mix(in srgb, var(--j-accent) 40%, transparent); }
+.jObj .boxR { fill: var(--j-right); stroke: color-mix(in srgb, var(--j-accent) 40%, transparent); }
+.jGroove { fill: none; stroke: color-mix(in srgb, var(--j-accent) 40%, transparent); stroke-width: 1; }
+.jScrew { fill: var(--j-dim); }
+.jScreen { fill: var(--j-screen); stroke: var(--j-accent); stroke-width: 1.2; }
+.jBar { fill: var(--j-bar); }
+.jTerm { fill: color-mix(in srgb, var(--j-accent) 14%, var(--j-screen)); }
+.jDot[data-i="0"] { fill: var(--j-accent); }
+.jDot[data-i="1"] { fill: var(--j-accent-2); }
+.jDot[data-i="2"] { fill: var(--j-dim); }
+.jMono { fill: var(--j-muted); font: 500 8px ui-monospace, Menlo, monospace; }
+.jLn { fill: var(--j-dim); font: 500 7px ui-monospace, Menlo, monospace; }
+.jCode_tag { fill: var(--j-accent); }
+.jCode_attr { fill: var(--j-accent-2); }
+.jCode_text { fill: var(--j-muted); opacity: 0.75; }
+.jCode_css { fill: color-mix(in srgb, var(--j-accent) 55%, var(--j-screen)); }
+.jCursor { fill: var(--j-accent); animation: jBlink 1.1s steps(2) infinite; }
+.jKey { fill: var(--j-key); stroke: color-mix(in srgb, var(--j-accent) 35%, transparent); stroke-width: 0.8; }
+.jWire { fill: none; stroke: var(--j-accent); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.jWireLine { stroke: color-mix(in srgb, var(--j-accent) 50%, transparent); stroke-width: 1; }
+.jBtn { fill: var(--j-accent); }
+.jBay { fill: var(--j-screen); stroke: color-mix(in srgb, var(--j-accent) 50%, transparent); stroke-width: 1; }
+.jVent { fill: var(--j-dim); opacity: 0.8; }
+.jLed { fill: var(--j-accent); animation: jBlink 1.6s ease-in-out infinite; filter: drop-shadow(0 0 4px var(--j-accent)); }
+.jLedDim { fill: var(--j-dim); }
+.jSeal { animation: jFloat 3.6s ease-in-out infinite; }
+.jSealOuter { fill: var(--j-top); stroke: var(--j-accent); stroke-width: 2.5; }
+.jSealRing { fill: color-mix(in srgb, var(--j-accent) 16%, var(--j-top)); stroke: var(--j-accent); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.jRibbon { fill: var(--j-accent-2); stroke: var(--j-accent); stroke-width: 1; }
+.jHandle { fill: none; stroke: var(--j-accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.jPaper { fill: var(--j-top); stroke: color-mix(in srgb, var(--j-accent) 45%, transparent); stroke-width: 1; }
+.jPaperFold { fill: var(--j-bar); stroke: color-mix(in srgb, var(--j-accent) 45%, transparent); stroke-width: 1; }
+.jCertBorder { fill: none; stroke: color-mix(in srgb, var(--j-accent) 55%, transparent); stroke-width: 1; stroke-dasharray: 2 3; }
+.jCertDot { fill: var(--j-accent); }
+.jSign { fill: none; stroke: var(--j-accent-2); stroke-width: 1.6; stroke-linecap: round; }
+.jScallop { fill: color-mix(in srgb, var(--j-accent) 22%, var(--j-top)); stroke: var(--j-accent); stroke-width: 1.2; stroke-linejoin: round; }
+.jFeed { fill: var(--j-bar); stroke: color-mix(in srgb, var(--j-accent) 30%, transparent); stroke-width: 1; }
+.jBodyDome { fill: color-mix(in srgb, var(--j-accent) 55%, var(--j-bar)); }
+.jLiveDot2 { fill: var(--j-accent); }
+.jPlay { fill: var(--j-accent); }
+.jPlayGlyph { fill: var(--j-top); }
+.jTrack { fill: var(--j-bar); }
+.jTrackFill { fill: var(--j-accent); }
+.jMicHead { fill: var(--j-top); stroke: var(--j-accent); stroke-width: 1.4; }
+.jMicGrille { stroke: color-mix(in srgb, var(--j-accent) 60%, transparent); stroke-width: 1.2; stroke-linecap: round; }
+.jDonut { fill: none; stroke: var(--j-accent); stroke-width: 7; stroke-dasharray: 62 33; }
+.jTrend { fill: none; stroke: var(--j-accent-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jSel { fill: var(--j-top); stroke: var(--j-accent); stroke-width: 1.2; }
+.jPointer { fill: var(--j-accent-2); stroke: var(--j-top); stroke-width: 1.4; stroke-linejoin: round; }
+.jSpark { stroke: var(--j-accent); stroke-width: 2.4; stroke-linecap: round; }
+.jSwatch { fill: var(--j-accent); }
+.jLivePill { fill: var(--j-accent); }
+.jLiveDot { fill: var(--j-top); }
+.jLiveText { fill: var(--j-top); }
+.jBodyPath { fill: color-mix(in srgb, var(--j-accent) 55%, var(--j-bar)); }
+.jCtlBar { fill: var(--j-top); stroke: color-mix(in srgb, var(--j-accent) 40%, transparent); stroke-width: 1; }
+.jMic { fill: none; stroke: var(--j-accent-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.jCtl { fill: var(--j-bar); stroke: var(--j-accent); stroke-width: 1; }
+.jCtlGlyph { fill: var(--j-accent-2); }
+.jCtlEnd { fill: var(--j-accent); }
+.jCuff { fill: var(--j-bar); stroke: var(--j-accent); stroke-width: 1.2; }
+.jHandA { fill: var(--j-accent-2); stroke: var(--j-top); stroke-width: 1.2; stroke-linejoin: round; }
+.jHandB { fill: var(--j-accent); stroke: var(--j-top); stroke-width: 1.2; stroke-linejoin: round; }
+.jFinger { fill: none; stroke: var(--j-top); stroke-width: 2; stroke-linecap: round; }
+.jCheckSmall { fill: none; stroke: var(--j-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jCheck { fill: none; stroke: var(--j-accent); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes jBlink { 50% { opacity: 0.2; } }
+@keyframes jFloat { 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .jObj, .pill, .section, .themeBtn { transition: none; }
+  .jCursor, .jLed, .jSeal { animation: none; }
+}
+
+/* ── Learning Journey: scroll-driven accordion ── */
+.acc { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.accItem { padding: 8px 0; }
+.accHead { display: grid; grid-template-columns: 40px 1fr; align-items: baseline; font-size: clamp(1.1rem, 1.7vw, 1.4rem); letter-spacing: -0.01em; font-weight: 600; color: var(--j-dim); transition: color 0.3s ease-in-out; }
+.accOn .accHead { color: var(--j-fg); font-weight: 800; }
+.accBody {
+  display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+  transition: grid-template-rows 0.3s ease-in-out, opacity 0.3s ease-in-out, visibility 0s linear 0.3s;
+}
+.accOn .accBody { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
+.accInner { min-height: 0; overflow: hidden; padding-left: 40px; }
+.accInner h3 { margin: 12px 0 10px; font-size: clamp(1.3rem, 2.4vw, 1.8rem); letter-spacing: -0.02em; color: var(--j-accent); }
+.accInner p { margin: 10px 0 6px; max-width: 42ch; color: var(--j-muted); line-height: 1.65; }
+/* Accessible mirror of the desktop steps. On keyboard focus it is shown as an overlay, so links are never invisible tab
+   stops and the sticky stage does not grow. */
+.srList {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.srList:focus-within {
+  left: 0; right: 0; bottom: 0; z-index: 1; width: auto; height: auto; max-height: 100%; margin: 0; padding: 12px 16px;
+  overflow-y: auto; clip: auto; white-space: normal; list-style: none;
+  border: 1px solid var(--j-accent); border-radius: 8px; background: var(--j-top);
+}
+@media (max-width: 860px) { .accInner { padding-left: 0; } .accInner p { font-size: 0.9rem; } .accHead { font-size: 0.7rem; } }
+@media (prefers-reduced-motion: reduce) { .accBody, .accHead { transition: none; } }
+
+@media (max-width: 1023px) {
+  .gridHost { height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; max-height: none; }
+}
+@media (max-width: 860px) {
+  .stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: center; gap: 8px; padding-top: 72px; }
+  .heading { font-size: 1.7rem; }
+  .svg { max-height: 46vh; }
+}
+
+/* ── Mobile (< 768px): plain vertical stack, no sticky, no grid ── */
+.mobile { display: none; }
+@media (max-width: 767px) {
+  .desktop { display: none; }
+  .mobile { display: block; position: relative; overflow-x: clip; padding: 56px clamp(20px, 6vw, 32px) 16px; }
+  .mHead { margin-bottom: 24px; }
+  .mHeading { margin: 0 0 14px; font-size: clamp(2.1rem, 9.5vw, 3rem); line-height: 1.02; letter-spacing: -0.035em; color: var(--j-fg); }
+  .mSub { margin: 0; color: var(--j-muted); font-size: 1.05rem; line-height: 1.6; }
+  .mStep { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; justify-content: flex-start; padding-block: 48px; margin: 0; }
+  .mEyebrow { margin: 0 0 18px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--j-accent-2); }
+  .mTitle { margin: 0 0 14px; font-size: 1.9rem; line-height: 1.1; letter-spacing: -0.025em; color: var(--j-fg); }
+  .mBody { margin: 0; max-width: 36ch; font-size: 0.95rem; line-height: 1.7; color: var(--j-muted); }
+  /* The illustration sits behind the text as a faint drawing, so it never pushes content down. */
+  .mVisual { position: absolute; inset: 0; z-index: -1; opacity: 0.1; pointer-events: none; }
+  .mSvg { display: block; width: 100%; height: 100%; transform: translateX(22%) scale(1.25); transform-origin: center; }
+}

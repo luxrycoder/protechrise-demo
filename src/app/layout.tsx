@@ -1,18 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
+import { CookieConsent } from "@/components/cookie-consent";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { ArtSwitcher } from "@/components/art/art-switcher";
 import { WhatsappButton } from "@/components/whatsapp-button";
-import { demoDataEnabled } from "@/lib/demo-data";
+import { PRIVACY_POLICY_UPDATED } from "@/content/policy-versions";
+import { parseMetaPixelIds } from "@/lib/consent";
 import { loadSiteConfig } from "@/lib/site-config";
+import { tokens } from "@/styles/tokens";
 import "./globals.css";
 
-// Provisional fonts until the rebrand is decided; swapping is a one-line change here.
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+// X-04 (approved): one type family, Inter. Two next/font calls instead of one shared CSS
+// variable, so --font-display and --font-body are each a real, independent CSS custom property —
+// no cascade/specificity question about which one wins where both are declared.
+const display = Inter({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-// Mono face for station labels, weeks and the departures board only; never for sentences.
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-face", display: "swap" });
 
 // Metadata and the dev labels depend on runtime settings (SITE_URL, DEV_NOINDEX), so every page
 // renders per request. A prerendered page would bake in the build-time values and keep dev
@@ -36,18 +38,24 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#047857" };
+export const viewport: Viewport = { themeColor: tokens.colorPrimaryDeep };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const { isDevBuild, siteName } = loadSiteConfig();
+  const gaMeasurementId = process.env.GA_MEASUREMENT_ID ?? "";
+  const metaPixelIds = parseMetaPixelIds(process.env.META_PIXEL_IDS);
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter siteName={siteName} isDevBuild={isDevBuild} />
         <WhatsappButton />
-        {demoDataEnabled() ? <ArtSwitcher /> : null}
+        <CookieConsent
+          gaMeasurementId={gaMeasurementId}
+          metaPixelIds={metaPixelIds}
+          policyVersion={PRIVACY_POLICY_UPDATED}
+        />
       </body>
     </html>
   );

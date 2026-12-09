@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import { FOOTER_LINKS } from "@/lib/site";
 import styles from "./site-footer.module.css";
 
@@ -21,6 +22,7 @@ export function SiteFooter({ siteName, isDevBuild }: Props) {
               {link.label}
             </Link>
           ))}
+          <CookieSettingsButton />
         </nav>
       </div>
     </footer>

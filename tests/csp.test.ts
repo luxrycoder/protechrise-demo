@@ -42,10 +42,14 @@ describe("buildCsp (production)", () => {
     expect(csp).toContain("upgrade-insecure-requests");
   });
 
-  test("allows no third-party origin until one is added on purpose", () => {
-    expect(csp).not.toMatch(/https?:\/\//);
-    expect(directive(csp, "connect-src")).toBe("'self'");
-    expect(directive(csp, "img-src")).toBe("'self' blob: data:");
+  test("allows only the vetted consent-gated analytics origins (#21)", () => {
+    expect(directive(csp, "script-src")).toContain("https://www.googletagmanager.com");
+    expect(directive(csp, "script-src")).toContain("https://connect.facebook.net");
+    expect(directive(csp, "connect-src")).toBe(
+      "'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://www.facebook.com",
+    );
+    expect(directive(csp, "img-src")).toBe("'self' blob: data: https://www.googletagmanager.com https://*.google-analytics.com https://www.facebook.com");
+    expect(directive(csp, "font-src")).toBe("'self'");
   });
 });
 

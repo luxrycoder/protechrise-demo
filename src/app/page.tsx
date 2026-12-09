@@ -5,11 +5,9 @@ import { GlobalReach } from "@/components/home/global-reach";
 import { Hero } from "@/components/home/hero";
 import { SectionHeader } from "@/components/home/section-header";
 import { Testimonials } from "@/components/home/testimonials";
-import { TracksMap } from "@/components/home/tracks-map";
+import { CourseCarousel } from "@/components/home/course-carousel";
 import { WhoItsFor } from "@/components/home/who-its-for";
-import { Community } from "@/components/home/community";
-import { Reveal } from "@/components/reveal";
-import { Road } from "@/components/home/road";
+import { JourneyScene } from "@/components/home/journey-scene";
 import { HOME } from "@/content/home";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { HOME_FAQ } from "@/content/home-faq";
@@ -40,24 +38,15 @@ export default async function HomePage() {
     <>
       <JsonLd data={organizationJsonLd(siteUrl, siteName)} />
       <JsonLd data={websiteJsonLd(siteUrl, siteName)} />
-      <Hero trackCount={trackCount} />
+      <Hero isOpen={isOpen} trackCount={trackCount} />
 
-      <section id="how-it-works" className="sec" aria-labelledby="how-title" style={{ background: "var(--night)", color: "#fff" }}>
-        <div className="container">
-          <Reveal from="left">
-            <SectionHeader id="how-title" onDark label={HOME.process.label} title={HOME.process.title} sub={HOME.process.sub} />
-          </Reveal>
-          <Reveal from="fade"><Road /></Reveal>
-        </div>
-      </section>
+      <JourneyScene />
 
       <section id="tracks" className="sec" aria-labelledby="tracks-title">
         <div className="container">
-          <Reveal from="left">
-            <SectionHeader id="tracks-title" {...HOME.tracks} />
-          </Reveal>
+          <SectionHeader id="tracks-title" {...HOME.tracks} />
           {tracks.length > 0 ? (
-            <Reveal from="right"><TracksMap tracks={tracks} /></Reveal>
+            <CourseCarousel tracks={tracks} />
           ) : (
             <p className={styles.unavailable}>{HOME.tracks.unavailable}</p>
           )}
@@ -74,37 +63,28 @@ export default async function HomePage() {
 
       <section className="sec" aria-labelledby="community-title">
         <div className="container">
-          <Reveal from="left">
-            <SectionHeader id="community-title" {...HOME.community} />
-          </Reveal>
-          <Reveal from="up"><Community /></Reveal>
+          <SectionHeader id="community-title" {...HOME.community} />
         </div>
       </section>
 
       <section id="scholars" className={`sec ${styles.cool}`} aria-labelledby="scholars-title">
         <div className="container">
-          <Reveal from="left">
-            <SectionHeader id="scholars-title" {...HOME.testimonials} />
-          </Reveal>
-          <Reveal from="up"><Testimonials items={TESTIMONIALS} /></Reveal>
+          <SectionHeader id="scholars-title" {...HOME.testimonials} />
+          <Testimonials items={TESTIMONIALS} />
         </div>
       </section>
 
       <section className="sec" aria-labelledby="who-title">
         <div className="container">
-          <Reveal from="left">
-            <SectionHeader id="who-title" {...HOME.whoItsFor} />
-          </Reveal>
-          <Reveal from="right"><WhoItsFor /></Reveal>
+          <SectionHeader id="who-title" {...HOME.whoItsFor} />
+          <WhoItsFor />
         </div>
       </section>
 
       <section className="sec" aria-labelledby="faq-title">
-        <div className="container">
-          <Reveal from="left">
-            <SectionHeader id="faq-title" label={HOME.faq.label} title={HOME.faq.title} sub={HOME.faq.sub} />
-          </Reveal>
-          <Reveal from="up"><div style={{ maxWidth: 960 }}><FaqList items={HOME_FAQ} terms={terms} /></div></Reveal>
+        <div className="container" style={{ maxWidth: 820 }}>
+          <SectionHeader id="faq-title" label={HOME.faq.label} title={HOME.faq.title} sub={HOME.faq.sub} />
+          <FaqList items={HOME_FAQ} terms={terms} />
           <Link href="/faq" className={styles.moreLink}>
             {HOME.faq.more} →
           </Link>
