@@ -18,6 +18,7 @@
     "fixtures:record": "node scripts/record-api-fixtures.mjs"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@react-three/fiber": "9.8.2",
     "framer-motion": "^14.14.0",
     "next": "16.4.6",

@@ -69,7 +69,9 @@ function parseRouteList(raw: string | undefined): readonly string[] {
  * FORCE_LEGACY_API is read as a kill switch, not an opt-in — only the literal string "false" turns
  * it off once it's been set, so flipping it back on in an emergency can't be typo'd into a no-op.
  */
-export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
+export function parseEnv(input: Record<string, string | undefined>): AppEnv {
+  // Demo deployment (DEMO_DATA=1 is inlined at build time, see next.config.ts): a missing API_ORIGIN gets a placeholder.
+  const raw = process.env.DEMO_DATA === "1" && !input.API_ORIGIN ? { ...input, API_ORIGIN: "https://demo.invalid" } : input;
   const result = RawEnvSchema.safeParse(raw);
   if (!result.success) {
     const detail = result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
